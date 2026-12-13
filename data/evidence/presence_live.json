@@ -1,0 +1,10 @@
+{
+  "Win10": {
+    "agent": "Win10",
+    "ip": "192.168.164.139",
+    "user": "WIN10\\DTH",
+    "idle_seconds": 3522,
+    "screen_locked": true,
+    "ts": 1797143677.8377297
+  }
+}

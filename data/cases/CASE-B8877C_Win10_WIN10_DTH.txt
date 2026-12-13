@@ -1,0 +1,111 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-B8877C
+========================================================================================
+  Mức độ ưu tiên : P1-KHẨN CẤP (Tổng điểm ưu tiên: 135)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-11-23 11:02:13 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Win10
+  • Tài khoản (User): WIN10\\DTH
+  • Khung thời gian : 2026-11-23 08:19:18  -->  2026-11-23 08:19:41 (kéo dài 23 giây)
+  • Tổng số bước    : 8 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh), ID 11 (Tạo/ghi tệp tin)
+  • Chuỗi chiến thuật: Anomaly/FileDrop (Ghi tệp bất thường) -> Discovery (Do thám hệ thống) -> Anomaly/Execution (Tiến trình mới lạ) -> Defense Evasion (Che giấu/Né phòng thủ)
+  • Mã kỹ thuật MITRE: T1105 (Tải/thả tệp công cụ), T1082/T1087 (Do thám hệ thống & tài khoản), T1059 (Thực thi qua Shell/Script), T1027 (Che giấu/mã hóa lệnh), T1059.001 (Thực thi PowerShell ẩn/bypass)
+  • Nguồn phát hiện : K2-NovelFile (Hành vi K2: Ghi tệp mới), K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Có dấu hiệu chủ đích che giấu/né tránh phòng thủ (mã hóa lệnh, chạy ẩn hoặc tác động cơ chế bảo vệ) kết hợp với các thao tác hệ thống liên tiếp.
+  • Nhịp độ thực thi  : Các bước diễn ra dồn dập trong 23 giây — phù hợp với kịch bản chạy bán tự động hoặc thao tác dán liên tiếp nhiều lệnh quản trị/khai thác.
+  • Suy luận liên kết : Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.
+  • Suy luận liên kết : Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cây tiến trình (ParentProcessGuid -> ProcessGuid); Cùng phiên đăng nhập (LogonId 0x7895b).
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\DTH] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement).
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động K3 (8 bước liên tục): +100
+    - Tài sản [Win10 - TRUNG BÌNH (Workstation Admin)]: +10
+    - Quyền tài khoản [Tài khoản người dùng chuẩn]: +5
+    - Đa bằng chứng (ID 1,11, cộng hưởng K1+K2): +20
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-11-23 08:19:18  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\simulate_attack.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Other
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 5vn8BaIBahXrnGUEfxoR
+
+  [Bước 2] Thời gian: 2026-11-23 08:19:40  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> cmd.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\system32\\cmd.exe\" /c \"whoami /all &gt; nul\"
+    • Lý do đưa vào hồ sơ: Do thám tài khoản & hệ thống; Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1082/T1087 (Do thám hệ thống & tài khoản), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 6Pn8BaIBahXrnGUE4BrE
+
+  [Bước 3] Thời gian: 2026-11-23 08:19:40  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> whoami.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : whoami  /all
+    • Lý do đưa vào hồ sơ: Do thám tài khoản & hệ thống; Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1082/T1087 (Do thám hệ thống & tài khoản), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 6fn8BaIBahXrnGUE4BrE
+
+  [Bước 4] Thời gian: 2026-11-23 08:19:40  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> cmd.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\system32\\cmd.exe\" /c \"net user &gt; nul\"
+    • Lý do đưa vào hồ sơ: Do thám tài khoản & hệ thống; Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1082/T1087 (Do thám hệ thống & tài khoản), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 6vn8BaIBahXrnGUE4BrE
+
+  [Bước 5] Thời gian: 2026-11-23 08:19:40  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> net.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : net  user
+    • Lý do đưa vào hồ sơ: Do thám tài khoản & hệ thống; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1082/T1087 (Do thám hệ thống & tài khoản), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 6_n8BaIBahXrnGUE4BrE
+
+  [Bước 6] Thời gian: 2026-11-23 08:19:40  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : net.exe -> net1.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\net1  user
+    • Lý do đưa vào hồ sơ: Do thám tài khoản & hệ thống; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1082/T1087 (Do thám hệ thống & tài khoản), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 7Pn8BaIBahXrnGUE4BrE
+
+  [Bước 7] Thời gian: 2026-11-23 08:19:40  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> powershell.exe
+    • Diễn giải hành động: Thực thi mã lệnh PowerShell bị mã hóa Base64 nhằm che giấu nội dung thực sự.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAFMAaQ
+    • Lý do đưa vào hồ sơ: Che giấu lệnh bằng Base64; Chạy PowerShell ẩn / vượt chính sách; Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1027 (Che giấu/mã hóa lệnh), T1059.001 (Thực thi PowerShell ẩn/bypass), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 7fn8BaIBahXrnGUE4BrE
+
+  [Bước 8] Thời gian: 2026-11-23 08:19:41  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\Public\\test_payload.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Other
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 7_n8BaIBahXrnGUE4BrE
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.
+  2. Giải mã chuỗi Base64 trong tham số PowerShell để xác định chính xác mã lệnh đã chạy.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-B8877C BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-B8877C FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-B8877C TRUE_POSITIVE --note "Ly do"
+========================================================================================

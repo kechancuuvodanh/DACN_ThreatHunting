@@ -1,0 +1,118 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-A8D82F
+========================================================================================
+  Mức độ ưu tiên : P1-KHẨN CẤP (Tổng điểm ưu tiên: 110)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-11-23 11:02:13 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Win10
+  • Tài khoản (User): WIN10\\DTH
+  • Khung thời gian : 2026-11-23 02:39:45  -->  2026-11-23 02:59:53 (kéo dài 1208 giây)
+  • Tổng số bước    : 9 sự kiện liên tiếp | Loại log: ID 11 (Tạo/ghi tệp tin)
+  • Chuỗi chiến thuật: Anomaly/Off-Hours (Hoạt động ngoài giờ) -> Anomaly/FileDrop (Ghi tệp bất thường)
+  • Mã kỹ thuật MITRE: T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+  • Nguồn phát hiện : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 9 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Nhịp độ thực thi rải rác trong 1208 giây (~20 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).
+  • Suy luận liên kết : Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid.
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\DTH] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement).
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động K3 (9 bước liên tục): +90
+    - Tài sản [Win10 - TRUNG BÌNH (Workstation Admin)]: +10
+    - Quyền tài khoản [Tài khoản người dùng chuẩn]: +5
+    - Đa bằng chứng (ID 11): +5
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-11-23 02:39:45  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (ie4uinit.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Accessories\\Internet Explorer.lnk
+    • Lý do đưa vào hồ sơ: Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng AppData; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : YvnFBKIBahXrnGUEoRmX
+
+  [Bước 2] Thời gian: 2026-11-23 02:41:55  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Microsoft\\OneDrive\\19.043.0304.0013\\CollectSyncLogs.bat
+    • Lý do đưa vào hồ sơ: Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : afnHBKIBahXrnGUEnRmy
+
+  [Bước 3] Thời gian: 2026-11-23 02:42:21  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive.lnk
+    • Lý do đưa vào hồ sơ: Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : avnHBKIBahXrnGUE_xlf
+
+  [Bước 4] Thời gian: 2026-11-23 02:42:47  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Microsoft\\OneDrive\\21.220.1024.0005\\CollectSyncLogs.bat
+    • Lý do đưa vào hồ sơ: Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : a_nIBKIBahXrnGUEYRkP
+
+  [Bước 5] Thời gian: 2026-11-23 02:42:52  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive.lnk
+    • Lý do đưa vào hồ sơ: Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : bPnIBKIBahXrnGUEfBlp
+
+  [Bước 6] Thời gian: 2026-11-23 02:42:53  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive.lnk
+    • Lý do đưa vào hồ sơ: Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : bfnIBKIBahXrnGUEfBlp
+
+  [Bước 7] Thời gian: 2026-11-23 02:48:16  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (msedge.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\msedge_chrome_Unpacker_BeginUnzipping8328_1375885990\\domain_actions.dll
+    • Lý do đưa vào hồ sơ: Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : dfnNBKIBahXrnGUEhRmz
+
+  [Bước 8] Thời gian: 2026-11-23 02:49:13  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (msedge.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\msedge_chrome_Unpacker_BeginUnzipping8328_136504786\\well_known_domains.dll
+    • Lý do đưa vào hồ sơ: Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : dvnOBKIBahXrnGUEXBmM
+
+  [Bước 9] Thời gian: 2026-11-23 02:59:53  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (msedge.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\msedge_chrome_Unpacker_BeginUnzipping8328_1426313588\\Microsoft.CognitiveServices.Speech.core.dll
+    • Lý do đưa vào hồ sơ: Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : gvnYBKIBahXrnGUEIBnr
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.
+  2. Xác minh trực tiếp với chủ tài khoản [WIN10\\DTH] về hoạt động ngoài giờ lúc 2026-11-23 02:39:45.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-A8D82F BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-A8D82F FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-A8D82F TRUE_POSITIVE --note "Ly do"
+========================================================================================

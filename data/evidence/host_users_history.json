@@ -1,0 +1,38 @@
+{
+  "Win10": {
+    "WIN10\\\\DTH": {
+      "user": "WIN10\\\\DTH",
+      "role": "STANDARD_USER",
+      "first_seen": "2026-12-13 11:37:21",
+      "last_seen": "2026-12-13 12:35:58",
+      "logon_id": "0x7895b",
+      "total_events": 25
+    },
+    "WIN10\\\\Admin": {
+      "user": "WIN10\\\\Admin",
+      "role": "ADMIN",
+      "first_seen": "2026-12-13 12:33:40",
+      "last_seen": "2026-12-13 12:35:14",
+      "logon_id": "",
+      "total_events": 2
+    }
+  },
+  "Remote-PC-002": {
+    "WIN10\\\\TTT": {
+      "user": "WIN10\\\\TTT",
+      "role": "STANDARD_USER",
+      "first_seen": "2026-12-13 11:37:29",
+      "last_seen": "2026-12-13 12:42:56",
+      "logon_id": "",
+      "total_events": 16
+    },
+    "WIN10\\\\Admin": {
+      "user": "WIN10\\\\Admin",
+      "role": "ADMIN",
+      "first_seen": "2026-12-13 12:36:28",
+      "last_seen": "2026-12-13 12:42:47",
+      "logon_id": "",
+      "total_events": 4
+    }
+  }
+}

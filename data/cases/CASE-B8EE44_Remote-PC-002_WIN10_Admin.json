@@ -1,0 +1,148 @@
+{
+  "case_id": "CASE-B8EE44",
+  "generated_at": "2026-11-23 11:02:13 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 145,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement)",
+        "Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động K3 (2 bước liên tục): +100",
+      "Tài sản [Remote-PC-002 - CAO (Máy từ xa / Nhạy cảm)]: +15",
+      "Quyền tài khoản [Tài khoản đặc quyền (Admin)]: +15",
+      "Đa bằng chứng (ID 1, cộng hưởng K1+K2): +15"
+    ]
+  },
+  "subject": {
+    "agent": "Remote-PC-002",
+    "user": "WIN10\\\\Admin",
+    "start_time": "2026-11-23 05:04:38",
+    "end_time": "2026-11-23 05:04:38",
+    "duration_sec": 0
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Tài khoản hoạt động ngoài khung giờ làm việc quy định đồng thời kích hoạt dấu hiệu kỹ thuật (K1), làm tăng khả năng tài khoản bị lạm dụng hoặc thực thi thao tác ngoài quy trình.",
+    "tempo_analysis": "Các bước diễn ra dồn dập trong 0 giây — phù hợp với kịch bản chạy bán tự động hoặc thao tác dán liên tiếp nhiều lệnh quản trị/khai thác.",
+    "causal_points": [
+      "Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cây tiến trình (ParentProcessGuid -> ProcessGuid); Cùng phiên đăng nhập (LogonId 0x85c4c)."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement).",
+      "Giới hạn dữ liệu: Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10."
+    ],
+    "recommendations": [
+      "Xác minh trực tiếp với chủ tài khoản [WIN10\\\\Admin] về hoạt động ngoài giờ lúc 2026-11-23 05:04:38."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\Admin] trên máy [Remote-PC-002] thực hiện chuỗi 2 sự kiện liên tục trong 0s (05:04:38 -> 05:04:38), đi qua các pha: Discovery -> Anomaly/Off-Hours -> Anomaly/Execution (nguồn phát hiện: K1-H1, K2-OffHours, K2-NovelProc).",
+    "event_count": 2,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)"
+    ],
+    "detection_sources": [
+      "K1-H1 (Giả thuyết H1: LOLBin/Lệnh)",
+      "K2-OffHours (Hành vi K2: Ngoài giờ)",
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)"
+    ],
+    "tactics": [
+      "Discovery (Do thám hệ thống)",
+      "Anomaly/Off-Hours (Hoạt động ngoài giờ)",
+      "Anomaly/Execution (Tiến trình mới lạ)"
+    ],
+    "mitre_techniques": [
+      "T1082/T1087 (Do thám hệ thống & tài khoản)",
+      "T1078 (Dùng tài khoản hợp lệ bất thường)",
+      "T1059 (Thực thi qua Shell/Script)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cây tiến trình (ParentProcessGuid -> ProcessGuid)",
+      "Cùng phiên đăng nhập (LogonId 0x85c4c)"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-11-22 11:02:13 +0700",
+    "time_to": "2026-11-23 11:02:13 +0700",
+    "total_records_analyzed": 715
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-11-23 05:04:38",
+      "time": "05:04:38",
+      "doc_id": "kflKBaIBahXrnGUEQBp8",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K1-H1",
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> net.exe",
+      "detail": "net  user TTT 123 /add",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản người dùng chạy ngoài giờ"
+      ],
+      "action_meaning": "Tạo tài khoản cục bộ mới hoặc thêm tài khoản vào nhóm quyền quản trị."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-11-23 05:04:38",
+      "time": "05:04:38",
+      "doc_id": "kvlKBaIBahXrnGUEQBp8",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K1-H1",
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1  user TTT 123 /add",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản người dùng chạy ngoài giờ"
+      ],
+      "action_meaning": "Tạo tài khoản cục bộ mới hoặc thêm tài khoản vào nhóm quyền quản trị."
+    }
+  ]
+}

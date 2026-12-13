@@ -1,0 +1,137 @@
+{
+  "case_id": "CASE-5C3C27",
+  "generated_at": "2026-12-13 12:35:42 +0700",
+  "priority": {
+    "tier": "P2-CAO",
+    "score": 84,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement)",
+        "Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động K3 (2 bước liên tục): +64",
+      "Tài sản [Win10 - TRUNG BÌNH (Workstation Admin)]: +10",
+      "Quyền hạn [Người dùng thường (STANDARD_USER)]: +5",
+      "Đa bằng chứng (ID 11): +5"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "WIN10\\\\DTH",
+    "start_time": "2026-12-13 12:30:27",
+    "end_time": "2026-12-13 12:30:43",
+    "duration_sec": 16
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Các bước diễn ra dồn dập trong 16 giây — phù hợp với kịch bản chạy bán tự động hoặc thao tác dán liên tiếp nhiều lệnh quản trị/khai thác.",
+    "causal_points": [
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\DTH] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement).",
+      "Giới hạn dữ liệu: Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Xác minh trực tiếp với chủ tài khoản [WIN10\\\\DTH] về hoạt động ngoài giờ lúc 2026-12-13 12:30:27."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\DTH] trên máy [Win10] thực hiện chuỗi 2 sự kiện liên tục trong 16s (12:30:27 -> 12:30:43), đi qua các pha: Anomaly/Off-Hours -> Anomaly/FileDrop (nguồn phát hiện: K2-OffHours, K2-NovelFile).",
+    "event_count": 2,
+    "event_ids": [
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-OffHours (Hành vi K2: Ngoài giờ)",
+      "K2-NovelFile (Hành vi K2: Ghi tệp mới)"
+    ],
+    "tactics": [
+      "Anomaly/Off-Hours (Hoạt động ngoài giờ)",
+      "Anomaly/FileDrop (Ghi tệp bất thường)"
+    ],
+    "mitre_techniques": [
+      "T1078 (Dùng tài khoản hợp lệ bất thường)",
+      "T1105 (Tải/thả tệp công cụ)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-12 12:35:42 +0700",
+    "time_to": "2026-12-13 12:35:42 +0700",
+    "total_records_analyzed": 387
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-13 12:30:27",
+      "time": "12:30:27",
+      "doc_id": "5fnhbaIBahXrnGUEpiP8",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\DTH",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (msedge.exe)",
+      "detail": "C:\\\\Users\\\\DTH\\\\AppData\\\\Local\\\\Temp\\\\msedge_chrome_Unpacker_BeginUnzipping8656_2012563639\\\\domain_actions.dll",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-13 12:30:43",
+      "time": "12:30:43",
+      "doc_id": "5vnhbaIBahXrnGUE4SOc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\DTH",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (msedge.exe)",
+      "detail": "C:\\\\Users\\\\DTH\\\\AppData\\\\Local\\\\Temp\\\\msedge_chrome_Unpacker_BeginUnzipping8656_1519698876\\\\well_known_domains.dll",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}

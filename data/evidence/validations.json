@@ -1,0 +1,12 @@
+{
+  "CASE-B4F8E1": {
+    "verdict": "BENIGN_ADMIN",
+    "note": "Quản trị viên kiểm tra xác nhận an toàn, mở khóa lại thiết bị/tài khoản",
+    "validated_at": "2026-12-13 11:38:05"
+  },
+  "CASE-124AD4": {
+    "verdict": "BENIGN_ADMIN",
+    "note": "Quản trị viên kiểm tra xác nhận an toàn, mở khóa lại thiết bị/tài khoản",
+    "validated_at": "2026-12-13 11:38:11"
+  }
+}

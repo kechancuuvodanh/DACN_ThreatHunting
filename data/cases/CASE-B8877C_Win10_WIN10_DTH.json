@@ -1,0 +1,306 @@
+{
+  "case_id": "CASE-B8877C",
+  "generated_at": "2026-11-23 11:02:13 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 135,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement)",
+        "Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động K3 (8 bước liên tục): +100",
+      "Tài sản [Win10 - TRUNG BÌNH (Workstation Admin)]: +10",
+      "Quyền tài khoản [Tài khoản người dùng chuẩn]: +5",
+      "Đa bằng chứng (ID 1,11, cộng hưởng K1+K2): +20"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "WIN10\\\\DTH",
+    "start_time": "2026-11-23 08:19:18",
+    "end_time": "2026-11-23 08:19:41",
+    "duration_sec": 23
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Có dấu hiệu chủ đích che giấu/né tránh phòng thủ (mã hóa lệnh, chạy ẩn hoặc tác động cơ chế bảo vệ) kết hợp với các thao tác hệ thống liên tiếp.",
+    "tempo_analysis": "Các bước diễn ra dồn dập trong 23 giây — phù hợp với kịch bản chạy bán tự động hoặc thao tác dán liên tiếp nhiều lệnh quản trị/khai thác.",
+    "causal_points": [
+      "Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.",
+      "Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cây tiến trình (ParentProcessGuid -> ProcessGuid); Cùng phiên đăng nhập (LogonId 0x7895b)."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\DTH] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement).",
+      "Giới hạn dữ liệu: Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Giải mã chuỗi Base64 trong tham số PowerShell để xác định chính xác mã lệnh đã chạy."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\DTH] trên máy [Win10] thực hiện chuỗi 8 sự kiện liên tục trong 23s (08:19:18 -> 08:19:41), đi qua các pha: Anomaly/FileDrop -> Discovery -> Anomaly/Execution -> Defense Evasion (nguồn phát hiện: K2-NovelFile, K1-H1, K2-NovelProc).",
+    "event_count": 8,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)",
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-NovelFile (Hành vi K2: Ghi tệp mới)",
+      "K1-H1 (Giả thuyết H1: LOLBin/Lệnh)",
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)"
+    ],
+    "tactics": [
+      "Anomaly/FileDrop (Ghi tệp bất thường)",
+      "Discovery (Do thám hệ thống)",
+      "Anomaly/Execution (Tiến trình mới lạ)",
+      "Defense Evasion (Che giấu/Né phòng thủ)"
+    ],
+    "mitre_techniques": [
+      "T1105 (Tải/thả tệp công cụ)",
+      "T1082/T1087 (Do thám hệ thống & tài khoản)",
+      "T1059 (Thực thi qua Shell/Script)",
+      "T1027 (Che giấu/mã hóa lệnh)",
+      "T1059.001 (Thực thi PowerShell ẩn/bypass)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cây tiến trình (ParentProcessGuid -> ProcessGuid)",
+      "Cùng phiên đăng nhập (LogonId 0x7895b)"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-11-22 11:02:13 +0700",
+    "time_to": "2026-11-23 11:02:13 +0700",
+    "total_records_analyzed": 715
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-11-23 08:19:18",
+      "time": "08:19:18",
+      "doc_id": "5vn8BaIBahXrnGUEfxoR",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\DTH",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 15,
+      "label": "ID11-FILE (powershell.exe)",
+      "detail": "C:\\\\Users\\\\DTH\\\\simulate_attack.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Other"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-11-23 08:19:40",
+      "time": "08:19:40",
+      "doc_id": "6Pn8BaIBahXrnGUE4BrE",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\DTH",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 55,
+      "label": "powershell.exe -> cmd.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\cmd.exe\\\" /c \\\"whoami /all &gt; nul\\\"",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-11-23 08:19:40",
+      "time": "08:19:40",
+      "doc_id": "6fn8BaIBahXrnGUE4BrE",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\DTH",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami  /all",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-11-23 08:19:40",
+      "time": "08:19:40",
+      "doc_id": "6vn8BaIBahXrnGUE4BrE",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\DTH",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 55,
+      "label": "powershell.exe -> cmd.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\cmd.exe\\\" /c \\\"net user &gt; nul\\\"",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-11-23 08:19:40",
+      "time": "08:19:40",
+      "doc_id": "6_n8BaIBahXrnGUE4BrE",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\DTH",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 40,
+      "label": "cmd.exe -> net.exe",
+      "detail": "net  user",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-11-23 08:19:40",
+      "time": "08:19:40",
+      "doc_id": "7Pn8BaIBahXrnGUE4BrE",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\DTH",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 40,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1  user",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-11-23 08:19:40",
+      "time": "08:19:40",
+      "doc_id": "7fn8BaIBahXrnGUE4BrE",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\DTH",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Defense Evasion / Anomaly/Execution",
+      "mitre": [
+        "T1027",
+        "T1059.001",
+        "T1059"
+      ],
+      "score": 100,
+      "label": "powershell.exe -> powershell.exe",
+      "detail": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAFMAaQ",
+      "reasons": [
+        "Che giấu lệnh bằng Base64",
+        "Chạy PowerShell ẩn / vượt chính sách",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Thực thi mã lệnh PowerShell bị mã hóa Base64 nhằm che giấu nội dung thực sự."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-11-23 08:19:41",
+      "time": "08:19:41",
+      "doc_id": "7_n8BaIBahXrnGUE4BrE",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\DTH",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 15,
+      "label": "ID11-FILE (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\test_payload.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Other"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    }
+  ]
+}

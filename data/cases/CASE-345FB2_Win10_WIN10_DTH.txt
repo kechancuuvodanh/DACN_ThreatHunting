@@ -1,0 +1,191 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-345FB2
+========================================================================================
+  Mức độ ưu tiên : P1-KHẨN CẤP (Tổng điểm ưu tiên: 135)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-13 13:34:37 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Win10
+  • Tài khoản (User): WIN10\\DTH
+  • Khung thời gian : 2026-12-13 11:37:21  -->  2026-12-13 11:57:01 (kéo dài 1180 giây)
+  • Tổng số bước    : 18 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh), ID 11 (Tạo/ghi tệp tin)
+  • Chuỗi chiến thuật: Anomaly/Off-Hours (Hoạt động ngoài giờ) -> Execution (Thực thi lệnh) -> Anomaly/Execution (Tiến trình mới lạ)
+  • Mã kỹ thuật MITRE: T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+  • Nguồn phát hiện : K2-OffHours (Hành vi K2: Ngoài giờ), K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Tài khoản hoạt động ngoài khung giờ làm việc quy định đồng thời kích hoạt dấu hiệu kỹ thuật (K1), làm tăng khả năng tài khoản bị lạm dụng hoặc thực thi thao tác ngoài quy trình.
+  • Nhịp độ thực thi  : Nhịp độ thực thi rải rác trong 1180 giây (~19 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).
+  • Suy luận liên kết : Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.
+  • Suy luận liên kết : Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid.
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\DTH] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement).
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động K3 (18 bước liên tục): +100
+    - Tài sản [Win10 - TRUNG BÌNH (Workstation Admin)]: +10
+    - Quyền hạn [Người dùng thường (STANDARD_USER)]: +5
+    - Đa bằng chứng (ID 1,11, cộng hưởng K1+K2): +20
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-13 11:37:21  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Microsoft\\OneDrive\\26.218.1108.0006\\CollectSyncLogs.bat
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : QPmwbaIBahXrnGUE9CHw
+
+  [Bước 2] Thời gian: 2026-12-13 11:37:21  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Microsoft\\OneDrive\\26.218.1108.0006\\CollectSyncLogsLite.bat
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : QfmwbaIBahXrnGUE9CHw
+
+  [Bước 3] Thời gian: 2026-12-13 11:37:27  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive.lnk
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : WfmxbaIBahXrnGUEESFz
+
+  [Bước 4] Thời gian: 2026-12-13 11:37:28  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive.lnk
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : bfmxbaIBahXrnGUEESF0
+
+  [Bước 5] Thời gian: 2026-12-13 11:37:31  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> powershell.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> powershell.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\"
+    • Lý do đưa vào hồ sơ: Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell; Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN)); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell; Tài khoản STANDARD_USER chạy ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script), T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : n_mxbaIBahXrnGUEHCEM
+
+  [Bước 6] Thời gian: 2026-12-13 11:37:31  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\__PSScriptPolicyTest_fc5433qx.ygp.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : oPmxbaIBahXrnGUEHCEM
+
+  [Bước 7] Thời gian: 2026-12-13 11:52:15  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\SDIAG_6f9d4e33-52a4-4389-b106-85b50069f94f\\CL_Utility.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : 9Pm-baIBahXrnGUEriJM
+
+  [Bước 8] Thời gian: 2026-12-13 11:52:15  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\SDIAG_6f9d4e33-52a4-4389-b106-85b50069f94f\\DiagPackage.dll
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : 9fm-baIBahXrnGUEriJM
+
+  [Bước 9] Thời gian: 2026-12-13 11:52:15  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\SDIAG_6f9d4e33-52a4-4389-b106-85b50069f94f\\RS_AdminDiagnosticHistory.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : 9vm-baIBahXrnGUEriJM
+
+  [Bước 10] Thời gian: 2026-12-13 11:52:15  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\SDIAG_6f9d4e33-52a4-4389-b106-85b50069f94f\\RS_MachineWERQueue.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : 9_m-baIBahXrnGUEriJM
+
+  [Bước 11] Thời gian: 2026-12-13 11:52:15  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\SDIAG_6f9d4e33-52a4-4389-b106-85b50069f94f\\RS_SyncSystemTime.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : -Pm-baIBahXrnGUEriJM
+
+  [Bước 12] Thời gian: 2026-12-13 11:52:15  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\SDIAG_6f9d4e33-52a4-4389-b106-85b50069f94f\\RS_UserDiagnosticHistory.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : -fm-baIBahXrnGUEriJM
+
+  [Bước 13] Thời gian: 2026-12-13 11:52:15  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\SDIAG_6f9d4e33-52a4-4389-b106-85b50069f94f\\RS_UserWERQueue.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : -vm-baIBahXrnGUEriJM
+
+  [Bước 14] Thời gian: 2026-12-13 11:52:15  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\SDIAG_6f9d4e33-52a4-4389-b106-85b50069f94f\\TS_DiagnosticHistory.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : -_m-baIBahXrnGUEriJM
+
+  [Bước 15] Thời gian: 2026-12-13 11:52:15  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\SDIAG_6f9d4e33-52a4-4389-b106-85b50069f94f\\TS_InaccurateSystemTime.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : _Pm-baIBahXrnGUEriJM
+
+  [Bước 16] Thời gian: 2026-12-13 11:52:15  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\SDIAG_6f9d4e33-52a4-4389-b106-85b50069f94f\\TS_WERQueue.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : _fm-baIBahXrnGUEriJM
+
+  [Bước 17] Thời gian: 2026-12-13 11:52:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (sdiagnhost.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\DTH\\AppData\\Local\\Temp\\__PSScriptPolicyTest_dztxfyyd.mcn.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : _vm-baIBahXrnGUEriJM
+
+  [Bước 18] Thời gian: 2026-12-13 11:57:01  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : unknown -> explorer.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (unknown -> explorer.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\explorer.exe\"
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN)); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Tài khoản STANDARD_USER chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : BvnCbaIBahXrnGUE_CPu
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.
+  2. Xác minh trực tiếp với chủ tài khoản [WIN10\\DTH] về hoạt động ngoài giờ lúc 2026-12-13 11:37:21.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-345FB2 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-345FB2 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-345FB2 TRUE_POSITIVE --note "Ly do"
+========================================================================================

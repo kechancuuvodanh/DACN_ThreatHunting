@@ -1,0 +1,26 @@
+{
+  "policy": {
+    "start_hour": 8,
+    "end_hour": 18,
+    "workdays": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "agent_overrides": {}
+  },
+  "terminal_display": {
+    "hunt_hours": 24,
+    "interval": 30,
+    "history_size": 5,
+    "cycle_gap_lines": 5,
+    "max_rows": 6,
+    "show_h1": true,
+    "show_h2": true,
+    "show_tech2": true,
+    "show_sca_summary": true,
+    "show_footer_history": true
+  }
+}

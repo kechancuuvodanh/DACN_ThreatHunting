@@ -1,0 +1,160 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-11-23 02:25:13",
+  "window_hours": 168,
+  "exclude_hours": 0,
+  "agents": {
+    "Remote-PC-002": {
+      "total_events": 125,
+      "sample_hours": 3,
+      "maturity": "IMMATURE",
+      "hourly_volume_mean": 41.67,
+      "hourly_volume_std": 32.81,
+      "hourly_stats_by_eid": {
+        "1": {
+          "mean": 23.33,
+          "std": 22.03,
+          "hours_seen": 3,
+          "total": 70
+        },
+        "3": {
+          "mean": 0.0,
+          "std": 0.0,
+          "hours_seen": 0,
+          "total": 0
+        },
+        "11": {
+          "mean": 12.0,
+          "std": 8.72,
+          "hours_seen": 3,
+          "total": 36
+        },
+        "13": {
+          "mean": 19.0,
+          "std": 0.0,
+          "hours_seen": 1,
+          "total": 19
+        }
+      },
+      "known_parent_child": {
+        "cmd.exe -> ipconfig.exe": 1,
+        "vmtoolsd.exe -> cmd.exe": 2,
+        "svchost.exe -> explorer.exe": 1,
+        "net.exe -> net1.exe": 7,
+        "wazuh-agent.exe -> net.exe": 6,
+        "powershell.exe -> secedit.exe": 24,
+        "wazuh-agent.exe -> powershell.exe": 24,
+        "cmd.exe -> powershell.exe": 2,
+        "powershell.exe -> cmd.exe": 1,
+        "cmd.exe -> net.exe": 1,
+        "restart-wazuh.exe -> cmd.exe": 1
+      },
+      "known_user_procs": {
+        "NT AUTHORITY\\\\SYSTEM -> ipconfig.exe": 1,
+        "NT AUTHORITY\\\\SYSTEM -> cmd.exe": 3,
+        "WIN10\\\\Admin -> explorer.exe": 1,
+        "NT AUTHORITY\\\\SYSTEM -> net1.exe": 7,
+        "NT AUTHORITY\\\\SYSTEM -> net.exe": 7,
+        "NT AUTHORITY\\\\SYSTEM -> secedit.exe": 24,
+        "NT AUTHORITY\\\\SYSTEM -> powershell.exe": 24,
+        "WIN10\\\\Admin -> powershell.exe": 2,
+        "WIN10\\\\Admin -> cmd.exe": 1
+      },
+      "known_file_writers": {
+        "mpcmdrun.exe @ Temp/Public": 8,
+        "powershell.exe @ Temp/Public": 28
+      },
+      "known_reg_writers": {
+        "services.exe": 19
+      },
+      "known_net_flows": {}
+    },
+    "Win10": {
+      "total_events": 353,
+      "sample_hours": 3,
+      "maturity": "IMMATURE",
+      "hourly_volume_mean": 117.67,
+      "hourly_volume_std": 103.62,
+      "hourly_stats_by_eid": {
+        "1": {
+          "mean": 33.67,
+          "std": 40.28,
+          "hours_seen": 3,
+          "total": 101
+        },
+        "3": {
+          "mean": 0.0,
+          "std": 0.0,
+          "hours_seen": 0,
+          "total": 0
+        },
+        "11": {
+          "mean": 115.5,
+          "std": 64.35,
+          "hours_seen": 2,
+          "total": 231
+        },
+        "13": {
+          "mean": 21.0,
+          "std": 0.0,
+          "hours_seen": 1,
+          "total": 21
+        }
+      },
+      "known_parent_child": {
+        "cmd.exe -> ipconfig.exe": 3,
+        "vmtoolsd.exe -> cmd.exe": 4,
+        "net.exe -> net1.exe": 7,
+        "wazuh-agent.exe -> net.exe": 6,
+        "powershell.exe -> secedit.exe": 14,
+        "wazuh-agent.exe -> powershell.exe": 25,
+        "msiexec.exe -> cmd.exe": 1,
+        "cmd.exe -> wmic.exe": 9,
+        "cmd.exe -> cmd.exe": 13,
+        "cmd.exe -> reg.exe": 10,
+        "cmd.exe -> ping.exe": 3,
+        "cmd.exe -> pathping.exe": 1,
+        "cmd.exe -> net.exe": 1,
+        "cmd.exe -> find.exe": 2,
+        "cmd.exe -> fltmc.exe": 1,
+        "svchost.exe -> cmd.exe": 1
+      },
+      "known_user_procs": {
+        "NT AUTHORITY\\\\SYSTEM -> ipconfig.exe": 3,
+        "NT AUTHORITY\\\\SYSTEM -> cmd.exe": 19,
+        "NT AUTHORITY\\\\SYSTEM -> net1.exe": 7,
+        "NT AUTHORITY\\\\SYSTEM -> net.exe": 7,
+        "NT AUTHORITY\\\\SYSTEM -> secedit.exe": 14,
+        "NT AUTHORITY\\\\SYSTEM -> powershell.exe": 25,
+        "NT AUTHORITY\\\\SYSTEM -> wmic.exe": 9,
+        "NT AUTHORITY\\\\SYSTEM -> reg.exe": 10,
+        "NT AUTHORITY\\\\SYSTEM -> ping.exe": 3,
+        "NT AUTHORITY\\\\SYSTEM -> pathping.exe": 1,
+        "NT AUTHORITY\\\\SYSTEM -> find.exe": 2,
+        "NT AUTHORITY\\\\SYSTEM -> fltmc.exe": 1
+      },
+      "known_file_writers": {
+        "mpcmdrun.exe @ Temp/Public": 4,
+        "mpam-d_bd_1.463.417.0.exe @ Temp/Public": 1,
+        "powershell.exe @ Temp/Public": 11,
+        "mscorsvw.exe @ Temp/Public": 89,
+        "mousocoreworker.exe @ Windows": 18,
+        "svchost.exe @ Windows": 29,
+        "powershell.exe @ Windows": 7,
+        "spoolsv.exe @ Windows": 18,
+        "cleanmgr.exe @ Temp/Public": 26,
+        "onedrivesetup.exe @ AppData": 4,
+        "mrt.exe @ Windows": 2,
+        "windows-kb890830-x64-v5.147.exe @ Windows": 1,
+        "mpam-d.exe @ Temp/Public": 1,
+        "wuauclt.exe @ Windows": 9,
+        "sdiagnhost.exe @ Temp/Public": 1,
+        "taskhostw.exe @ Temp/Public": 10
+      },
+      "known_reg_writers": {
+        "services.exe": 21
+      },
+      "known_net_flows": {}
+    }
+  }
+}

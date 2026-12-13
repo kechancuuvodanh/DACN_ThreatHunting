@@ -1,0 +1,126 @@
+{
+  "case_id": "CASE-C31ECD",
+  "generated_at": "2026-11-23 11:02:13 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 99,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement)",
+        "Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động K3 (2 bước liên tục): +69",
+      "Tài sản [Win10 - TRUNG BÌNH (Workstation Admin)]: +10",
+      "Quyền tài khoản [Tài khoản đặc quyền (Admin)]: +15",
+      "Đa bằng chứng (ID 11): +5"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "WIN10\\\\Admin",
+    "start_time": "2026-11-23 03:14:41",
+    "end_time": "2026-11-23 03:15:24",
+    "duration_sec": 43
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Các bước diễn ra dồn dập trong 43 giây — phù hợp với kịch bản chạy bán tự động hoặc thao tác dán liên tiếp nhiều lệnh quản trị/khai thác.",
+    "causal_points": [
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement).",
+      "Giới hạn dữ liệu: Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Xác minh trực tiếp với chủ tài khoản [WIN10\\\\Admin] về hoạt động ngoài giờ lúc 2026-11-23 03:14:41."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\Admin] trên máy [Win10] thực hiện chuỗi 2 sự kiện liên tục trong 43s (03:14:41 -> 03:15:24), đi qua các pha: Anomaly/Off-Hours (nguồn phát hiện: K2-OffHours).",
+    "event_count": 2,
+    "event_ids": [
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-OffHours (Hành vi K2: Ngoài giờ)"
+    ],
+    "tactics": [
+      "Anomaly/Off-Hours (Hoạt động ngoài giờ)"
+    ],
+    "mitre_techniques": [
+      "T1078 (Dùng tài khoản hợp lệ bất thường)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-11-22 11:02:13 +0700",
+    "time_to": "2026-11-23 11:02:13 +0700",
+    "total_records_analyzed": 715
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-11-23 03:14:41",
+      "time": "03:14:41",
+      "doc_id": "n_nlBKIBahXrnGUElhmP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_1e55s1pm.z0t.ps1",
+      "reasons": [
+        "Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-11-23 03:15:24",
+      "time": "03:15:24",
+      "doc_id": "pPnmBKIBahXrnGUERhlA",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_pssermve.ye2.ps1",
+      "reasons": [
+        "Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}

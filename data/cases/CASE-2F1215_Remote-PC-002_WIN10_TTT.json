@@ -1,0 +1,380 @@
+{
+  "case_id": "CASE-2F1215",
+  "generated_at": "2026-12-13 13:34:37 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 105,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement)",
+        "Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động K3 (11 bước liên tục): +80",
+      "Tài sản [Remote-PC-002 - CAO (Máy từ xa / Nhạy cảm)]: +15",
+      "Quyền hạn [Người dùng thường (STANDARD_USER)]: +5",
+      "Đa bằng chứng (ID 11): +5"
+    ]
+  },
+  "subject": {
+    "agent": "Remote-PC-002",
+    "user": "WIN10\\\\TTT",
+    "start_time": "2026-12-13 11:37:29",
+    "end_time": "2026-12-13 11:37:30",
+    "duration_sec": 0
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 11 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Tốc độ rất nhanh (11 sự kiện trong 0 giây) — mang đặc trưng rõ rệt của kịch bản tự động hóa (script/mã độc) hơn là người dùng gõ tay từng lệnh.",
+    "causal_points": [
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\TTT] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement).",
+      "Giới hạn dữ liệu: Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Xác minh trực tiếp với chủ tài khoản [WIN10\\\\TTT] về hoạt động ngoài giờ lúc 2026-12-13 11:37:29."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\TTT] trên máy [Remote-PC-002] thực hiện chuỗi 11 sự kiện liên tục trong 0s (11:37:29 -> 11:37:30), đi qua các pha: Anomaly/Off-Hours -> Anomaly/FileDrop (nguồn phát hiện: K2-OffHours, K2-NovelFile).",
+    "event_count": 11,
+    "event_ids": [
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-OffHours (Hành vi K2: Ngoài giờ)",
+      "K2-NovelFile (Hành vi K2: Ghi tệp mới)"
+    ],
+    "tactics": [
+      "Anomaly/Off-Hours (Hoạt động ngoài giờ)",
+      "Anomaly/FileDrop (Ghi tệp bất thường)"
+    ],
+    "mitre_techniques": [
+      "T1078 (Dùng tài khoản hợp lệ bất thường)",
+      "T1105 (Tải/thả tệp công cụ)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-12 13:34:37 +0700",
+    "time_to": "2026-12-13 13:34:37 +0700",
+    "total_records_analyzed": 458
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-13 11:37:29",
+      "time": "11:37:29",
+      "doc_id": "e_mxbaIBahXrnGUEFCFS",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_9ce94926-2d79-4480-80de-baf473b4c781\\\\CL_Utility.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-13 11:37:29",
+      "time": "11:37:29",
+      "doc_id": "fPmxbaIBahXrnGUEFCFS",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_9ce94926-2d79-4480-80de-baf473b4c781\\\\DiagPackage.dll",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-13 11:37:29",
+      "time": "11:37:29",
+      "doc_id": "f_mxbaIBahXrnGUEFCFS",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_9ce94926-2d79-4480-80de-baf473b4c781\\\\RS_AdminDiagnosticHistory.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-13 11:37:29",
+      "time": "11:37:29",
+      "doc_id": "gPmxbaIBahXrnGUEFCFS",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_9ce94926-2d79-4480-80de-baf473b4c781\\\\RS_MachineWERQueue.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-13 11:37:29",
+      "time": "11:37:29",
+      "doc_id": "gfmxbaIBahXrnGUEFCFS",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_9ce94926-2d79-4480-80de-baf473b4c781\\\\RS_SyncSystemTime.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-12-13 11:37:30",
+      "time": "11:37:30",
+      "doc_id": "gvmxbaIBahXrnGUEFCFT",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_9ce94926-2d79-4480-80de-baf473b4c781\\\\RS_UserDiagnosticHistory.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-12-13 11:37:30",
+      "time": "11:37:30",
+      "doc_id": "hfmxbaIBahXrnGUEFCFT",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_9ce94926-2d79-4480-80de-baf473b4c781\\\\RS_UserWERQueue.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-12-13 11:37:30",
+      "time": "11:37:30",
+      "doc_id": "h_mxbaIBahXrnGUEFCFT",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_9ce94926-2d79-4480-80de-baf473b4c781\\\\TS_DiagnosticHistory.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 9,
+      "timestamp": "2026-12-13 11:37:30",
+      "time": "11:37:30",
+      "doc_id": "iPmxbaIBahXrnGUEFCFT",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_9ce94926-2d79-4480-80de-baf473b4c781\\\\TS_InaccurateSystemTime.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 10,
+      "timestamp": "2026-12-13 11:37:30",
+      "time": "11:37:30",
+      "doc_id": "ivmxbaIBahXrnGUEFCFT",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_9ce94926-2d79-4480-80de-baf473b4c781\\\\TS_WERQueue.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 11,
+      "timestamp": "2026-12-13 11:37:30",
+      "time": "11:37:30",
+      "doc_id": "i_mxbaIBahXrnGUEFCFT",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 50,
+      "label": "ID11 (sdiagnhost.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_emd015fi.ktt.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}

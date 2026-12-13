@@ -1,0 +1,164 @@
+{
+  "case_id": "CASE-EBCF8B",
+  "generated_at": "2026-11-23 11:02:13 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 103,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement)",
+        "Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động K3 (3 bước liên tục): +78",
+      "Tài sản [Remote-PC-002 - CAO (Máy từ xa / Nhạy cảm)]: +15",
+      "Quyền tài khoản [Tài khoản người dùng chuẩn]: +5",
+      "Đa bằng chứng (ID 11): +5"
+    ]
+  },
+  "subject": {
+    "agent": "Remote-PC-002",
+    "user": "WIN10\\\\TTT",
+    "start_time": "2026-11-23 05:04:56",
+    "end_time": "2026-11-23 05:07:11",
+    "duration_sec": 135
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 3 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 135 giây (~2 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\TTT] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement).",
+      "Giới hạn dữ liệu: Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Xác minh trực tiếp với chủ tài khoản [WIN10\\\\TTT] về hoạt động ngoài giờ lúc 2026-11-23 05:04:56."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\TTT] trên máy [Remote-PC-002] thực hiện chuỗi 3 sự kiện liên tục trong 135s (05:04:56 -> 05:07:11), đi qua các pha: Anomaly/Off-Hours -> Anomaly/FileDrop (nguồn phát hiện: K2-OffHours, K2-NovelFile).",
+    "event_count": 3,
+    "event_ids": [
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-OffHours (Hành vi K2: Ngoài giờ)",
+      "K2-NovelFile (Hành vi K2: Ghi tệp mới)"
+    ],
+    "tactics": [
+      "Anomaly/Off-Hours (Hoạt động ngoài giờ)",
+      "Anomaly/FileDrop (Ghi tệp bất thường)"
+    ],
+    "mitre_techniques": [
+      "T1078 (Dùng tài khoản hợp lệ bất thường)",
+      "T1105 (Tải/thả tệp công cụ)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-11-22 11:02:13 +0700",
+    "time_to": "2026-11-23 11:02:13 +0700",
+    "total_records_analyzed": 715
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-11-23 05:04:56",
+      "time": "05:04:56",
+      "doc_id": "t_lKBaIBahXrnGUEhhr_",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 60,
+      "label": "ID11 (ie4uinit.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Roaming\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\Accessories\\\\Internet Explorer.lnk",
+      "reasons": [
+        "Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng AppData",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-11-23 05:05:57",
+      "time": "05:05:57",
+      "doc_id": "uvlLBaIBahXrnGUEcRrK",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 60,
+      "label": "ID11 (onedrivesetup.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\19.043.0304.0013\\\\CollectSyncLogs.bat",
+      "reasons": [
+        "Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng AppData",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-11-23 05:07:11",
+      "time": "05:07:11",
+      "doc_id": "u_lMBaIBahXrnGUElhp2",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 60,
+      "label": "ID11 (onedrivesetup.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Roaming\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\OneDrive.lnk",
+      "reasons": [
+        "Người dùng hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng AppData",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}

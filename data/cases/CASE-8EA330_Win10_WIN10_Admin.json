@@ -1,0 +1,140 @@
+{
+  "case_id": "CASE-8EA330",
+  "generated_at": "2026-12-13 13:34:37 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 140,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement)",
+        "Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động K3 (2 bước liên tục): +100",
+      "Tài sản [Win10 - TRUNG BÌNH (Workstation Admin)]: +10",
+      "Quyền hạn [Quản trị viên (ADMIN)]: +15",
+      "Đa bằng chứng (ID 11, cộng hưởng K1+K2): +15"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "WIN10\\\\Admin",
+    "start_time": "2026-12-13 12:33:40",
+    "end_time": "2026-12-13 12:35:14",
+    "duration_sec": 93
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Tài khoản hoạt động ngoài khung giờ làm việc quy định đồng thời kích hoạt dấu hiệu kỹ thuật (K1), làm tăng khả năng tài khoản bị lạm dụng hoặc thực thi thao tác ngoài quy trình.",
+    "tempo_analysis": "Các bước diễn ra dồn dập trong 93 giây — phù hợp với kịch bản chạy bán tự động hoặc thao tác dán liên tiếp nhiều lệnh quản trị/khai thác.",
+    "causal_points": [
+      "Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement).",
+      "Giới hạn dữ liệu: Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Xác minh trực tiếp với chủ tài khoản [WIN10\\\\Admin] về hoạt động ngoài giờ lúc 2026-12-13 12:33:40."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\Admin] trên máy [Win10] thực hiện chuỗi 2 sự kiện liên tục trong 93s (12:33:40 -> 12:35:14), đi qua các pha: Anomaly/Off-Hours -> Persistence -> Anomaly/FileDrop (nguồn phát hiện: K2-OffHours, K1-H3, K2-NovelFile).",
+    "event_count": 2,
+    "event_ids": [
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-OffHours (Hành vi K2: Ngoài giờ)",
+      "K1-H3 (Giả thuyết H3: Persistence)",
+      "K2-NovelFile (Hành vi K2: Ghi tệp mới)"
+    ],
+    "tactics": [
+      "Anomaly/Off-Hours (Hoạt động ngoài giờ)",
+      "Persistence (Cài cắm tự khởi động)",
+      "Anomaly/FileDrop (Ghi tệp bất thường)"
+    ],
+    "mitre_techniques": [
+      "T1078 (Dùng tài khoản hợp lệ bất thường)",
+      "T1059/T1105 (Thả & chạy script vùng tạm)",
+      "T1105 (Tải/thả tệp công cụ)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-12 13:34:37 +0700",
+    "time_to": "2026-12-13 13:34:37 +0700",
+    "total_records_analyzed": 458
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-13 12:33:40",
+      "time": "12:33:40",
+      "doc_id": "7PnkbaIBahXrnGUEoSM7",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 60,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_4u4owuny.uf4.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài ngày làm việc (CN))"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-13 12:35:14",
+      "time": "12:35:14",
+      "doc_id": "8PnmbaIBahXrnGUEACPq",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K1-H3",
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Persistence / Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1059/T1105",
+        "T1078",
+        "T1105"
+      ],
+      "score": 80,
+      "label": "ID11-FILE (powershell.exe)",
+      "detail": "C:\\\\ProgramData\\\\presence_beacon.ps1",
+      "reasons": [
+        "Thả script thực thi vào thư mục tạm/công cộng",
+        "Được tạo bởi trình thông dịch lệnh (powershell.exe)",
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài ngày làm việc (CN))",
+        "Lần đầu ghi tệp vào vùng ProgramData",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}
