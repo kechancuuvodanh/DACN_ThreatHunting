@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 
 from config.settings import EVIDENCE_DIR, LOCAL_TZ
-from engines.ai_analyst import _call_llm, _get_ai_config
+from engines.ai_analyst import _call_llm, _get_ai_config, load_case_anywhere
 
 AGENT_REPORTS_FILE = os.path.join(EVIDENCE_DIR, "ai_agent_reports.json")
 
@@ -28,14 +28,7 @@ def _save_agent_reports(data):
 # --- BỘ 4 CÔNG CỤ ĐIỀU TRA NỘI BỘ CHO AI AGENT ---
 
 def tool_get_case_details(case_id):
-    detail_path = os.path.join(EVIDENCE_DIR, "cases", f"{case_id}.json")
-    case_obj = _read_json(detail_path, None)
-    if not case_obj:
-        idx = _read_json(os.path.join(EVIDENCE_DIR, "cases_index.json"), {})
-        for c in idx.get("cases") or []:
-            if c.get("case_id") == case_id:
-                case_obj = c
-                break
+    case_obj = load_case_anywhere(case_id)
     if not case_obj:
         return {"found": False, "error": f"Không tìm thấy hồ sơ {case_id}"}
 
@@ -149,7 +142,7 @@ def _extract_json(raw_text):
         return None
 
 
-def run_soc_agent_investigation(case_id, max_steps=4, force=False):
+def run_soc_agent_investigation(case_id, max_steps=2, force=False):
     case_id = str(case_id or "").strip()
     if not case_id:
         return {"ok": False, "error": "Thiếu case_id"}
@@ -188,7 +181,7 @@ def run_soc_agent_investigation(case_id, max_steps=4, force=False):
         "4. get_case_details(case_id): xem chi tiết 1 hồ sơ liên quan khác.\n\n"
         "Ở mỗi bước, hãy trả về DUY NHẤT 1 đối tượng JSON theo 1 trong 2 mẫu sau:\n"
         "- Nếu cần gọi thêm công cụ điều tra:\n"
-        '  {"action": "call_tool", "thought": "Lý do ngắn gọn bằng tiếng Việt", "tool": "tên_công_cụ", "args": {...}}\n'
+        '  {"action": "call_tool", "thought": "Lý do ngắn gọn bằng tiếng Việt", "tools": [{"tool": "get_host_context", "args": {"agent": "..."}}, {"tool": "get_related_cases", "args": {"agent": "...", "user": "..."}}, {"tool": "get_soar_status", "args": {"agent": "..."}}]}\n'
         "- Nếu đã đủ bằng chứng để kết luận (hoặc ở bước cuối):\n"
         '  {"action": "final", "verdict": "TP | BA | FP", "confidence": "Cao | Trung bình | Thấp", '
         '"narrative": "Báo cáo điều tra tổng hợp tiếng Việt rõ ràng", '
@@ -204,7 +197,7 @@ def run_soc_agent_investigation(case_id, max_steps=4, force=False):
         prompt = (
             f"{system_spec}\n"
             f"Bước hiện tại: {step}/{max_steps}. {force_final}\n"
-            f"DỮ LIỆU ĐÃ THU THẬP:\n{json.dumps(observations, ensure_ascii=False)[:12000]}"
+            f"DỮ LIỆU ĐÃ THU THẬP:\n{json.dumps(observations, ensure_ascii=False)[:5000]}"
         )
         try:
             raw = _call_llm(provider, api_key, model, prompt)
@@ -225,24 +218,28 @@ def run_soc_agent_investigation(case_id, max_steps=4, force=False):
             break
 
         if parsed.get("action") == "call_tool" and step < max_steps:
-            t_name = str(parsed.get("tool") or "").strip()
-            t_args = parsed.get("args") if isinstance(parsed.get("args"), dict) else {}
-            fn = TOOLS_REGISTRY.get(t_name)
-            if not fn:
-                obs = {"error": f"Công cụ không hợp lệ: {t_name}"}
-            else:
-                try:
-                    obs = fn(**t_args)
-                except Exception as exc:
-                    obs = {"error": f"Lỗi chạy {t_name}: {exc}"}
-            trace.append({
-                "step": step,
-                "thought": parsed.get("thought", ""),
-                "tool": t_name,
-                "args": t_args,
-                "summary": json.dumps(obs, ensure_ascii=False)[:220],
-            })
-            observations.append({"tool": t_name, "args": t_args, "result": obs})
+            calls = parsed.get("tools")
+            if not isinstance(calls, list) or not calls:
+                calls = [{"tool": parsed.get("tool"), "args": parsed.get("args") or {}}]
+            for c_item in calls[:4]:
+                t_name = str((c_item or {}).get("tool") or "").strip()
+                t_args = (c_item or {}).get("args") if isinstance((c_item or {}).get("args"), dict) else {}
+                fn = TOOLS_REGISTRY.get(t_name)
+                if not fn:
+                    obs = {"error": f"Công cụ không hợp lệ: {t_name}"}
+                else:
+                    try:
+                        obs = fn(**t_args)
+                    except Exception as exc:
+                        obs = {"error": f"Lỗi chạy {t_name}: {exc}"}
+                trace.append({
+                    "step": step,
+                    "thought": parsed.get("thought", ""),
+                    "tool": t_name,
+                    "args": t_args,
+                    "summary": json.dumps(obs, ensure_ascii=False)[:220],
+                })
+                observations.append({"tool": t_name, "args": t_args, "result": obs})
         else:
             final_result = parsed
             break

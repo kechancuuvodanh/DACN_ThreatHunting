@@ -1,3 +1,4 @@
+import time
 import json
 import os
 import re
@@ -28,14 +29,14 @@ def _get_ai_config():
     ).strip()
 
     default_models = {
-        "gemini": "gemini-2.5-flash",
+        "gemini": "gemini-flash-latest",
         "groq": "llama-3.3-70b-versatile",
         "openai": "gpt-4o-mini",
     }
     model = (
         os.environ.get("AI_MODEL")
         or getattr(_settings, "AI_MODEL", "")
-        or default_models.get(provider, "gemini-2.5-flash")
+        or default_models.get(provider, "gemini-flash-latest")
     ).strip()
 
     return provider, api_key, model
@@ -58,7 +59,7 @@ def _save_reports(data):
 
 
 def _build_prompt(case_obj):
-    events = (case_obj.get("events") or case_obj.get("timeline") or [])[:20]
+    events = (case_obj.get("events") or case_obj.get("timeline") or [])[:10]
     compact_events = []
     for ev in events:
         if not isinstance(ev, dict):
@@ -69,7 +70,7 @@ def _build_prompt(case_obj):
             "user": ev.get("user") or "",
             "parent": ev.get("parent_image") or ev.get("parent_process") or "",
             "process": ev.get("image") or ev.get("process") or "",
-            "cmd": (ev.get("command_line") or ev.get("cmd") or "")[:300],
+            "cmd": (ev.get("command_line") or ev.get("cmd") or "")[:180],
             "target": ev.get("target_filename") or ev.get("dest_ip") or "",
         })
 
@@ -103,18 +104,54 @@ def _build_prompt(case_obj):
 
 def _call_llm(provider, api_key, model, prompt):
     if provider == "gemini":
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-        resp = requests.post(
-            url,
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
-            },
-            timeout=30,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        return data["candidates"][0]["content"]["parts"][0]["text"]
+        candidates = []
+        for m in ("gemini-flash-lite-latest", "gemini-3.8-flash", model, "gemini-flash-latest"):
+            if m and m not in candidates and "2.5" not in m and "2.0" not in m:
+                candidates.append(m)
+
+        errors = []
+        for m in candidates:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+            gen_cfg = {
+                "temperature": 0.2,
+                "maxOutputTokens": 1200,
+                "responseMimeType": "application/json",
+                "thinkingConfig": {"thinkingBudget": 0},
+            }
+
+            for attempt in range(3):
+                try:
+                    resp = requests.post(
+                        url,
+                        headers={
+                            "Content-Type": "application/json",
+                            "X-goog-api-key": api_key,
+                        },
+                        json={
+                            "contents": [{"parts": [{"text": prompt}]}],
+                            "generationConfig": gen_cfg,
+                        },
+                        timeout=60,
+                    )
+                except requests.exceptions.RequestException as exc:
+                    errors.append(f"{m} Timeout/Net: {exc}")
+                    break
+
+                if resp.ok:
+                    data = resp.json()
+                    return data["candidates"][0]["content"]["parts"][0]["text"]
+
+                if resp.status_code == 400 and "thinkingConfig" in gen_cfg:
+                    gen_cfg.pop("thinkingConfig", None)
+                    continue
+
+                err_msg = f"{m} HTTP {resp.status_code}: {resp.text[:160]}"
+                if resp.status_code in (429, 500, 503) and attempt == 0:
+                    time.sleep(2)
+                    continue
+                errors.append(err_msg)
+                break
+        raise RuntimeError(" | ".join(errors))
 
     base_url = (
         "https://api.groq.com/openai/v1/chat/completions"
@@ -135,9 +172,10 @@ def _call_llm(provider, api_key, model, prompt):
                 {"role": "user", "content": prompt},
             ],
         },
-        timeout=30,
+        timeout=60,
     )
-    resp.raise_for_status()
+    if not resp.ok:
+        raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:300]}")
     return resp.json()["choices"][0]["message"]["content"]
 
 
@@ -199,3 +237,55 @@ def analyze_case_with_ai(case_obj, force=False):
         return {"ok": True, "report": report}
     except Exception as exc:
         return {"ok": False, "error": f"Lỗi gọi AI ({provider}/{model}): {exc}"}
+
+
+def load_case_anywhere(case_id):
+    """Tìm hồ sơ theo case_id trên toàn bộ các tệp dữ liệu trong EVIDENCE_DIR."""
+    cid = str(case_id or "").strip()
+    if not cid:
+        return None
+
+    # 1. File chi tiết riêng của hồ sơ
+    for sub in (
+        os.path.join(EVIDENCE_DIR, "cases", f"{cid}.json"),
+        os.path.join(EVIDENCE_DIR, f"{cid}.json"),
+    ):
+        if os.path.exists(sub):
+            try:
+                with open(sub, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                pass
+
+    # 2. Tìm trong cases_index.json và latest_hunt_evidence.json
+    for fname in ("cases_index.json", "latest_hunt_evidence.json"):
+        fpath = os.path.join(EVIDENCE_DIR, fname)
+        if not os.path.exists(fpath):
+            continue
+        try:
+            with open(fpath, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            for key in ("cases", "incidents", "alerts"):
+                items = data.get(key)
+                if isinstance(items, list):
+                    for it in items:
+                        if isinstance(it, dict) and str(it.get("case_id") or "").strip() == cid:
+                            return it
+                elif isinstance(items, dict) and cid in items:
+                    return items[cid]
+        except Exception:
+            pass
+
+    # 3. Dự phòng: lấy từ response_state.json nếu là hồ sơ SOAR cũ ngoài cửa sổ 24h
+    resp_path = os.path.join(EVIDENCE_DIR, "response_state.json")
+    if os.path.exists(resp_path):
+        try:
+            with open(resp_path, "r", encoding="utf-8") as f:
+                st = json.load(f)
+            rec = (st.get("cases") or {}).get(cid)
+            if isinstance(rec, dict):
+                return rec
+        except Exception:
+            pass
+
+    return None

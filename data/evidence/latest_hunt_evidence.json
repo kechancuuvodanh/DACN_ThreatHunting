@@ -1,172 +1,28 @@
 {
-  "run_timestamp": "2026-12-13 13:34:37 +0700",
+  "run_timestamp": "2026-12-17 16:33:23 +0700",
   "query_metadata": {
     "index_pattern": "wazuh-alerts-*",
     "filter": "rule.groups: sysmon",
     "window_hours": 24,
-    "time_from": "2026-12-12 13:34:37 +0700",
-    "time_to": "2026-12-13 13:34:37 +0700",
-    "total_records_analyzed": 458
+    "time_from": "2026-12-16 16:33:23 +0700",
+    "time_to": "2026-12-17 16:33:23 +0700",
+    "total_records_analyzed": 0
   },
   "telemetry_breakdown": {
-    "by_agent": {
-      "Remote-PC-002": 275,
-      "Win10": 183
-    },
-    "by_event_id": {
-      "11": 102,
-      "1": 335,
-      "13": 21
-    },
+    "by_agent": {},
+    "by_event_id": {},
     "confidence": {
-      "score": 55,
-      "level": "TRUNG BÌNH",
+      "score": 35,
+      "level": "THẤP",
       "notes": [
-        "Thiếu Sysmon Event ID 3 (không thấy luồng mạng/Lateral Movement)",
-        "Baseline còn non (<6h mẫu) trên: Remote-PC-002, Win10"
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Thiếu sự kiện Sysmon ID 11 (Tạo hoặc ghi đè tệp) và ID 13 (Thay đổi giá trị Registry) — chưa thấy hành vi cài cắm tự khởi động",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
       ]
     }
   },
-  "monitored_agents": {
-    "Remote-PC-002": {
-      "agent": "Remote-PC-002",
-      "agent_id": "002",
-      "agent_ip": "192.168.64.130",
-      "event_count": 275,
-      "last_seen": "2026-12-13 13:11:48",
-      "event_ids": [
-        "1",
-        "11",
-        "13"
-      ],
-      "users": [
-        "WIN10\\\\TTT",
-        "WIN10\\\\Admin"
-      ],
-      "user_sessions": {
-        "WIN10\\\\TTT": {
-          "user": "WIN10\\\\TTT",
-          "role": "STANDARD_USER",
-          "last_seen": "2026-12-13 12:42:56",
-          "first_seen": "2026-12-13 11:37:29",
-          "logon_id": "",
-          "event_count": 16
-        },
-        "WIN10\\\\Admin": {
-          "user": "WIN10\\\\Admin",
-          "role": "ADMIN",
-          "last_seen": "2026-12-13 12:42:47",
-          "first_seen": "2026-12-13 12:36:28",
-          "logon_id": "",
-          "event_count": 4
-        }
-      }
-    },
-    "Win10": {
-      "agent": "Win10",
-      "agent_id": "001",
-      "agent_ip": "192.168.164.139",
-      "event_count": 183,
-      "last_seen": "2026-12-13 13:11:08",
-      "event_ids": [
-        "1",
-        "11",
-        "13"
-      ],
-      "users": [
-        "WIN10\\\\DTH",
-        "WIN10\\\\Admin"
-      ],
-      "user_sessions": {
-        "WIN10\\\\DTH": {
-          "user": "WIN10\\\\DTH",
-          "role": "STANDARD_USER",
-          "last_seen": "2026-12-13 12:35:58",
-          "first_seen": "2026-12-13 11:37:21",
-          "logon_id": "",
-          "event_count": 25
-        },
-        "WIN10\\\\Admin": {
-          "user": "WIN10\\\\Admin",
-          "role": "ADMIN",
-          "last_seen": "2026-12-13 12:35:14",
-          "first_seen": "2026-12-13 12:33:40",
-          "logon_id": "",
-          "event_count": 2
-        }
-      }
-    }
-  },
+  "monitored_agents": {},
   "cases_index_file": "data/cases/cases_index.json",
-  "saved_case_files": [
-    "data/cases/CASE-3A7B0D_Remote-PC-002_WIN10_Admin.txt",
-    "data/cases/CASE-C4577A_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
-    "data/cases/CASE-8EA330_Win10_WIN10_Admin.txt",
-    "data/cases/CASE-345FB2_Win10_WIN10_DTH.txt",
-    "data/cases/CASE-819D5B_Remote-PC-002_WIN10_TTT.txt",
-    "data/cases/CASE-EFCD28_Win10_WIN10_DTH.txt",
-    "data/cases/CASE-2F1215_Remote-PC-002_WIN10_TTT.txt"
-  ],
-  "benign_control_samples": [
-    {
-      "doc_id": "evkHbqIBahXrnGUEcCRP",
-      "timestamp": "2026-12-13T06:11:48.018Z",
-      "agent": "Remote-PC-002",
-      "event_id": "11",
-      "user": "NT AUTHORITY\\\\NETWORK SERVICE",
-      "parent": "unknown",
-      "image": "mpcmdrun.exe",
-      "command_line": "",
-      "target_object": "",
-      "target_filename": "C:\\\\Windows\\\\SERVIC~1\\\\NETWOR~1\\\\AppData\\\\Local\\\\Temp\\\\mpam-de402b13.exe"
-    },
-    {
-      "doc_id": "efkHbqIBahXrnGUEcCRP",
-      "timestamp": "2026-12-13T06:11:47.985Z",
-      "agent": "Remote-PC-002",
-      "event_id": "11",
-      "user": "NT AUTHORITY\\\\NETWORK SERVICE",
-      "parent": "unknown",
-      "image": "mpcmdrun.exe",
-      "command_line": "",
-      "target_object": "",
-      "target_filename": "C:\\\\Windows\\\\SERVIC~1\\\\NETWOR~1\\\\AppData\\\\Local\\\\Temp\\\\mpam-2453d2fb.exe"
-    },
-    {
-      "doc_id": "aPn1baIBahXrnGUECCTy",
-      "timestamp": "2026-12-13T05:51:36.146Z",
-      "agent": "Remote-PC-002",
-      "event_id": "11",
-      "user": "NT AUTHORITY\\\\NETWORK SERVICE",
-      "parent": "unknown",
-      "image": "mpcmdrun.exe",
-      "command_line": "",
-      "target_object": "",
-      "target_filename": "C:\\\\Windows\\\\SERVIC~1\\\\NETWOR~1\\\\AppData\\\\Local\\\\Temp\\\\mpam-26e5aea5.exe"
-    },
-    {
-      "doc_id": "Z_n1baIBahXrnGUECCTy",
-      "timestamp": "2026-12-13T05:51:36.130Z",
-      "agent": "Remote-PC-002",
-      "event_id": "11",
-      "user": "NT AUTHORITY\\\\NETWORK SERVICE",
-      "parent": "unknown",
-      "image": "mpcmdrun.exe",
-      "command_line": "",
-      "target_object": "",
-      "target_filename": "C:\\\\Windows\\\\SERVIC~1\\\\NETWOR~1\\\\AppData\\\\Local\\\\Temp\\\\mpam-2e9e2952.exe"
-    },
-    {
-      "doc_id": "WPntbaIBahXrnGUEFiRZ",
-      "timestamp": "2026-12-13T05:42:56.080Z",
-      "agent": "Remote-PC-002",
-      "event_id": "11",
-      "user": "WIN10\\\\TTT",
-      "parent": "unknown",
-      "image": "csc.exe",
-      "command_line": "",
-      "target_object": "",
-      "target_filename": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\ynfufvsu.dll"
-    }
-  ]
+  "saved_case_files": [],
+  "benign_control_samples": []
 }

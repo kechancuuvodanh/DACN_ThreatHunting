@@ -1,10 +1,36 @@
+import json
+import os
+
+
+def _load_dotenv(_path):
+    if not os.path.isfile(_path):
+        return
+    with open(_path, "r", encoding="utf-8") as _f:
+        for _raw in _f:
+            _line = _raw.strip()
+            if not _line or _line.startswith("#") or "=" not in _line:
+                continue
+            _k, _v = _line.split("=", 1)
+            _k, _v = _k.strip(), _v.strip()
+            if len(_v) >= 2 and _v[0] == '"' and _v[-1] == '"':
+                try:
+                    _v = json.loads(_v)
+                except Exception:
+                    _v = _v[1:-1]
+            elif len(_v) >= 2 and _v[0] == "'" and _v[-1] == "'":
+                _v = _v[1:-1]
+            os.environ.setdefault(_k, _v)
+
+
+_load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+
 from datetime import timedelta, timezone
 
 # --- KẾT NỐI WAZUH INDEXER ---
 WAZUH_IP = "127.0.0.1"
 INDEXER_PORT = 9201
 INDEXER_USER = "admin"
-INDEXER_PASSWORD = "6mi20.HGJt310+pIpjpj3Wcy4gbIN?Xh"
+INDEXER_PASSWORD = os.getenv("INDEXER_PASSWORD", "")
 
 # --- ĐƯỜNG DẪN DỮ LIỆU ---
 DATA_DIR = "data"
@@ -212,7 +238,7 @@ MANAGEMENT_SUBNET = "192.168.164.0/24"     # Lớp mạng nội bộ của hệ 
 WAZUH_MANAGER_IP = "192.168.164.137"       # IP luôn được giữ kết nối khi cô lập máy
 WAZUH_API_URL = "https://192.168.164.137:55000"
 WAZUH_API_USER = "wazuh-wui"
-WAZUH_API_PASS = "wazuh-wui"               # Đổi nếu chuyển sang mode WAZUH_API thật
+# (Đã gộp WAZUH_API_PASS sang file .env)
 
 # Dự phòng xác định lớp mạng nếu tên máy hoặc log chưa có trường agent.ip
 AGENT_ZONE_FALLBACK = {
@@ -233,4 +259,144 @@ RESPONSE_AUDIT_FILE = "data/evidence/response_audit.jsonl"
 # --- WAZUH MANAGER API (CỔNG 55000 - TRẠNG THÁI AGENT REALTIME) ---
 WAZUH_API_URL = "https://192.168.164.137:55000"
 WAZUH_API_USER = "wazuh-wui"
-WAZUH_API_PASS = 'Wh8fg19Ek*CUcvnydZ0M3zrHaGG9FJeM'
+WAZUH_API_PASS = os.getenv("WAZUH_API_PASS", "")
+
+# --- CẤU HÌNH AI SOC ANALYST & AGENT ---
+AI_PROVIDER = "gemini"
+AI_API_KEY = os.getenv("AI_API_KEY", "")
+AI_MODEL = "gemini-flash-latest"
+
+# === ENTERPRISE RBAC & SOAR POLICY ===
+# Giảm nhiễu ngưỡng sàn sự kiện/giờ & nâng chuẩn trưởng thành Baseline (24h mẫu)
+MIN_HOURLY_FLOORS = {
+    "1": 25,   # Process Creation
+    "3": 25,   # Network Connection
+    "11": 60,  # File Creation
+    "13": 20,  # Registry Value Set
+}
+BASELINE_MATURE_MIN_HOURS = 24
+
+# Ngưỡng ưu tiên doanh nghiệp (giảm báo động giả lên P1)
+PRIORITY_THRESHOLDS = {
+    "P1": 105,
+    "P2": 80,
+    "P3": 55,
+}
+
+# Chuẩn hóa ADMIN_ACCOUNT_EXACT (giữ nguyên các tài khoản riêng đã khai báo trước đó)
+ADMIN_ACCOUNT_EXACT = {
+    "\\".join(p for p in str(x).strip().split("\\") if p).lower()
+    for x in ADMIN_ACCOUNT_EXACT
+} | {"administrator", "admin"}
+
+# Phân quyền & chính sách rủi ro theo nhóm tài khoản
+ROLE_RISK_POLICY = {
+    "SYSTEM": {
+        "base_pts": 0,
+        "high_risk_k1_bonus": 10,
+        "ignore_offhours": True,
+        "routine_penalty": 15,
+        "require_high_risk_k1_for_p1": True,
+        "max_score_without_k1": 79,
+        "max_score_immature_no_k1": 69,
+        "auto_isolate": False,
+        "auto_logoff": False,
+        "auto_disable_account": False,
+        "allow_manual_logoff": False,
+        "allow_manual_disable_account": False,
+    },
+    "ADMIN": {
+        "base_pts": 5,
+        "high_risk_k1_bonus": 15,
+        "ignore_offhours": False,
+        "routine_penalty": 15,
+        "require_high_risk_k1_for_p1": True,
+        "max_score_without_k1": 84,
+        "max_score_immature_no_k1": 79,
+        "auto_isolate": False,
+        "auto_logoff": False,
+        "auto_disable_account": False,
+        "allow_manual_logoff": True,
+        "allow_manual_disable_account": True,
+    },
+    "STANDARD_USER": {
+        "base_pts": 5,
+        "high_risk_k1_bonus": 10,
+        "ignore_offhours": False,
+        "routine_penalty": 0,
+        "require_high_risk_k1_for_p1": True,
+        "max_score_without_k1": 89,
+        "max_score_immature_no_k1": 84,
+        "auto_isolate": True,
+        "auto_logoff": True,
+        "auto_disable_account": True,
+        "allow_manual_logoff": True,
+        "allow_manual_disable_account": True,
+    },
+    "UNKNOWN": {
+        "base_pts": 0,
+        "high_risk_k1_bonus": 10,
+        "ignore_offhours": False,
+        "routine_penalty": 0,
+        "require_high_risk_k1_for_p1": True,
+        "max_score_without_k1": 79,
+        "max_score_immature_no_k1": 74,
+        "auto_isolate": False,
+        "auto_logoff": False,
+        "auto_disable_account": False,
+        "allow_manual_logoff": False,
+        "allow_manual_disable_account": False,
+    },
+}
+
+# Chỉ kích hoạt ứng phó tự động khi đạt P1 đủ bằng chứng K1 nguy hiểm cao
+AUTO_RESPONSE_CONFIG = {
+    **AUTO_RESPONSE_CONFIG,
+    "enabled": True,
+    "trigger_tiers": ("P1-KHẨN CẤP",),
+    "admin_auto_contain": False,          # ADMIN: tạo yêu cầu duyệt tay (PENDING_APPROVAL)
+    "system_auto_contain": False,         # SYSTEM: không tự cô lập/khóa/logoff
+    "require_high_risk_k1_for_auto": True,
+    "protected_users": (
+        "system", "local service", "network service", "trustedinstaller",
+        "administrator", "dwm-1", "umfd-1",
+    ),
+    "break_glass_accounts": ("administrator",),
+}
+# === END ENTERPRISE RBAC & SOAR POLICY ===
+
+# === PURE VIETNAMESE DISPLAY OVERRIDES ===
+EID_LABELS = {
+    "1": "ID 1 (Tạo tiến trình mới)",
+    "3": "ID 3 (Kết nối mạng)",
+    "11": "ID 11 (Tạo hoặc ghi đè tệp)",
+    "13": "ID 13 (Thay đổi giá trị Registry)",
+}
+
+ASSET_CRITICALITY = {
+    "Win10": {"tier": "TRUNG BÌNH — Máy trạm quản trị", "score": 10},
+    "Remote-PC-002": {"tier": "CAO — Máy từ xa nhạy cảm", "score": 15},
+}
+
+# Bổ sung từ khóa tiếng Việt song song để vẫn bắt đủ dấu hiệu sau khi bỏ ngoặc tiếng Anh
+ADMIN_HIGH_RISK_REASON_KEYWORDS = tuple(dict.fromkeys(
+    list(ADMIN_HIGH_RISK_REASON_KEYWORDS) + [
+        "tự khởi động", "tác vụ định kỳ", "đường dẫn dịch vụ", "chiếm quyền thực thi",
+    ]
+))
+
+def _strip_rule_en_tag(_s):
+    for _old, _new in (
+        (" (Persistence)", ""),
+        (" (Run/RunOnce)", ""),
+        (" (Service)", ""),
+        (" (IFEO)", ""),
+        (" (Scheduled Task)", ""),
+    ):
+        _s = _s.replace(_old, _new)
+    return _s
+
+SUSPICIOUS_CMD_RULES = [(r[0], _strip_rule_en_tag(r[1]), *r[2:]) for r in SUSPICIOUS_CMD_RULES]
+PERSISTENCE_REG_RULES = [(r[0], _strip_rule_en_tag(r[1]), *r[2:]) for r in PERSISTENCE_REG_RULES]
+PERSISTENCE_FILE_RULES = [(r[0], _strip_rule_en_tag(r[1]), *r[2:]) for r in PERSISTENCE_FILE_RULES]
+# === END PURE VIETNAMESE DISPLAY OVERRIDES ===

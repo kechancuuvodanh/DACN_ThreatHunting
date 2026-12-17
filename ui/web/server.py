@@ -148,6 +148,317 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return {}
 
     def do_GET(self):
+        # === HOST AUTH EVENTS API ===
+        if self.path.startswith("/api/host-auth-events"):
+            import json as _json
+            import os as _os
+            import re as _re
+            from urllib.parse import parse_qs as _parse_qs, urlparse as _urlparse
+            from config.settings import EVIDENCE_DIR as _EV_DIR
+
+            def _read_j(_p, _def):
+                if not _os.path.exists(_p):
+                    return _def
+                try:
+                    with open(_p, "r", encoding="utf-8") as _f:
+                        return _json.load(_f)
+                except Exception:
+                    return _def
+
+            def _norm_u(_v):
+                return _re.sub(r"\\+", r"\\", str(_v or "").strip()).lower()
+
+            def _short_u(_v):
+                _nv = _norm_u(_v)
+                return _nv.split("\\")[-1] if "\\" in _nv else _nv
+
+            def _same_u(_a, _b):
+                _na, _nb = _norm_u(_a), _norm_u(_b)
+                if not _na or not _nb:
+                    return False
+                if _na == _nb:
+                    return True
+                return _na == _short_u(_nb) or _short_u(_na) == _nb
+
+            from config.settings import (
+                ADMIN_ACCOUNT_EXACT as _ADMIN_EXACT,
+                SYSTEM_ACCOUNT_EXACT as _SYS_EXACT,
+                SYSTEM_ACCOUNT_PREFIXES as _SYS_PREF,
+            )
+
+            def _infer_role(_u, _hint=""):
+                _nu = _norm_u(_u)
+                _su = _short_u(_u)
+                if not _nu or _nu in {"n/a", "unknown", "none", "-"}:
+                    return "UNKNOWN"
+                if (
+                    _nu in _SYS_EXACT
+                    or _su in {"system", "local service", "network service", "trustedinstaller"}
+                    or any(_nu.startswith(_p.lower()) for _p in _SYS_PREF)
+                    or _su.endswith("$")
+                ):
+                    return "SYSTEM"
+                _adm_set = {_norm_u(_x) for _x in _ADMIN_EXACT}
+                if _nu in _adm_set or _su in _adm_set or str(_hint or "").upper() in {"ADMIN", "ADMINISTRATOR"}:
+                    return "ADMIN"
+                return "STANDARD_USER"
+
+            _role_map = {
+                "ADMIN": "Quản trị viên",
+                "ADMINISTRATOR": "Quản trị viên",
+                "STANDARD_USER": "Người dùng thường",
+                "SYSTEM": "Hệ thống / Dịch vụ",
+                "UNKNOWN": "Chưa rõ quyền",
+            }
+
+            try:
+                _qs = _parse_qs(_urlparse(self.path).query)
+                _agent = (_qs.get("agent") or [""])[0].strip()
+                _agent_low = _agent.lower()
+
+                _hist_all = _read_j(_os.path.join(_EV_DIR, "host_users_history.json"), {})
+                _host_hist = {}
+                for _hk, _hv in (_hist_all.items() if isinstance(_hist_all, dict) else []):
+                    if str(_hk).strip().lower() == _agent_low and isinstance(_hv, dict):
+                        _host_hist = _hv
+                        break
+
+                _resp_all = _read_j(_os.path.join(_EV_DIR, "response_state.json"), {})
+                _resp_cases = _resp_all.get("cases") if isinstance(_resp_all, dict) and isinstance(_resp_all.get("cases"), dict) else {}
+
+                _all_cases = []
+                for _fname in ("cases_index.json", "latest_hunt_evidence.json"):
+                    _d = _read_j(_os.path.join(_EV_DIR, _fname), {})
+                    if isinstance(_d, dict):
+                        _items = _d.get("cases") or _d.get("incidents") or []
+                        if isinstance(_items, list) and _items:
+                            _all_cases = _items
+                            break
+
+                _host_cases = [
+                    _c for _c in _all_cases
+                    if isinstance(_c, dict) and str(_c.get("agent") or "").strip().lower() == _agent_low
+                ]
+                _host_resp = {
+                    _cid: _rec for _cid, _rec in _resp_cases.items()
+                    if isinstance(_rec, dict) and str(_rec.get("agent") or "").strip().lower() == _agent_low
+                }
+
+                # Gom tất cả tài khoản xuất hiện trong lịch sử, hồ sơ hoặc SOAR trên máy
+                _known_users = {}
+                for _uk, _uv in _host_hist.items():
+                    if not isinstance(_uv, dict):
+                        continue
+                    _u_disp = str(_uv.get("user") or _uk)
+                    _nu = _norm_u(_u_disp)
+                    _role = _infer_role(_u_disp, _uv.get("role"))
+                    _known_users[_nu] = {
+                        "user": _u_disp,
+                        "role": _role,
+                        "role_vn": _role_map.get(_role, _role),
+                        "first_seen": str(_uv.get("first_seen") or ""),
+                        "last_seen": str(_uv.get("last_seen") or ""),
+                        "logon_id": str(_uv.get("logon_id") or "") or "--",
+                        "event_count": int(_uv.get("total_events") or 0),
+                    }
+
+                for _c in _host_cases:
+                    _u_disp = str(_c.get("user") or "").strip()
+                    if _u_disp and _norm_u(_u_disp) not in _known_users:
+                        _known_users[_norm_u(_u_disp)] = {
+                            "user": _u_disp, "role": _infer_role(_u_disp), "role_vn": _role_map.get(_infer_role(_u_disp), "Chưa rõ quyền"),
+                            "first_seen": "", "last_seen": str(_c.get("last_seen") or _c.get("timestamp") or ""),
+                            "logon_id": "--", "event_count": 0,
+                        }
+
+                for _rec in _host_resp.values():
+                    _u_disp = str(_rec.get("user") or "").strip()
+                    if _u_disp and _norm_u(_u_disp) not in _known_users:
+                        _known_users[_norm_u(_u_disp)] = {
+                            "user": _u_disp, "role": _infer_role(_u_disp), "role_vn": _role_map.get(_infer_role(_u_disp), "Chưa rõ quyền"),
+                            "first_seen": "", "last_seen": str(_rec.get("triggered_at") or ""),
+                            "logon_id": "--", "event_count": 0,
+                        }
+
+                # Tính trạng thái từng tài khoản: blocked / monitoring / safe
+                _safe_tokens = ("FALSE_POSITIVE", "FP", "BENIGN", "ADMIN_LEGIT", "RESOLVED", "CLOSED", "RESTORED", "AN TOÀN", "HỢP LỆ")
+
+                def _eval_status(_u_disp):
+                    _blocked_cids = []
+                    for _cid, _rec in _host_resp.items():
+                        if _same_u(_rec.get("user"), _u_disp):
+                            if str(_rec.get("status") or "").upper() == "ACTIVE_CONTAINMENT" and not _rec.get("restored_at"):
+                                _blocked_cids.append(_cid)
+
+                    _open_cids = []
+                    _total_cids = []
+                    for _c in _host_cases:
+                        if not _same_u(_c.get("user"), _u_disp):
+                            continue
+                        _cid = str(_c.get("case_id") or "")
+                        if _cid and _cid not in _total_cids:
+                            _total_cids.append(_cid)
+                        _rc = _host_resp.get(_cid)
+                        _is_restored = bool(_rc and (str(_rc.get("status") or "").upper() != "ACTIVE_CONTAINMENT" or _rc.get("restored_at")))
+                        _st_txt = " ".join(str(_c.get(_k) or "") for _k in ("status", "verdict", "resolution", "review_status", "soar_status")).upper()
+                        _is_safe_closed = any(_t in _st_txt for _t in _safe_tokens) or _is_restored
+                        if not _is_safe_closed and _cid not in _open_cids:
+                            _open_cids.append(_cid)
+
+                    if _blocked_cids:
+                        return {
+                            "status_key": "blocked",
+                            "status_label": "Bị chặn",
+                            "status_reason": f"Đang bị cô lập/khóa (SOAR): {', '.join(_blocked_cids[:3])}",
+                            "open_cases": len(_open_cids),
+                            "total_cases": len(_total_cids),
+                        }
+                    if len(_open_cids) >= 1:
+                        return {
+                            "status_key": "monitoring",
+                            "status_label": "Đang theo dõi",
+                            "status_reason": f"Đang có {len(_open_cids)} hồ sơ mở: {', '.join(_open_cids[:3])}",
+                            "open_cases": len(_open_cids),
+                            "total_cases": len(_total_cids),
+                        }
+                    return {
+                        "status_key": "safe",
+                        "status_label": "An toàn",
+                        "status_reason": "Không có hồ sơ theo dõi đang mở" if not _total_cids else f"{len(_total_cids)} hồ sơ đã xử lý/an toàn",
+                        "open_cases": 0,
+                        "total_cases": len(_total_cids),
+                    }
+
+                _users_out = []
+                _status_lookup = {}
+                for _nu, _info in _known_users.items():
+                    _st = _eval_status(_info["user"])
+                    _row = dict(_info)
+                    _row.update(_st)
+                    _users_out.append(_row)
+                    _status_lookup[_nu] = _st
+                _users_out.sort(key=lambda _x: _x.get("last_seen") or "", reverse=True)
+
+                # Dựng bảng 2: Lịch sử đăng nhập / hoạt động / đăng xuất cưỡng bức (SOAR)
+                _events = []
+                for _nu, _info in _known_users.items():
+                    _st = _status_lookup[_nu]
+                    _fs = _info.get("first_seen") or ""
+                    _ls = _info.get("last_seen") or ""
+                    if _fs and _ls and _fs != _ls:
+                        _events.append({
+                            "time": _fs,
+                            "user": _info["user"],
+                            "event_type": "Đăng nhập",
+                            "event_key": "login",
+                            "logon_id": _info["logon_id"],
+                            "detail": "Bắt đầu phiên ghi nhận đầu tiên trên máy",
+                            "status_key": _st["status_key"],
+                            "status_label": _st["status_label"],
+                            "status_reason": _st["status_reason"],
+                        })
+                        _events.append({
+                            "time": _ls,
+                            "user": _info["user"],
+                            "event_type": "Hoạt động gần nhất",
+                            "event_key": "activity",
+                            "logon_id": _info["logon_id"],
+                            "detail": f"Ghi nhận tổng {_info['event_count']} sự kiện Sysmon",
+                            "status_key": _st["status_key"],
+                            "status_label": _st["status_label"],
+                            "status_reason": _st["status_reason"],
+                        })
+                    elif _ls or _fs:
+                        _events.append({
+                            "time": _ls or _fs,
+                            "user": _info["user"],
+                            "event_type": "Đăng nhập",
+                            "event_key": "login",
+                            "logon_id": _info["logon_id"],
+                            "detail": f"Ghi nhận tổng {_info['event_count']} sự kiện Sysmon",
+                            "status_key": _st["status_key"],
+                            "status_label": _st["status_label"],
+                            "status_reason": _st["status_reason"],
+                        })
+
+                for _cid, _rec in _host_resp.items():
+                    _u_disp = str(_rec.get("user") or "N/A")
+                    _st = _status_lookup.get(_norm_u(_u_disp)) or _eval_status(_u_disp)
+                    _acts = _rec.get("actions_executed") if isinstance(_rec.get("actions_executed"), list) else []
+                    _has_logoff = any(
+                        "logoff" in str(_a.get("command") or "").lower()
+                        or "terminate_session" in str(_a.get("code") or "").lower()
+                        for _a in _acts if isinstance(_a, dict)
+                    )
+                    _has_lock = any(
+                        "active:no" in str(_a.get("command") or "").lower()
+                        or "lock" in str(_a.get("code") or "").lower()
+                        or "disable" in str(_a.get("code") or "").lower()
+                        or "isolat" in str(_a.get("code") or "").lower()
+                        or "khóa" in str(_a.get("title") or "").lower()
+                        or "cô lập" in str(_a.get("title") or "").lower()
+                        for _a in _acts if isinstance(_a, dict)
+                    ) or (str(_rec.get("status") or "").upper() == "ACTIVE_CONTAINMENT")
+                    _rec_st = str(_rec.get("status") or "").upper()
+                    _was_actually_contained = (_rec_st == "ACTIVE_CONTAINMENT") or (_rec_st == "RESTORED" and bool(_acts))
+                    _t_at = str(_rec.get("triggered_at") or "")
+                    if _t_at and _was_actually_contained:
+                        if _has_lock or not _has_logoff:
+                            _events.append({
+                                "time": _t_at,
+                                "user": _u_disp,
+                                "event_type": "Bị khóa",
+                                "event_key": "locked",
+                                "logon_id": "--",
+                                "detail": f"Khóa/cô lập từ hồ sơ {_cid}",
+                                "status_key": _st["status_key"],
+                                "status_label": _st["status_label"],
+                                "status_reason": _st["status_reason"],
+                            })
+                        if _has_logoff:
+                            _events.append({
+                                "time": _t_at,
+                                "user": _u_disp,
+                                "event_type": "Đăng xuất",
+                                "event_key": "logoff",
+                                "logon_id": "--",
+                                "detail": f"Ngắt phiên đăng nhập từ hồ sơ {_cid}",
+                                "status_key": _st["status_key"],
+                                "status_label": _st["status_label"],
+                                "status_reason": _st["status_reason"],
+                            })
+                    if _rec.get("restored_at"):
+                        _events.append({
+                            "time": str(_rec.get("restored_at")),
+                            "user": _u_disp,
+                            "event_type": "Mở khóa",
+                            "event_key": "restore",
+                            "logon_id": "--",
+                            "detail": f"Mở khóa hồ sơ {_cid} ({_rec.get('restored_by') or 'Quản trị'})",
+                            "status_key": _st["status_key"],
+                            "status_label": _st["status_label"],
+                            "status_reason": _st["status_reason"],
+                        })
+
+                _events.sort(key=lambda _e: _e.get("time") or "", reverse=True)
+                _out = {
+                    "ok": True,
+                    "agent": _agent,
+                    "has_os_logoff_events": False,
+                    "users": _users_out,
+                    "auth_events": _events,
+                }
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(_json.dumps(_out, ensure_ascii=False).encode("utf-8"))
+            except Exception as _exc:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(_json.dumps({"ok": False, "error": str(_exc)}, ensure_ascii=False).encode("utf-8"))
+            return
+        # === END HOST AUTH EVENTS API ===
         path = urlparse(self.path).path
 
         if path in {"/", "/index.html"}:
@@ -201,6 +512,47 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_error(404, "Endpoint not found")
 
     def do_POST(self):
+        if self.path == "/api/ai/chat":
+            import json as _json
+            from engines.ai_chat import chat_with_soc_assistant
+            try:
+                _len = int(self.headers.get("Content-Length", "0"))
+                _req = _json.loads(self.rfile.read(_len).decode("utf-8"))
+                _msg = str(_req.get("message") or "").strip()
+                _cid = str(_req.get("active_case_id") or "").strip()
+                _hist = _req.get("history") if isinstance(_req.get("history"), list) else []
+                _ui_ctx = _req.get("ui_context") if isinstance(_req.get("ui_context"), dict) else {}
+                _out = chat_with_soc_assistant(_msg, active_case_id=_cid, history=_hist, ui_context=_ui_ctx)
+                self.send_response(200 if _out.get("ok") else 400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(_json.dumps(_out, ensure_ascii=False).encode("utf-8"))
+            except Exception as _exc:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(_json.dumps({"ok": False, "error": str(_exc)}, ensure_ascii=False).encode("utf-8"))
+            return
+        if self.path == "/api/case/ai-analyze":
+            import json as _json
+            from engines.ai_analyst import analyze_case_with_ai, load_case_anywhere
+            try:
+                _len = int(self.headers.get("Content-Length", "0"))
+                _req = _json.loads(self.rfile.read(_len).decode("utf-8"))
+                _cid = str(_req.get("case_id") or "").strip()
+                _force = bool(_req.get("force", False))
+                _case_obj = load_case_anywhere(_cid)
+                _out = analyze_case_with_ai(_case_obj, force=_force) if _case_obj else {"ok": False, "error": f"Không tìm thấy hồ sơ {_cid}"}
+                self.send_response(200 if _out.get("ok") else 400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(_json.dumps(_out, ensure_ascii=False).encode("utf-8"))
+            except Exception as _exc:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(_json.dumps({"ok": False, "error": str(_exc)}, ensure_ascii=False).encode("utf-8"))
+            return
         if self.path == "/api/agent/investigate":
             import json as _json
             from engines.ai_agent import run_soc_agent_investigation

@@ -1,0 +1,65 @@
+{
+  "CASE-3A7B0D": {
+    "case_id": "CASE-3A7B0D",
+    "agent": "Remote-PC-002",
+    "user": "WIN10\\\\Admin",
+    "provider": "gemini",
+    "model": "gemini-flash-latest",
+    "generated_at": "2026-12-15 13:29:19",
+    "steps_count": 4,
+    "trace": [
+      {
+        "step": 0,
+        "tool": "get_case_details",
+        "args": {
+          "case_id": "CASE-3A7B0D"
+        },
+        "summary": "Đã nạp hồ sơ CASE-3A7B0D (Remote-PC-002 / WIN10\\\\Admin, 0 sự kiện)."
+      },
+      {
+        "step": 1,
+        "thought": "Kiểm tra ngữ cảnh máy trạm, trạng thái SOAR và các cảnh báo liên quan để đánh giá mức độ rủi ro và phạm vi lây nhiễm.",
+        "tool": "get_host_context",
+        "args": {
+          "agent": "Remote-PC-002"
+        },
+        "summary": "{\"agent\": \"Remote-PC-002\", \"agent_ip\": \"192.168.64.130\", \"last_seen\": \"2026-12-13 13:11:48\", \"event_count_24h\": 275, \"event_ids_seen\": [\"1\", \"11\", \"13\"], \"recent_users\": [\"WIN10\\\\\\\\TTT\", \"WIN10\\\\\\\\Admin\"], \"user_history_"
+      },
+      {
+        "step": 1,
+        "thought": "Kiểm tra ngữ cảnh máy trạm, trạng thái SOAR và các cảnh báo liên quan để đánh giá mức độ rủi ro và phạm vi lây nhiễm.",
+        "tool": "get_soar_status",
+        "args": {
+          "agent": "Remote-PC-002"
+        },
+        "summary": "{\"active_locks\": [{\"case_id\": \"CASE-3A7B0D\", \"agent\": \"Remote-PC-002\", \"user\": \"WIN10\\\\\\\\Admin\", \"status\": \"ACTIVE_CONTAINMENT\", \"mode\": \"SIMULATION\", \"triggered_at\": \"2026-12-13 12:50:25\", \"restored_at\": null, \"actions\""
+      },
+      {
+        "step": 1,
+        "thought": "Kiểm tra ngữ cảnh máy trạm, trạng thái SOAR và các cảnh báo liên quan để đánh giá mức độ rủi ro và phạm vi lây nhiễm.",
+        "tool": "get_related_cases",
+        "args": {
+          "agent": "Remote-PC-002",
+          "user": "WIN10\\Admin"
+        },
+        "summary": "{\"total_related\": 0, \"cases\": []}"
+      }
+    ],
+    "verdict": "TP",
+    "confidence": "Cao",
+    "narrative": "Dựa trên kết quả điều tra từ hệ thống Sysmon và SOAR, máy trạm Remote-PC-002 (IP: 192.168.64.130) nằm ngoài mạng, ghi nhận nhiều hoạt động đáng ngờ với các Event ID 1 (Process Creation), 11 (File Create), và 13 (Registry Event) liên quan đến các tài khoản 'WIN10\\Admin', 'WIN10\\TTT' và 'NT AUTHORITY\\SYSTEM'. Hệ thống SOAR đã tự động kích hoạt các biện pháp cô lập (Active Containment) cho nhiều hồ sơ cảnh báo P1-KHẨN CẤP trên máy này. Đây là một sự cố tấn công thực sự (True Positive) với bằng chứng rõ ràng về việc thực thi tiến trình và khả năng xâm nhập hệ thống.",
+    "mitre_attack": [
+      "T1059 - Command and Scripting Interpreter",
+      "T1078 - Valid Accounts",
+      "T1218 - System Binary Proxy Execution"
+    ],
+    "proposed_soar_action": "KEEP_LOCKED",
+    "proposed_reason": "Máy trạm đang nằm trong vùng mạng ngoài (REMOTE_NGOAI_MANG) và có nhiều cảnh báo P1 liên quan đến thực thi tiến trình độc hại cùng nhiều tài khoản bị ảnh hưởng. Cần duy trì trạng thái cô lập để ngăn chặn nguy cơ lan truyền mã độc và bảo vệ hệ thống.",
+    "next_steps": [
+      "Phân tích chi tiết các tệp tin và tiến trình được tạo ra từ Sysmon Event ID 1, 11, 13.",
+      "Kiểm tra và thu thập tệp nhật ký (log) bổ sung để xác định phạm vi lây nhiễm.",
+      "Thực hiện quét virus toàn diện (full scan) trên máy trạm Remote-PC-002 sau khi đã cô lập hoàn toàn."
+    ],
+    "cached": false
+  }
+}

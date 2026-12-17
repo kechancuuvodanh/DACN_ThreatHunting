@@ -1,0 +1,49 @@
+{
+  "CASE-3A7B0D": {
+    "case_id": "CASE-3A7B0D",
+    "provider": "gemini",
+    "model": "gemini-flash-latest",
+    "generated_at": "2026-12-15 13:14:25",
+    "verdict": "BA",
+    "confidence": "Thấp",
+    "narrative": "Hệ thống ghi nhận cảnh báo mức độ P1-KHẨN CẤP với điểm rủi ro cao (145) liên quan đến tài khoản WIN10\\Admin trên máy Remote-PC-002 kết nối từ vùng ngoài mạng. Tuy nhiên, hồ sơ cảnh báo không chứa dữ liệu chi tiết về tiến trình hay hành vi do trường sự kiện (events_sample) và lý do bị bỏ trống. Sự cố này cần được xác minh khẩn cấp để loại trừ lỗi đường truyền log hoặc một cuộc tấn công đã xóa vết tích.",
+    "mitre_attack": [
+      "T1078 - Valid Accounts"
+    ],
+    "key_evidence": [
+      "Mức ưu tiên P1-KHẨN CẤP với điểm số nguy cơ cao (145)",
+      "Hồ sơ dữ liệu bị rỗng (không có events_sample và reasons)",
+      "Hoạt động của tài khoản quản trị WIN10\\Admin xuất phát từ vùng mạng REMOTE_NGOAI_MANG (192.168.64.130)"
+    ],
+    "recommended_actions": [
+      "Kiểm tra ngay trạng thái hoạt động và tính toàn vẹn của agent Sysmon/SIEM trên máy Remote-PC-002",
+      "Truy vấn trực tiếp Windows Event Log (Security, Sysmon) tại endpoint 192.168.64.130 để trích xuất các sự kiện bị thiếu",
+      "Rà soát các phiên đăng nhập và tiến trình đang chạy của tài khoản WIN10\\Admin trên thiết bị nghi vấn"
+    ],
+    "cached": false
+  },
+  "CASE-C4577A": {
+    "case_id": "CASE-C4577A",
+    "provider": "gemini",
+    "model": "gemini-flash-latest",
+    "generated_at": "2026-12-15 13:31:19",
+    "verdict": "BA",
+    "confidence": "Thấp",
+    "narrative": "Hồ sơ cảnh báo từ tác nhân Remote-PC-002 thuộc vùng mạng ngoài mang hiện tại chưa cung cấp đầy đủ chi tiết sự kiện Sysmon để xác định chính xác hành vi tấn công. Do điểm ưu tiên đạt mức khẩn cấp (140) dưới quyền SYSTEM, hệ thống cần được kiểm tra thủ công các tiến trình và kết nối mạng đáng ngờ. Cần thu thập thêm log chi tiết từ agent này để loại trừ khả năng cảnh báo giả hoặc phát hiện hành vi xâm nhập tiềm ẩn.",
+    "mitre_attack": [
+      "T1078 - Valid Accounts",
+      "T1059 - Command and Scripting Interpreter"
+    ],
+    "key_evidence": [
+      "Tiến trình thực thi chạy dưới quyền NT AUTHORITY\\SYSTEM",
+      "Agent nằm trong vùng mạng ngoài mạng (REMOTE_NGOAI_MANG)",
+      "Thiếu mẫu sự kiện chi tiết trong dữ liệu đầu vào (events_sample trống)"
+    ],
+    "recommended_actions": [
+      "Kiểm tra kết nối mạng và các tiến trình đang chạy trên Remote-PC-002",
+      "Trích xuất toàn bộ log Sysmon trong khoảng thời gian xảy ra cảnh báo",
+      "Cô lập tạm thời thiết bị khỏi mạng nếu phát hiện kết nối C2 bất thường"
+    ],
+    "cached": false
+  }
+}

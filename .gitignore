@@ -4,3 +4,8 @@ __pycache__/
 *.pyo
 .env
 *.log
+*.bak
+*.bak_*
+*.tmp
+.hunter.pid
+config/settings.local.py
