@@ -1,0 +1,126 @@
+{
+  "case_id": "CASE-074261",
+  "generated_at": "2026-12-22 15:27:57 +0700",
+  "priority": {
+    "tier": "P3-TRUNG BÌNH",
+    "score": 74,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (2 bước liên tục): +49",
+      "Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10",
+      "Quyền hạn [Hệ thống / Dịch vụ]: +0",
+      "Bằng chứng — ID 11 (Tạo hoặc ghi đè tệp): +5",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1105)): +10"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "NT AUTHORITY\\\\SYSTEM",
+    "start_time": "2026-12-22 14:59:03",
+    "end_time": "2026-12-22 15:01:31",
+    "duration_sec": 148
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 148 giây (~2 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [NT AUTHORITY\\\\SYSTEM] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [NT AUTHORITY\\\\SYSTEM] trên máy [Win10] thực hiện chuỗi 2 sự kiện liên tục trong 148s (14:59:03 -> 15:01:31), đi qua các pha: nguồn phát hiện: K2-NovelFile.",
+    "event_count": 2,
+    "event_ids": [
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-NovelFile (Hành vi K2: Ghi tệp mới)"
+    ],
+    "tactics": [
+      "Ghi tệp bất thường"
+    ],
+    "mitre_techniques": [
+      "T1105 (Tải/thả tệp công cụ)"
+    ],
+    "correlation_evidence": [
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-21 15:27:57 +0700",
+    "time_to": "2026-12-22 15:27:57 +0700",
+    "total_records_analyzed": 412
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-22 14:59:03",
+      "time": "14:59:03",
+      "doc_id": "R_nCnKIBahXrnGUE5SvG",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 45,
+      "label": "ID11-FILE (mpcmdrun.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\44A3E940-7F08-42CD-9220-6297CC4A76D1MpCommU\\\\mpam-419f0257.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Tiến trình nguồn nằm trong thư mục tạm/AppData"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-22 15:01:31",
+      "time": "15:01:31",
+      "doc_id": "ZPnFnKIBahXrnGUENyu4",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 45,
+      "label": "ID11-FILE (mpcmdrun.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\B714F9E6-F2C7-4863-A6EF-E8F9CCF406C8MpCommU\\\\UpdatePlatform.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Tiến trình nguồn nằm trong thư mục tạm/AppData"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}

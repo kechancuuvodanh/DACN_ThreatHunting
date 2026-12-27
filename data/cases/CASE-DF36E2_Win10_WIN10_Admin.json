@@ -1,0 +1,824 @@
+{
+  "case_id": "CASE-DF36E2",
+  "generated_at": "2026-12-22 17:19:12 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 105,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (32 bước liên tục): +65",
+      "Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10",
+      "Quyền hạn [Quản trị viên]: +5",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp): +10",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +15"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "WIN10\\\\Admin",
+    "start_time": "2026-12-22 16:53:47",
+    "end_time": "2026-12-22 17:08:24",
+    "duration_sec": 877
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 32 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 877 giây (~14 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.",
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\Admin] trên máy [Win10] thực hiện chuỗi 32 sự kiện liên tục trong 877s (16:53:47 -> 17:08:24), đi qua các pha: Tiến trình mới lạ -> nguồn phát hiện: K2-NovelProc, K2-NovelFile.",
+    "event_count": 32,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)",
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)",
+      "K2-NovelFile (Hành vi K2: Ghi tệp mới)"
+    ],
+    "tactics": [
+      "Tiến trình mới lạ",
+      "Ghi tệp bất thường"
+    ],
+    "mitre_techniques": [
+      "T1059 (Thực thi qua Shell/Script)",
+      "T1105 (Tải/thả tệp công cụ)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-21 17:19:12 +0700",
+    "time_to": "2026-12-22 17:19:12 +0700",
+    "total_records_analyzed": 439
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-22 16:53:47",
+      "time": "16:53:47",
+      "doc_id": "_vkrnaIBahXrnGUE6S3b",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 15,
+      "label": "powershell.exe -> csc.exe",
+      "detail": "\\\"C:\\\\Windows\\\\Microsoft.NET\\\\Framework64\\\\v4.0.30319\\\\csc.exe\\\" /noconfig /fullpaths @\\\"C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\b3vmrsbq.cmdline\\\"",
+      "reasons": [
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> csc.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-22 16:53:56",
+      "time": "16:53:56",
+      "doc_id": "CfksnaIBahXrnGUECC6Y",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 35,
+      "label": "ID11-FILE (onedrivesetup.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\26.228.1122.0003\\\\CollectSyncLogs.bat",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng AppData",
+        "Tiến trình nguồn nằm trong thư mục tạm/AppData"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-22 16:53:56",
+      "time": "16:53:56",
+      "doc_id": "CvksnaIBahXrnGUECC6Y",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 35,
+      "label": "ID11-FILE (onedrivesetup.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\26.228.1122.0003\\\\CollectSyncLogsLite.bat",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng AppData",
+        "Tiến trình nguồn nằm trong thư mục tạm/AppData"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-22 16:54:42",
+      "time": "16:54:42",
+      "doc_id": "J_ksnaIBahXrnGUExC5S",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 35,
+      "label": "ID11-FILE (onedrivesetup.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Roaming\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\OneDrive.lnk",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng AppData",
+        "Tiến trình nguồn nằm trong thư mục tạm/AppData"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-22 16:54:45",
+      "time": "16:54:45",
+      "doc_id": "KPksnaIBahXrnGUEyC5C",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 35,
+      "label": "ID11-FILE (onedrivesetup.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Roaming\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\OneDrive.lnk",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng AppData",
+        "Tiến trình nguồn nằm trong thư mục tạm/AppData"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-12-22 16:55:06",
+      "time": "16:55:06",
+      "doc_id": "K_ktnaIBahXrnGUEKS75",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (copilotapp.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\msedge_chrome_Unpacker_BeginUnzipping532_292533673\\\\domain_actions.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-12-22 17:08:12",
+      "time": "17:08:12",
+      "doc_id": "pfk5naIBahXrnGUEGS5_",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\AppxProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-12-22 17:08:12",
+      "time": "17:08:12",
+      "doc_id": "pvk5naIBahXrnGUEGS5_",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\AssocProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 9,
+      "timestamp": "2026-12-22 17:08:12",
+      "time": "17:08:12",
+      "doc_id": "p_k5naIBahXrnGUEGS5_",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\CbsProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 10,
+      "timestamp": "2026-12-22 17:08:12",
+      "time": "17:08:12",
+      "doc_id": "qPk5naIBahXrnGUEGS5_",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\DismCore.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 11,
+      "timestamp": "2026-12-22 17:08:12",
+      "time": "17:08:12",
+      "doc_id": "qfk5naIBahXrnGUEGS5_",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\DismCorePS.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 12,
+      "timestamp": "2026-12-22 17:08:12",
+      "time": "17:08:12",
+      "doc_id": "qvk5naIBahXrnGUEGS5_",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\DismHost.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 13,
+      "timestamp": "2026-12-22 17:08:13",
+      "time": "17:08:13",
+      "doc_id": "q_k5naIBahXrnGUEGS5_",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\DismProv.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 14,
+      "timestamp": "2026-12-22 17:08:13",
+      "time": "17:08:13",
+      "doc_id": "rPk5naIBahXrnGUEGS5_",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\DmiProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 15,
+      "timestamp": "2026-12-22 17:08:17",
+      "time": "17:08:17",
+      "doc_id": "rfk5naIBahXrnGUENS5Q",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\FfuProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 16,
+      "timestamp": "2026-12-22 17:08:17",
+      "time": "17:08:17",
+      "doc_id": "r_k5naIBahXrnGUENS5Q",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\GenericProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 17,
+      "timestamp": "2026-12-22 17:08:17",
+      "time": "17:08:17",
+      "doc_id": "rvk5naIBahXrnGUENS5Q",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\FolderProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 18,
+      "timestamp": "2026-12-22 17:08:17",
+      "time": "17:08:17",
+      "doc_id": "sfk5naIBahXrnGUENS5R",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\ImagingProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 19,
+      "timestamp": "2026-12-22 17:08:17",
+      "time": "17:08:17",
+      "doc_id": "sPk5naIBahXrnGUENS5Q",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\IBSProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 20,
+      "timestamp": "2026-12-22 17:08:17",
+      "time": "17:08:17",
+      "doc_id": "svk5naIBahXrnGUENS5R",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\IntlProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 21,
+      "timestamp": "2026-12-22 17:08:17",
+      "time": "17:08:17",
+      "doc_id": "s_k5naIBahXrnGUENS5R",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\LogProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 22,
+      "timestamp": "2026-12-22 17:08:17",
+      "time": "17:08:17",
+      "doc_id": "tPk5naIBahXrnGUENS5R",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\MsiProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 23,
+      "timestamp": "2026-12-22 17:08:18",
+      "time": "17:08:18",
+      "doc_id": "tfk5naIBahXrnGUENS5R",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\OfflineSetupProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 24,
+      "timestamp": "2026-12-22 17:08:18",
+      "time": "17:08:18",
+      "doc_id": "tvk5naIBahXrnGUENS5R",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\OSProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 25,
+      "timestamp": "2026-12-22 17:08:18",
+      "time": "17:08:18",
+      "doc_id": "t_k5naIBahXrnGUENS5R",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\ProvProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 26,
+      "timestamp": "2026-12-22 17:08:18",
+      "time": "17:08:18",
+      "doc_id": "uPk5naIBahXrnGUENS5R",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\SetupPlatformProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 27,
+      "timestamp": "2026-12-22 17:08:19",
+      "time": "17:08:19",
+      "doc_id": "ufk5naIBahXrnGUENS5R",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\SmiProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 28,
+      "timestamp": "2026-12-22 17:08:22",
+      "time": "17:08:22",
+      "doc_id": "uvk5naIBahXrnGUEQC6u",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\TransmogProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 29,
+      "timestamp": "2026-12-22 17:08:22",
+      "time": "17:08:22",
+      "doc_id": "u_k5naIBahXrnGUEQC6u",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\SysprepProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 30,
+      "timestamp": "2026-12-22 17:08:23",
+      "time": "17:08:23",
+      "doc_id": "vfk5naIBahXrnGUERC6W",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\VhdProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 31,
+      "timestamp": "2026-12-22 17:08:23",
+      "time": "17:08:23",
+      "doc_id": "vPk5naIBahXrnGUERC6W",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\UnattendProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 32,
+      "timestamp": "2026-12-22 17:08:24",
+      "time": "17:08:24",
+      "doc_id": "vvk5naIBahXrnGUESC5z",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\\\WimProvider.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}

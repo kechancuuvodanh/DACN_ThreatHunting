@@ -1,0 +1,150 @@
+{
+  "case_id": "CASE-537A74",
+  "generated_at": "2026-12-22 14:43:41 +0700",
+  "priority": {
+    "tier": "P3-TRUNG BÌNH",
+    "score": 68,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (3 bước liên tục): +38",
+      "Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15",
+      "Quyền hạn [Hệ thống / Dịch vụ]: +0",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới): +5",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10"
+    ]
+  },
+  "subject": {
+    "agent": "Remote-PC-002",
+    "user": "NT AUTHORITY\\\\SYSTEM",
+    "start_time": "2026-12-22 14:42:29",
+    "end_time": "2026-12-22 14:42:52",
+    "duration_sec": 22
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 3 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Các bước diễn ra dồn dập trong 22 giây — phù hợp với kịch bản chạy bán tự động hoặc thao tác dán liên tiếp nhiều lệnh quản trị/khai thác.",
+    "causal_points": [
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Cây tiến trình (ParentProcessGuid -> ProcessGuid)."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [NT AUTHORITY\\\\SYSTEM] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Đối chiếu dòng lệnh gốc trên máy trạm và xác nhận kết quả bằng công cụ validate_case.py."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [NT AUTHORITY\\\\SYSTEM] trên máy [Remote-PC-002] thực hiện chuỗi 3 sự kiện liên tục trong 22s (14:42:29 -> 14:42:52), đi qua các pha: nguồn phát hiện: K2-NovelProc.",
+    "event_count": 3,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)"
+    ],
+    "detection_sources": [
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)"
+    ],
+    "tactics": [
+      "Tiến trình mới lạ"
+    ],
+    "mitre_techniques": [
+      "T1059 (Thực thi qua Shell/Script)"
+    ],
+    "correlation_evidence": [
+      "Cây tiến trình (ParentProcessGuid -> ProcessGuid)"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-21 14:43:41 +0700",
+    "time_to": "2026-12-22 14:43:41 +0700",
+    "total_records_analyzed": 17
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-22 14:42:29",
+      "time": "14:42:29",
+      "doc_id": "Lvm0nKIBahXrnGUEfilz",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "svchost.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\SYSTEM32\\\\cmd.exe /c \\\"\\\"C:\\\\ProgramData\\\\Activation-Renewal\\\\Activation_task.cmd\\\" Task\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (svchost.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-22 14:42:50",
+      "time": "14:42:50",
+      "doc_id": "Nfm0nKIBahXrnGUEfilz",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> fltmc.exe",
+      "detail": "fltmc",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> fltmc.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-22 14:42:52",
+      "time": "14:42:52",
+      "doc_id": "N_m0nKIBahXrnGUEfil0",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ver",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    }
+  ]
+}

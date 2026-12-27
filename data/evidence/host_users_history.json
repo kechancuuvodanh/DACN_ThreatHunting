@@ -1,38 +1,38 @@
 {
-  "Win10": {
-    "WIN10\\\\DTH": {
-      "user": "WIN10\\\\DTH",
-      "role": "STANDARD_USER",
-      "first_seen": "2026-12-13 11:37:21",
-      "last_seen": "2026-12-13 12:35:58",
-      "logon_id": "0x7895b",
-      "total_events": 25
-    },
-    "WIN10\\\\Admin": {
-      "user": "WIN10\\\\Admin",
-      "role": "ADMIN",
-      "first_seen": "2026-12-13 12:33:40",
-      "last_seen": "2026-12-13 12:35:14",
-      "logon_id": "",
-      "total_events": 2
-    }
-  },
   "Remote-PC-002": {
     "WIN10\\\\TTT": {
       "user": "WIN10\\\\TTT",
       "role": "STANDARD_USER",
-      "first_seen": "2026-12-13 11:37:29",
-      "last_seen": "2026-12-13 12:42:56",
-      "logon_id": "",
-      "total_events": 16
+      "first_seen": "2026-12-22 14:47:29",
+      "last_seen": "2026-12-22 16:19:36",
+      "logon_id": "0xae22f",
+      "total_events": 38
     },
     "WIN10\\\\Admin": {
       "user": "WIN10\\\\Admin",
       "role": "ADMIN",
-      "first_seen": "2026-12-13 12:36:28",
-      "last_seen": "2026-12-13 12:42:47",
+      "first_seen": "2026-12-22 15:49:39",
+      "last_seen": "2026-12-22 16:13:22",
       "logon_id": "",
-      "total_events": 4
+      "total_events": 8
+    }
+  },
+  "Win10": {
+    "WIN10\\\\Admin": {
+      "user": "WIN10\\\\Admin",
+      "role": "ADMIN",
+      "first_seen": "2026-12-22 14:59:19",
+      "last_seen": "2026-12-22 17:08:24",
+      "logon_id": "0x86c1d",
+      "total_events": 138
+    },
+    "WIN10\\\\DTH": {
+      "user": "WIN10\\\\DTH",
+      "role": "STANDARD_USER",
+      "first_seen": "2026-12-22 14:55:22",
+      "last_seen": "2026-12-22 14:55:58",
+      "logon_id": "",
+      "total_events": 2
     }
   }
 }

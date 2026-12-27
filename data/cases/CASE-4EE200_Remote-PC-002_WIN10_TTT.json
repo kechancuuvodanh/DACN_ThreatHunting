@@ -1,0 +1,407 @@
+{
+  "case_id": "CASE-4EE200",
+  "generated_at": "2026-12-17 17:09:15 +0700",
+  "priority": {
+    "tier": "P2-CAO",
+    "score": 100,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (14 bước liên tục): +60",
+      "Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15",
+      "Quyền hạn [Người dùng thường]: +5",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp): +10",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1105)): +10"
+    ]
+  },
+  "subject": {
+    "agent": "Remote-PC-002",
+    "user": "WIN10\\\\TTT",
+    "start_time": "2026-12-17 17:00:35",
+    "end_time": "2026-12-17 17:08:54",
+    "duration_sec": 499
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 14 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 499 giây (~8 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.",
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\TTT] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\TTT] trên máy [Remote-PC-002] thực hiện chuỗi 14 sự kiện liên tục trong 499s (17:00:35 -> 17:08:54), đi qua các pha: Ghi tệp bất thường -> nguồn phát hiện: K2-NovelFile, K2-NovelProc.",
+    "event_count": 14,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)",
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-NovelFile (Hành vi K2: Ghi tệp mới)",
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)"
+    ],
+    "tactics": [
+      "Ghi tệp bất thường",
+      "Tiến trình mới lạ"
+    ],
+    "mitre_techniques": [
+      "T1105 (Tải/thả tệp công cụ)",
+      "T1059 (Thực thi qua Shell/Script)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-16 17:09:15 +0700",
+    "time_to": "2026-12-17 17:09:15 +0700",
+    "total_records_analyzed": 169
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-17 17:00:35",
+      "time": "17:00:35",
+      "doc_id": "8flyg6IBahXrnGUEUiiY",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 15,
+      "label": "ID11-FILE (powershell.exe)",
+      "detail": "C:\\\\TH_Tools\\\\send_presence.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Other"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-17 17:00:37",
+      "time": "17:00:37",
+      "doc_id": "9flyg6IBahXrnGUEWihx",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "powershell.exe -> csc.exe",
+      "detail": "\\\"C:\\\\Windows\\\\Microsoft.NET\\\\Framework64\\\\v4.0.30319\\\\csc.exe\\\" /noconfig /fullpaths @\\\"C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\s1fzejjp.cmdline\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> csc.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-17 17:00:37",
+      "time": "17:00:37",
+      "doc_id": "9vlyg6IBahXrnGUEWihx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (csc.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\s1fzejjp.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-17 17:08:51",
+      "time": "17:08:51",
+      "doc_id": "D_l6g6IBahXrnGUEBCmx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\\\CL_Utility.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-17 17:08:51",
+      "time": "17:08:51",
+      "doc_id": "EPl6g6IBahXrnGUEBCmx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\\\DiagPackage.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-12-17 17:08:52",
+      "time": "17:08:52",
+      "doc_id": "Efl6g6IBahXrnGUEBCmx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\\\RS_AdminDiagnosticHistory.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-12-17 17:08:52",
+      "time": "17:08:52",
+      "doc_id": "Evl6g6IBahXrnGUEBCmx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\\\RS_MachineWERQueue.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-12-17 17:08:52",
+      "time": "17:08:52",
+      "doc_id": "E_l6g6IBahXrnGUEBCmx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\\\RS_SyncSystemTime.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 9,
+      "timestamp": "2026-12-17 17:08:52",
+      "time": "17:08:52",
+      "doc_id": "FPl6g6IBahXrnGUEBCmx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\\\RS_UserDiagnosticHistory.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 10,
+      "timestamp": "2026-12-17 17:08:52",
+      "time": "17:08:52",
+      "doc_id": "Ffl6g6IBahXrnGUEBCmx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\\\RS_UserWERQueue.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 11,
+      "timestamp": "2026-12-17 17:08:52",
+      "time": "17:08:52",
+      "doc_id": "Fvl6g6IBahXrnGUEBCmx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\\\TS_DiagnosticHistory.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 12,
+      "timestamp": "2026-12-17 17:08:52",
+      "time": "17:08:52",
+      "doc_id": "F_l6g6IBahXrnGUEBCmx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\\\TS_InaccurateSystemTime.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 13,
+      "timestamp": "2026-12-17 17:08:52",
+      "time": "17:08:52",
+      "doc_id": "GPl6g6IBahXrnGUEBCmx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (taskhostw.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\\\TS_WERQueue.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 14,
+      "timestamp": "2026-12-17 17:08:54",
+      "time": "17:08:54",
+      "doc_id": "Gfl6g6IBahXrnGUEBCmx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (sdiagnhost.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_w1je3iv3.mp2.ps1",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}

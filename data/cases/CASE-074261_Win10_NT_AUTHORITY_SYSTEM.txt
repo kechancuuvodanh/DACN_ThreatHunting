@@ -1,0 +1,61 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-074261
+========================================================================================
+  Mức độ ưu tiên : P3-TRUNG BÌNH (Tổng điểm ưu tiên: 74)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-22 15:27:57 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Win10
+  • Tài khoản (User): NT AUTHORITY\\SYSTEM
+  • Khung thời gian : 2026-12-22 14:59:03  -->  2026-12-22 15:01:31 (kéo dài 148 giây)
+  • Tổng số bước    : 2 sự kiện liên tiếp | Loại log: ID 11 (Tạo/ghi tệp tin)
+  • Chuỗi chiến thuật: Ghi tệp bất thường
+  • Mã kỹ thuật MITRE: T1105 (Tải/thả tệp công cụ)
+  • Nguồn phát hiện : K2-NovelFile (Hành vi K2: Ghi tệp mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Nhịp độ thực thi rải rác trong 148 giây (~2 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).
+  • Suy luận liên kết : Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Cùng ProcessGuid.
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [NT AUTHORITY\\SYSTEM] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (2 bước liên tục): +49
+    - Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10
+    - Quyền hạn [Hệ thống / Dịch vụ]: +0
+    - Bằng chứng — ID 11 (Tạo hoặc ghi đè tệp): +5
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1105)): +10
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-22 14:59:03  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (mpcmdrun.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\44A3E940-7F08-42CD-9220-6297CC4A76D1MpCommU\\mpam-419f0257.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public; Tiến trình nguồn nằm trong thư mục tạm/AppData
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : R_nCnKIBahXrnGUE5SvG
+
+  [Bước 2] Thời gian: 2026-12-22 15:01:31  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (mpcmdrun.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\B714F9E6-F2C7-4863-A6EF-E8F9CCF406C8MpCommU\\UpdatePlatform.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public; Tiến trình nguồn nằm trong thư mục tạm/AppData
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : ZPnFnKIBahXrnGUENyu4
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-074261 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-074261 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-074261 TRUE_POSITIVE --note "Ly do"
+========================================================================================

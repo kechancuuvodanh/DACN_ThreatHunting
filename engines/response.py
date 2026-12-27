@@ -245,6 +245,32 @@ def build_response_playbook(case_obj, zone, agent_ip, skip_host_isolation=False)
     return actions, rollback_cmds, (" • ".join(guardrail_parts) if guardrail_parts else None)
 
 
+
+def _perimeter_iptables(ip_addr, action="block"):
+    """Chặn / gỡ chặn IP từ xa tại tường lửa cửa ngõ Kali (không cần quyền trên máy remote)."""
+    import ipaddress, subprocess
+    ip_str = str(ip_addr or "").strip()
+    try:
+        ipaddress.IPv4Address(ip_str)
+    except Exception:
+        return False, f"IP không hợp lệ để chặn cửa ngõ: {ip_str}"
+    if ip_str.startswith("127.") or ip_str == "192.168.164.137":
+        return False, f"Bỏ qua chặn IP bảo vệ: {ip_str}"
+    try:
+        if action == "block":
+            chk = subprocess.run(["sudo", "-n", "iptables", "-C", "INPUT", "-s", ip_str, "-j", "DROP"], capture_output=True)
+            if chk.returncode != 0:
+                r = subprocess.run(["sudo", "-n", "iptables", "-I", "INPUT", "-s", ip_str, "-j", "DROP"], capture_output=True, text=True)
+                if r.returncode != 0:
+                    return False, f"iptables DROP lỗi: {r.stderr.strip()}"
+            return True, f"Đã chặn cửa ngõ (iptables DROP) mọi kết nối từ {ip_str}"
+        else:
+            subprocess.run(["sudo", "-n", "iptables", "-D", "INPUT", "-s", ip_str, "-j", "DROP"], capture_output=True, text=True)
+            return True, f"Đã gỡ chặn cửa ngõ (iptables) cho {ip_str}"
+    except Exception as exc:
+        return False, f"Lỗi thực thi iptables: {exc}"
+
+
 def _dispatch_wazuh_ar(agent_id, command_name, arguments=None):
     try:
         auth_resp = requests.post(
@@ -267,6 +293,22 @@ def _dispatch_wazuh_ar(agent_id, command_name, arguments=None):
         return ar_resp.status_code == 200, f"HTTP {ar_resp.status_code}: {ar_resp.text[:160]}"
     except Exception as exc:
         return False, f"Lỗi gọi Wazuh API: {exc}"
+
+
+
+def _parse_ts_local(ts_val):
+    """Chuẩn hóa mốc thời gian (ISO/UTC hoặc local) về datetime cùng múi giờ LOCAL_TZ."""
+    s = str(ts_val or "").strip()
+    if not s:
+        return None
+    try:
+        s_norm = s.replace("Z", "+00:00").replace(" ", "T")
+        dt = datetime.fromisoformat(s_norm)
+        if dt.tzinfo is None:
+            return dt.replace(tzinfo=LOCAL_TZ)
+        return dt.astimezone(LOCAL_TZ)
+    except Exception:
+        return None
 
 
 def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"):
@@ -309,7 +351,9 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
             }
         case_ts = str(case_obj.get("last_seen") or case_obj.get("end_time") or case_obj.get("timestamp") or "")
         ref_restored = restored_host_user_ts.get((ag_norm, us_norm)) or (restored_host_ts.get(ag_norm) if not can_lock_u else "")
-        if ref_restored and case_ts and case_ts <= ref_restored:
+        dt_case = _parse_ts_local(case_ts)
+        dt_restored = _parse_ts_local(ref_restored)
+        if dt_restored and dt_case and dt_case <= dt_restored:
             return {
                 "status": "SKIPPED_AFTER_RESTORE",
                 "case_id": cid,
@@ -383,6 +427,11 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
         ar_cmd = "!th-isolate-lan.cmd" if zone == "LAN_NOI_BO" else "!th-isolate-remote.cmd"
         ok, msg = _dispatch_wazuh_ar(agent_id, ar_cmd, [cid, user])
         dispatch_results.append({"mode": "WAZUH_API", "ok": ok, "detail": msg})
+        if zone != "LAN_NOI_BO":
+            _tgt_ip = locals().get("agent_ip") or locals().get("ip") or ""
+            if _tgt_ip:
+                p_ok, p_msg = _perimeter_iptables(_tgt_ip, "block")
+                dispatch_results.append({"mode": "PERIMETER_IPTABLES", "ok": p_ok, "detail": p_msg})
     else:
         dispatch_results.append({
             "mode": mode,
@@ -452,6 +501,10 @@ def rollback_containment(case_id, note="", admin_name="Admin"):
     elif mode == "WAZUH_API" and rec.get("agent_id") not in {None, "", "N/A"}:
         ok, msg = _dispatch_wazuh_ar(rec["agent_id"], "!th-restore-host.cmd", [cid, rec["user"]])
         restore_dispatch.append({"mode": "WAZUH_API", "ok": ok, "detail": msg})
+        _tgt_ip = rec.get("agent_ip") or rec.get("ip") or ""
+        if _tgt_ip:
+            p_ok, p_msg = _perimeter_iptables(_tgt_ip, "unblock")
+            restore_dispatch.append({"mode": "PERIMETER_IPTABLES", "ok": p_ok, "detail": p_msg})
     else:
         restore_dispatch.append({
             "mode": "SIMULATION",
@@ -506,7 +559,8 @@ def run_auto_response(result, records):
         val = c.get("validation") or {}
         if val.get("verdict") in {"BENIGN_ADMIN", "FALSE_POSITIVE"}:
             continue
-        if cid in state.get("cases", {}):
+        existing = state.get("cases", {}).get(cid)
+        if existing and existing.get("status") != "RESTORED":
             continue
         if c.get("priority_tier") not in trigger_tiers:
             continue

@@ -1,0 +1,157 @@
+{
+  "case_id": "CASE-C2A7A7",
+  "generated_at": "2026-12-22 16:32:26 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 135,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (3 bước liên tục): +100",
+      "Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10",
+      "Quyền hạn [Quản trị viên]: +5",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới): +5",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Chiến thuật rủi ro cao (defense evasion)): +15"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "WIN10\\\\Admin",
+    "start_time": "2026-12-22 16:22:07",
+    "end_time": "2026-12-22 16:31:52",
+    "duration_sec": 585
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 3 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 585 giây (~9 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Phát hiện chủ yếu từ bộ luật giả thuyết K1 trên chuỗi nhiều sự kiện có định danh liên kết.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Giải mã chuỗi Base64 trong tham số PowerShell để xác định chính xác mã lệnh đã chạy."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\Admin] trên máy [Win10] thực hiện chuỗi 3 sự kiện liên tục trong 585s (16:22:07 -> 16:31:52), đi qua các pha: Defense Evasion (nguồn phát hiện: Phân tích tiến trình và dòng lệnh).",
+    "event_count": 3,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)"
+    ],
+    "detection_sources": [
+      "K1-H1 (Giả thuyết H1: LOLBin/Lệnh)"
+    ],
+    "tactics": [
+      "Né tránh phòng vệ"
+    ],
+    "mitre_techniques": [
+      "T1027 (Che giấu/mã hóa lệnh)",
+      "T1059.001 (Thực thi PowerShell ẩn/bypass)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-21 16:32:26 +0700",
+    "time_to": "2026-12-22 16:32:26 +0700",
+    "total_records_analyzed": 168
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-22 16:22:07",
+      "time": "16:22:07",
+      "doc_id": "wPkOnaIBahXrnGUE9iw2",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K1-H1"
+      ],
+      "tactic": "Defense Evasion",
+      "mitre": [
+        "T1027",
+        "T1059.001"
+      ],
+      "score": 100,
+      "label": "powershell.exe -> powershell.exe",
+      "detail": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEsAQg",
+      "reasons": [
+        "Che giấu lệnh bằng Base64",
+        "Chạy PowerShell ẩn / vượt chính sách",
+        "ADMIN thực thi hành vi rủi ro cao (vượt phạm vi quản trị thông thường)"
+      ],
+      "action_meaning": "Thực thi mã lệnh PowerShell bị mã hóa Base64 nhằm che giấu nội dung thực sự."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-22 16:26:11",
+      "time": "16:26:11",
+      "doc_id": "0vkSnaIBahXrnGUEoyzG",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K1-H1"
+      ],
+      "tactic": "Defense Evasion",
+      "mitre": [
+        "T1027",
+        "T1059.001"
+      ],
+      "score": 100,
+      "label": "powershell.exe -> powershell.exe",
+      "detail": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEsAQg",
+      "reasons": [
+        "Che giấu lệnh bằng Base64",
+        "Chạy PowerShell ẩn / vượt chính sách",
+        "ADMIN thực thi hành vi rủi ro cao (vượt phạm vi quản trị thông thường)"
+      ],
+      "action_meaning": "Thực thi mã lệnh PowerShell bị mã hóa Base64 nhằm che giấu nội dung thực sự."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-22 16:31:52",
+      "time": "16:31:52",
+      "doc_id": "HvkXnaIBahXrnGUE1i1J",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K1-H1"
+      ],
+      "tactic": "Defense Evasion",
+      "mitre": [
+        "T1027",
+        "T1059.001"
+      ],
+      "score": 100,
+      "label": "powershell.exe -> powershell.exe",
+      "detail": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEsAQg",
+      "reasons": [
+        "Che giấu lệnh bằng Base64",
+        "Chạy PowerShell ẩn / vượt chính sách",
+        "ADMIN thực thi hành vi rủi ro cao (vượt phạm vi quản trị thông thường)"
+      ],
+      "action_meaning": "Thực thi mã lệnh PowerShell bị mã hóa Base64 nhằm che giấu nội dung thực sự."
+    }
+  ]
+}

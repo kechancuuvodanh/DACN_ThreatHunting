@@ -1,10 +1,18 @@
 {
   "Win10": {
     "agent": "Win10",
-    "ip": "192.168.164.139",
-    "user": "WIN10\\DTH",
-    "idle_seconds": 3522,
-    "screen_locked": true,
-    "ts": 1797143677.8377297
+    "ip": "192.168.164.150",
+    "user": "WIN10\\Admin",
+    "idle_seconds": 380,
+    "screen_locked": false,
+    "ts": 1797934171.4444604
+  },
+  "Remote-PC-002": {
+    "agent": "Remote-PC-002",
+    "ip": "192.168.64.130",
+    "user": "WIN10\\TTT",
+    "idle_seconds": 249,
+    "screen_locked": false,
+    "ts": 1797502138.3983948
   }
 }

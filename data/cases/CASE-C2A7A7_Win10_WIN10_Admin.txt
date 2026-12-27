@@ -1,0 +1,69 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-C2A7A7
+========================================================================================
+  Mức độ ưu tiên : P1-KHẨN CẤP (Tổng điểm ưu tiên: 135)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-22 16:32:26 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Win10
+  • Tài khoản (User): WIN10\\Admin
+  • Khung thời gian : 2026-12-22 16:22:07  -->  2026-12-22 16:31:52 (kéo dài 585 giây)
+  • Tổng số bước    : 3 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh)
+  • Chuỗi chiến thuật: Né tránh phòng vệ
+  • Mã kỹ thuật MITRE: T1027 (Che giấu/mã hóa lệnh), T1059.001 (Thực thi PowerShell ẩn/bypass)
+  • Nguồn phát hiện : K1-H1 (Giả thuyết H1: LOLBin/Lệnh)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 3 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Nhịp độ thực thi rải rác trong 585 giây (~9 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).
+  • Suy luận liên kết : Phát hiện chủ yếu từ bộ luật giả thuyết K1 trên chuỗi nhiều sự kiện có định danh liên kết.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút).
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (3 bước liên tục): +100
+    - Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10
+    - Quyền hạn [Quản trị viên]: +5
+    - Bằng chứng — ID 1 (Tạo tiến trình mới): +5
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Chiến thuật rủi ro cao (defense evasion)): +15
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-22 16:22:07  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> powershell.exe
+    • Diễn giải hành động: Thực thi mã lệnh PowerShell bị mã hóa Base64 nhằm che giấu nội dung thực sự.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEsAQg
+    • Lý do đưa vào hồ sơ: Che giấu lệnh bằng Base64; Chạy PowerShell ẩn / vượt chính sách; ADMIN thực thi hành vi rủi ro cao (vượt phạm vi quản trị thông thường)
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh) | T1027 (Che giấu/mã hóa lệnh), T1059.001 (Thực thi PowerShell ẩn/bypass)
+    • Mã truy vết Wazuh  : wPkOnaIBahXrnGUE9iw2
+
+  [Bước 2] Thời gian: 2026-12-22 16:26:11  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> powershell.exe
+    • Diễn giải hành động: Thực thi mã lệnh PowerShell bị mã hóa Base64 nhằm che giấu nội dung thực sự.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEsAQg
+    • Lý do đưa vào hồ sơ: Che giấu lệnh bằng Base64; Chạy PowerShell ẩn / vượt chính sách; ADMIN thực thi hành vi rủi ro cao (vượt phạm vi quản trị thông thường)
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh) | T1027 (Che giấu/mã hóa lệnh), T1059.001 (Thực thi PowerShell ẩn/bypass)
+    • Mã truy vết Wazuh  : 0vkSnaIBahXrnGUEoyzG
+
+  [Bước 3] Thời gian: 2026-12-22 16:31:52  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> powershell.exe
+    • Diễn giải hành động: Thực thi mã lệnh PowerShell bị mã hóa Base64 nhằm che giấu nội dung thực sự.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEsAQg
+    • Lý do đưa vào hồ sơ: Che giấu lệnh bằng Base64; Chạy PowerShell ẩn / vượt chính sách; ADMIN thực thi hành vi rủi ro cao (vượt phạm vi quản trị thông thường)
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh) | T1027 (Che giấu/mã hóa lệnh), T1059.001 (Thực thi PowerShell ẩn/bypass)
+    • Mã truy vết Wazuh  : HvkXnaIBahXrnGUE1i1J
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Giải mã chuỗi Base64 trong tham số PowerShell để xác định chính xác mã lệnh đã chạy.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-C2A7A7 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-C2A7A7 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-C2A7A7 TRUE_POSITIVE --note "Ly do"
+========================================================================================

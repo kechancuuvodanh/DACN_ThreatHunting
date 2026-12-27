@@ -1,11 +1,11 @@
 {
-  "run_timestamp": "2026-12-17 16:33:23 +0700",
+  "run_timestamp": "2026-12-27 15:50:34 +0700",
   "query_metadata": {
     "index_pattern": "wazuh-alerts-*",
     "filter": "rule.groups: sysmon",
     "window_hours": 24,
-    "time_from": "2026-12-16 16:33:23 +0700",
-    "time_to": "2026-12-17 16:33:23 +0700",
+    "time_from": "2026-12-26 15:50:34 +0700",
+    "time_to": "2026-12-27 15:50:34 +0700",
     "total_records_analyzed": 0
   },
   "telemetry_breakdown": {

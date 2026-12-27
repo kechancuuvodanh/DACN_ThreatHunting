@@ -1,0 +1,207 @@
+{
+  "case_id": "CASE-87BCFF",
+  "generated_at": "2026-12-22 17:19:12 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 150,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (5 bước liên tục): +100",
+      "Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10",
+      "Quyền hạn [Quản trị viên]: +5",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp), kết hợp dấu hiệu kỹ thuật và lệch chuẩn hành vi: +20",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Chiến thuật rủi ro cao (defense evasion)): +15"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "WIN10\\\\Admin",
+    "start_time": "2026-12-22 15:49:57",
+    "end_time": "2026-12-22 15:55:37",
+    "duration_sec": 340
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 5 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 340 giây (~5 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.",
+      "Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Giải mã chuỗi Base64 trong tham số PowerShell để xác định chính xác mã lệnh đã chạy."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\Admin] trên máy [Win10] thực hiện chuỗi 5 sự kiện liên tục trong 340s (15:49:57 -> 15:55:37), đi qua các pha: Ghi tệp bất thường -> Defense Evasion (nguồn phát hiện: K2-NovelFile, Phân tích tiến trình và dòng lệnh).",
+    "event_count": 5,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)",
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-NovelFile (Hành vi K2: Ghi tệp mới)",
+      "K1-H1 (Giả thuyết H1: LOLBin/Lệnh)"
+    ],
+    "tactics": [
+      "Ghi tệp bất thường",
+      "Né tránh phòng vệ"
+    ],
+    "mitre_techniques": [
+      "T1105 (Tải/thả tệp công cụ)",
+      "T1027 (Che giấu/mã hóa lệnh)",
+      "T1059.001 (Thực thi PowerShell ẩn/bypass)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-21 17:19:12 +0700",
+    "time_to": "2026-12-22 17:19:12 +0700",
+    "total_records_analyzed": 439
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-22 15:49:57",
+      "time": "15:49:57",
+      "doc_id": "O_nxnKIBahXrnGUEdiwN",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 15,
+      "label": "ID11-FILE (powershell.exe)",
+      "detail": "C:\\\\Program Files (x86)\\\\ossec-agent\\\\active-response\\\\bin\\\\th-isolate-remote.cmd",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng ProgramFiles"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-22 15:49:57",
+      "time": "15:49:57",
+      "doc_id": "PPnxnKIBahXrnGUEdiwN",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 15,
+      "label": "ID11-FILE (powershell.exe)",
+      "detail": "C:\\\\Program Files (x86)\\\\ossec-agent\\\\active-response\\\\bin\\\\th-isolate-lan.cmd",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng ProgramFiles"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-22 15:49:57",
+      "time": "15:49:57",
+      "doc_id": "PfnxnKIBahXrnGUEdiwN",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 15,
+      "label": "ID11-FILE (powershell.exe)",
+      "detail": "C:\\\\Program Files (x86)\\\\ossec-agent\\\\active-response\\\\bin\\\\th-restore-host.cmd",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng ProgramFiles"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-22 15:54:33",
+      "time": "15:54:33",
+      "doc_id": "Vfn1nKIBahXrnGUEuyz7",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K1-H1"
+      ],
+      "tactic": "Defense Evasion",
+      "mitre": [
+        "T1027",
+        "T1059.001"
+      ],
+      "score": 100,
+      "label": "powershell.exe -> powershell.exe",
+      "detail": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEsAQg",
+      "reasons": [
+        "Che giấu lệnh bằng Base64",
+        "Chạy PowerShell ẩn / vượt chính sách",
+        "ADMIN thực thi hành vi rủi ro cao (vượt phạm vi quản trị thông thường)"
+      ],
+      "action_meaning": "Thực thi mã lệnh PowerShell bị mã hóa Base64 nhằm che giấu nội dung thực sự."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-22 15:55:37",
+      "time": "15:55:37",
+      "doc_id": "Z_n2nKIBahXrnGUEqixV",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K1-H1"
+      ],
+      "tactic": "Defense Evasion",
+      "mitre": [
+        "T1027",
+        "T1059.001"
+      ],
+      "score": 100,
+      "label": "powershell.exe -> powershell.exe",
+      "detail": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEsAQg",
+      "reasons": [
+        "Che giấu lệnh bằng Base64",
+        "Chạy PowerShell ẩn / vượt chính sách",
+        "ADMIN thực thi hành vi rủi ro cao (vượt phạm vi quản trị thông thường)"
+      ],
+      "action_meaning": "Thực thi mã lệnh PowerShell bị mã hóa Base64 nhằm che giấu nội dung thực sự."
+    }
+  ]
+}

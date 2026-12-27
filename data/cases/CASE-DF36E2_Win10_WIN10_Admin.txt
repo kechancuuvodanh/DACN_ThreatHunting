@@ -1,0 +1,302 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-DF36E2
+========================================================================================
+  Mức độ ưu tiên : P1-KHẨN CẤP (Tổng điểm ưu tiên: 105)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-22 17:19:12 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Win10
+  • Tài khoản (User): WIN10\\Admin
+  • Khung thời gian : 2026-12-22 16:53:47  -->  2026-12-22 17:08:24 (kéo dài 877 giây)
+  • Tổng số bước    : 32 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh), ID 11 (Tạo/ghi tệp tin)
+  • Chuỗi chiến thuật: Tiến trình mới lạ -> Ghi tệp bất thường
+  • Mã kỹ thuật MITRE: T1059 (Thực thi qua Shell/Script), T1105 (Tải/thả tệp công cụ)
+  • Nguồn phát hiện : K2-NovelProc (Hành vi K2: Tiến trình mới), K2-NovelFile (Hành vi K2: Ghi tệp mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 32 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Nhịp độ thực thi rải rác trong 877 giây (~14 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).
+  • Suy luận liên kết : Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.
+  • Suy luận liên kết : Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid.
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (32 bước liên tục): +65
+    - Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10
+    - Quyền hạn [Quản trị viên]: +5
+    - Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp): +10
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +15
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-22 16:53:47  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> csc.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> csc.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe\" /noconfig /fullpaths @\"C:\\Users\\Admin\\AppData\\Local\\Temp\\b3vmrsbq.cmdline\"
+    • Lý do đưa vào hồ sơ: Tài khoản lần đầu chạy tiến trình này
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : _vkrnaIBahXrnGUE6S3b
+
+  [Bước 2] Thời gian: 2026-12-22 16:53:56  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Microsoft\\OneDrive\\26.228.1122.0003\\CollectSyncLogs.bat
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng AppData; Tiến trình nguồn nằm trong thư mục tạm/AppData
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : CfksnaIBahXrnGUECC6Y
+
+  [Bước 3] Thời gian: 2026-12-22 16:53:56  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Microsoft\\OneDrive\\26.228.1122.0003\\CollectSyncLogsLite.bat
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng AppData; Tiến trình nguồn nằm trong thư mục tạm/AppData
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : CvksnaIBahXrnGUECC6Y
+
+  [Bước 4] Thời gian: 2026-12-22 16:54:42  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive.lnk
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng AppData; Tiến trình nguồn nằm trong thư mục tạm/AppData
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : J_ksnaIBahXrnGUExC5S
+
+  [Bước 5] Thời gian: 2026-12-22 16:54:45  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (onedrivesetup.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive.lnk
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng AppData; Tiến trình nguồn nằm trong thư mục tạm/AppData
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : KPksnaIBahXrnGUEyC5C
+
+  [Bước 6] Thời gian: 2026-12-22 16:55:06  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (copilotapp.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\msedge_chrome_Unpacker_BeginUnzipping532_292533673\\domain_actions.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : K_ktnaIBahXrnGUEKS75
+
+  [Bước 7] Thời gian: 2026-12-22 17:08:12  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\AppxProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : pfk5naIBahXrnGUEGS5_
+
+  [Bước 8] Thời gian: 2026-12-22 17:08:12  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\AssocProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : pvk5naIBahXrnGUEGS5_
+
+  [Bước 9] Thời gian: 2026-12-22 17:08:12  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\CbsProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : p_k5naIBahXrnGUEGS5_
+
+  [Bước 10] Thời gian: 2026-12-22 17:08:12  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\DismCore.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : qPk5naIBahXrnGUEGS5_
+
+  [Bước 11] Thời gian: 2026-12-22 17:08:12  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\DismCorePS.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : qfk5naIBahXrnGUEGS5_
+
+  [Bước 12] Thời gian: 2026-12-22 17:08:12  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\DismHost.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : qvk5naIBahXrnGUEGS5_
+
+  [Bước 13] Thời gian: 2026-12-22 17:08:13  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\DismProv.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : q_k5naIBahXrnGUEGS5_
+
+  [Bước 14] Thời gian: 2026-12-22 17:08:13  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\DmiProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : rPk5naIBahXrnGUEGS5_
+
+  [Bước 15] Thời gian: 2026-12-22 17:08:17  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\FfuProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : rfk5naIBahXrnGUENS5Q
+
+  [Bước 16] Thời gian: 2026-12-22 17:08:17  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\GenericProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : r_k5naIBahXrnGUENS5Q
+
+  [Bước 17] Thời gian: 2026-12-22 17:08:17  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\FolderProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : rvk5naIBahXrnGUENS5Q
+
+  [Bước 18] Thời gian: 2026-12-22 17:08:17  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\ImagingProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : sfk5naIBahXrnGUENS5R
+
+  [Bước 19] Thời gian: 2026-12-22 17:08:17  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\IBSProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : sPk5naIBahXrnGUENS5Q
+
+  [Bước 20] Thời gian: 2026-12-22 17:08:17  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\IntlProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : svk5naIBahXrnGUENS5R
+
+  [Bước 21] Thời gian: 2026-12-22 17:08:17  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\LogProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : s_k5naIBahXrnGUENS5R
+
+  [Bước 22] Thời gian: 2026-12-22 17:08:17  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\MsiProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : tPk5naIBahXrnGUENS5R
+
+  [Bước 23] Thời gian: 2026-12-22 17:08:18  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\OfflineSetupProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : tfk5naIBahXrnGUENS5R
+
+  [Bước 24] Thời gian: 2026-12-22 17:08:18  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\OSProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : tvk5naIBahXrnGUENS5R
+
+  [Bước 25] Thời gian: 2026-12-22 17:08:18  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\ProvProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : t_k5naIBahXrnGUENS5R
+
+  [Bước 26] Thời gian: 2026-12-22 17:08:18  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\SetupPlatformProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : uPk5naIBahXrnGUENS5R
+
+  [Bước 27] Thời gian: 2026-12-22 17:08:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\SmiProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : ufk5naIBahXrnGUENS5R
+
+  [Bước 28] Thời gian: 2026-12-22 17:08:22  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\TransmogProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : uvk5naIBahXrnGUEQC6u
+
+  [Bước 29] Thời gian: 2026-12-22 17:08:22  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\SysprepProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : u_k5naIBahXrnGUEQC6u
+
+  [Bước 30] Thời gian: 2026-12-22 17:08:23  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\VhdProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : vfk5naIBahXrnGUERC6W
+
+  [Bước 31] Thời gian: 2026-12-22 17:08:23  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\UnattendProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : vPk5naIBahXrnGUERC6W
+
+  [Bước 32] Thời gian: 2026-12-22 17:08:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\627A1BBD-F242-4B9E-A2E4-222B1DA36A53\\WimProvider.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : vvk5naIBahXrnGUESC5z
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-DF36E2 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-DF36E2 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-DF36E2 TRUE_POSITIVE --note "Ly do"
+========================================================================================

@@ -1,0 +1,784 @@
+{
+  "case_id": "CASE-A848D9",
+  "generated_at": "2026-12-22 17:19:12 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 145,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (26 bước liên tục): +100",
+      "Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15",
+      "Quyền hạn [Người dùng thường]: +5",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), kết hợp dấu hiệu kỹ thuật và lệch chuẩn hành vi: +15",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10"
+    ]
+  },
+  "subject": {
+    "agent": "Remote-PC-002",
+    "user": "WIN10\\\\TTT",
+    "start_time": "2026-12-22 15:35:01",
+    "end_time": "2026-12-22 16:19:36",
+    "duration_sec": 2674
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 26 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 2674 giây (~44 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cây tiến trình (ParentProcessGuid -> ProcessGuid); Cùng phiên đăng nhập (LogonId 0xae22f)."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\TTT] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Đối chiếu dòng lệnh gốc trên máy trạm và xác nhận kết quả bằng công cụ validate_case.py."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\TTT] trên máy [Remote-PC-002] thực hiện chuỗi 26 sự kiện liên tục trong 2674s (15:35:01 -> 16:19:36), đi qua các pha: Thực thi lệnh -> Tiến trình mới lạ -> nguồn phát hiện: Phân tích tiến trình và dòng lệnh, K2-NovelProc.",
+    "event_count": 26,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)"
+    ],
+    "detection_sources": [
+      "K1-H1 (Giả thuyết H1: LOLBin/Lệnh)",
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)"
+    ],
+    "tactics": [
+      "Thực thi lệnh",
+      "Tiến trình mới lạ",
+      "Do thám hệ thống"
+    ],
+    "mitre_techniques": [
+      "T1059 (Thực thi qua Shell/Script)",
+      "T1082/T1087 (Do thám hệ thống & tài khoản)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cây tiến trình (ParentProcessGuid -> ProcessGuid)",
+      "Cùng phiên đăng nhập (LogonId 0xae22f)"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-21 17:19:12 +0700",
+    "time_to": "2026-12-22 17:19:12 +0700",
+    "total_records_analyzed": 439
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-22 15:35:01",
+      "time": "15:35:01",
+      "doc_id": "GfnjnKIBahXrnGUEzSx5",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 65,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-22 15:35:01",
+      "time": "15:35:01",
+      "doc_id": "GvnjnKIBahXrnGUEzSx5",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 60,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-22 15:35:26",
+      "time": "15:35:26",
+      "doc_id": "HfnknKIBahXrnGUELywO",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "powershell.exe -> svchost_upd.exe",
+      "detail": "\\\"C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\svchost_upd.exe\\\" /c \\\"w^h^o^a^m^i /a^l^l &gt; NUL 2&gt;&amp;1 &amp; i^p^c^o^n^f^i^g /a^l^l &gt; NUL 2&gt;&amp;1\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Chạy từ thư mục tạm/AppData/Downloads"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> svchost_upd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-22 15:35:26",
+      "time": "15:35:26",
+      "doc_id": "HvnknKIBahXrnGUELywO",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "forfiles.exe -> cmd.exe",
+      "detail": "/c echo TH_STEALTH_PROXY_OK &gt; NUL",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (forfiles.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-22 15:36:19",
+      "time": "15:36:19",
+      "doc_id": "IPnlnKIBahXrnGUEBSzm",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 65,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-12-22 15:36:19",
+      "time": "15:36:19",
+      "doc_id": "IfnlnKIBahXrnGUEBSzn",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 60,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-12-22 15:37:20",
+      "time": "15:37:20",
+      "doc_id": "IvnmnKIBahXrnGUEAyzu",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 65,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-12-22 15:37:20",
+      "time": "15:37:20",
+      "doc_id": "I_nmnKIBahXrnGUEAyzu",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 60,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 9,
+      "timestamp": "2026-12-22 15:51:17",
+      "time": "15:51:17",
+      "doc_id": "QvnynKIBahXrnGUEwiwk",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 65,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 10,
+      "timestamp": "2026-12-22 15:51:17",
+      "time": "15:51:17",
+      "doc_id": "QfnynKIBahXrnGUEwiwk",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 60,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 11,
+      "timestamp": "2026-12-22 15:58:01",
+      "time": "15:58:01",
+      "doc_id": "cvn4nKIBahXrnGUE9Cxi",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 65,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 12,
+      "timestamp": "2026-12-22 15:58:01",
+      "time": "15:58:01",
+      "doc_id": "cfn4nKIBahXrnGUE9Cxi",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 60,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 13,
+      "timestamp": "2026-12-22 15:58:39",
+      "time": "15:58:39",
+      "doc_id": "dfn5nKIBahXrnGUEfSwl",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "powershell.exe -> svchost_upd.exe",
+      "detail": "\\\"C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\svchost_upd.exe\\\" /c \\\"w^h^o^a^m^i /a^l^l &gt; NUL 2&gt;&amp;1 &amp; i^p^c^o^n^f^i^g /a^l^l &gt; NUL 2&gt;&amp;1\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Chạy từ thư mục tạm/AppData/Downloads"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> svchost_upd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 14,
+      "timestamp": "2026-12-22 15:58:39",
+      "time": "15:58:39",
+      "doc_id": "d_n5nKIBahXrnGUEfSwl",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "forfiles.exe -> cmd.exe",
+      "detail": "/c echo TH_STEALTH_PROXY_OK &gt; NUL",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (forfiles.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 15,
+      "timestamp": "2026-12-22 16:04:33",
+      "time": "16:04:33",
+      "doc_id": "ffn-nKIBahXrnGUE1CyG",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 65,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 16,
+      "timestamp": "2026-12-22 16:04:33",
+      "time": "16:04:33",
+      "doc_id": "fvn-nKIBahXrnGUE1CyG",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 60,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 17,
+      "timestamp": "2026-12-22 16:05:53",
+      "time": "16:05:53",
+      "doc_id": "gvkAnaIBahXrnGUEDSwI",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 65,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 18,
+      "timestamp": "2026-12-22 16:05:53",
+      "time": "16:05:53",
+      "doc_id": "g_kAnaIBahXrnGUEDSwI",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 60,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 19,
+      "timestamp": "2026-12-22 16:05:57",
+      "time": "16:05:57",
+      "doc_id": "hvkAnaIBahXrnGUEGCzG",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "powershell.exe -> svchost_upd.exe",
+      "detail": "\\\"C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\svchost_upd.exe\\\" /c \\\"w^h^o^a^m^i /a^l^l &gt; NUL 2&gt;&amp;1 &amp; i^p^c^o^n^f^i^g /a^l^l &gt; NUL 2&gt;&amp;1\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Chạy từ thư mục tạm/AppData/Downloads"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> svchost_upd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 20,
+      "timestamp": "2026-12-22 16:05:57",
+      "time": "16:05:57",
+      "doc_id": "h_kAnaIBahXrnGUEHCyx",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "forfiles.exe -> cmd.exe",
+      "detail": "/c echo TH_STEALTH_PROXY_OK &gt; NUL",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (forfiles.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 21,
+      "timestamp": "2026-12-22 16:06:34",
+      "time": "16:06:34",
+      "doc_id": "ivkAnaIBahXrnGUEuCz7",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 65,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 22,
+      "timestamp": "2026-12-22 16:06:34",
+      "time": "16:06:34",
+      "doc_id": "i_kAnaIBahXrnGUEuCz7",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 60,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 23,
+      "timestamp": "2026-12-22 16:18:33",
+      "time": "16:18:33",
+      "doc_id": "qfkLnaIBahXrnGUEwSyw",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 65,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 24,
+      "timestamp": "2026-12-22 16:18:33",
+      "time": "16:18:33",
+      "doc_id": "qvkLnaIBahXrnGUEwSyw",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 60,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 25,
+      "timestamp": "2026-12-22 16:19:36",
+      "time": "16:19:36",
+      "doc_id": "rfkMnaIBahXrnGUEmCyY",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 65,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 26,
+      "timestamp": "2026-12-22 16:19:36",
+      "time": "16:19:36",
+      "doc_id": "rvkMnaIBahXrnGUEmCyY",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Discovery / Anomaly/Execution",
+      "mitre": [
+        "T1082/T1087",
+        "T1059"
+      ],
+      "score": 60,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Do thám tài khoản & hệ thống",
+        "Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-F670A4
+========================================================================================
+  Mức độ ưu tiên : P1-KHẨN CẤP (Tổng điểm ưu tiên: 119)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-22 17:19:12 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Remote-PC-002
+  • Tài khoản (User): NT AUTHORITY\\SYSTEM
+  • Khung thời gian : 2026-12-22 17:07:49  -->  2026-12-22 17:07:49 (kéo dài 0 giây)
+  • Tổng số bước    : 2 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh)
+  • Chuỗi chiến thuật: Thực thi lệnh -> Tiến trình mới lạ -> Do thám hệ thống
+  • Mã kỹ thuật MITRE: T1059 (Thực thi qua Shell/Script), T1082/T1087 (Do thám hệ thống & tài khoản)
+  • Nguồn phát hiện : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Các bước diễn ra dồn dập trong 0 giây — phù hợp với kịch bản chạy bán tự động hoặc thao tác dán liên tiếp nhiều lệnh quản trị/khai thác.
+  • Suy luận liên kết : Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Cây tiến trình (ParentProcessGuid -> ProcessGuid).
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [NT AUTHORITY\\SYSTEM] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (2 bước liên tục): +79
+    - Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15
+    - Quyền hạn [Hệ thống / Dịch vụ]: +0
+    - Bằng chứng — ID 1 (Tạo tiến trình mới), kết hợp dấu hiệu kỹ thuật và lệch chuẩn hành vi: +15
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-22 17:07:49  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> net.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\system32\\net.exe\" user TTT /active:yes
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : nPk4naIBahXrnGUExy5q
+
+  [Bước 2] Thời gian: 2026-12-22 17:07:49  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : net.exe -> net1.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\net1 user TTT /active:yes
+    • Lý do đưa vào hồ sơ: Do thám tài khoản & hệ thống
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh) | T1082/T1087 (Do thám hệ thống & tài khoản)
+    • Mã truy vết Wazuh  : nfk4naIBahXrnGUExy5q
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Đối chiếu dòng lệnh gốc trên máy trạm và xác nhận kết quả bằng công cụ validate_case.py.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-F670A4 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-F670A4 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-F670A4 TRUE_POSITIVE --note "Ly do"
+========================================================================================

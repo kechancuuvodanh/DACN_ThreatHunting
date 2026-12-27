@@ -1,0 +1,158 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-4EE200
+========================================================================================
+  Mức độ ưu tiên : P2-CAO (Tổng điểm ưu tiên: 100)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-17 17:09:15 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Remote-PC-002
+  • Tài khoản (User): WIN10\\TTT
+  • Khung thời gian : 2026-12-17 17:00:35  -->  2026-12-17 17:08:54 (kéo dài 499 giây)
+  • Tổng số bước    : 14 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh), ID 11 (Tạo/ghi tệp tin)
+  • Chuỗi chiến thuật: Ghi tệp bất thường -> Tiến trình mới lạ
+  • Mã kỹ thuật MITRE: T1105 (Tải/thả tệp công cụ), T1059 (Thực thi qua Shell/Script)
+  • Nguồn phát hiện : K2-NovelFile (Hành vi K2: Ghi tệp mới), K2-NovelProc (Hành vi K2: Tiến trình mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 14 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Nhịp độ thực thi rải rác trong 499 giây (~8 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).
+  • Suy luận liên kết : Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.
+  • Suy luận liên kết : Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid.
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\TTT] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (14 bước liên tục): +60
+    - Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15
+    - Quyền hạn [Người dùng thường]: +5
+    - Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp): +10
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1105)): +10
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-17 17:00:35  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\TH_Tools\\send_presence.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Other
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 8flyg6IBahXrnGUEUiiY
+
+  [Bước 2] Thời gian: 2026-12-17 17:00:37  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> csc.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> csc.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe\" /noconfig /fullpaths @\"C:\\Users\\TTT\\AppData\\Local\\Temp\\s1fzejjp.cmdline\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 9flyg6IBahXrnGUEWihx
+
+  [Bước 3] Thời gian: 2026-12-17 17:00:37  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (csc.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\s1fzejjp.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 9vlyg6IBahXrnGUEWihx
+
+  [Bước 4] Thời gian: 2026-12-17 17:08:51  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\CL_Utility.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : D_l6g6IBahXrnGUEBCmx
+
+  [Bước 5] Thời gian: 2026-12-17 17:08:51  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\DiagPackage.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : EPl6g6IBahXrnGUEBCmx
+
+  [Bước 6] Thời gian: 2026-12-17 17:08:52  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\RS_AdminDiagnosticHistory.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Efl6g6IBahXrnGUEBCmx
+
+  [Bước 7] Thời gian: 2026-12-17 17:08:52  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\RS_MachineWERQueue.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Evl6g6IBahXrnGUEBCmx
+
+  [Bước 8] Thời gian: 2026-12-17 17:08:52  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\RS_SyncSystemTime.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : E_l6g6IBahXrnGUEBCmx
+
+  [Bước 9] Thời gian: 2026-12-17 17:08:52  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\RS_UserDiagnosticHistory.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : FPl6g6IBahXrnGUEBCmx
+
+  [Bước 10] Thời gian: 2026-12-17 17:08:52  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\RS_UserWERQueue.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Ffl6g6IBahXrnGUEBCmx
+
+  [Bước 11] Thời gian: 2026-12-17 17:08:52  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\TS_DiagnosticHistory.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Fvl6g6IBahXrnGUEBCmx
+
+  [Bước 12] Thời gian: 2026-12-17 17:08:52  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\TS_InaccurateSystemTime.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : F_l6g6IBahXrnGUEBCmx
+
+  [Bước 13] Thời gian: 2026-12-17 17:08:52  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (taskhostw.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\SDIAG_420df784-0686-4137-b319-64b77fe927a4\\TS_WERQueue.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : GPl6g6IBahXrnGUEBCmx
+
+  [Bước 14] Thời gian: 2026-12-17 17:08:54  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (sdiagnhost.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\__PSScriptPolicyTest_w1je3iv3.mp2.ps1
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Gfl6g6IBahXrnGUEBCmx
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-4EE200 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-4EE200 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-4EE200 TRUE_POSITIVE --note "Ly do"
+========================================================================================

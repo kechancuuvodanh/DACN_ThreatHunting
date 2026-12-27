@@ -248,7 +248,7 @@ AGENT_ZONE_FALLBACK = {
 
 AUTO_RESPONSE_CONFIG = {
     "enabled": True,
-    "mode": "SIMULATION",                  # "SIMULATION" (an toàn lab) hoặc "WAZUH_API" (bắn lệnh thật)
+    "mode": "WAZUH_API",                  # "SIMULATION" (an toàn lab) hoặc "WAZUH_API" (bắn lệnh thật)
     "trigger_tiers": ("P1-KHẨN CẤP", "P2-CAO"),
     "protected_users": ("system", "local service", "network service", "administrator"),
 }

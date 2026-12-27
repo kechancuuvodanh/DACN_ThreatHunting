@@ -1,0 +1,3275 @@
+{
+  "case_id": "CASE-1A17C4",
+  "generated_at": "2026-12-22 15:27:57 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 140,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (133 bước liên tục): +100",
+      "Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15",
+      "Quyền hạn [Hệ thống / Dịch vụ]: +0",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), kết hợp dấu hiệu kỹ thuật và lệch chuẩn hành vi: +15",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10"
+    ]
+  },
+  "subject": {
+    "agent": "Remote-PC-002",
+    "user": "NT AUTHORITY\\\\SYSTEM",
+    "start_time": "2026-12-22 14:42:29",
+    "end_time": "2026-12-22 14:46:34",
+    "duration_sec": 244
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 133 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 244 giây (~4 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.",
+      "Cơ sở kỹ thuật nối chuỗi: Cây tiến trình (ParentProcessGuid -> ProcessGuid)."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [NT AUTHORITY\\\\SYSTEM] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Đối chiếu dòng lệnh gốc trên máy trạm và xác nhận kết quả bằng công cụ validate_case.py."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [NT AUTHORITY\\\\SYSTEM] trên máy [Remote-PC-002] thực hiện chuỗi 133 sự kiện liên tục trong 244s (14:42:29 -> 14:46:34), đi qua các pha: Tiến trình mới lạ -> nguồn phát hiện: K2-NovelProc, Phân tích tiến trình và dòng lệnh.",
+    "event_count": 133,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)"
+    ],
+    "detection_sources": [
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)",
+      "K1-H1 (Giả thuyết H1: LOLBin/Lệnh)"
+    ],
+    "tactics": [
+      "Tiến trình mới lạ",
+      "Thực thi lệnh"
+    ],
+    "mitre_techniques": [
+      "T1059 (Thực thi qua Shell/Script)"
+    ],
+    "correlation_evidence": [
+      "Cây tiến trình (ParentProcessGuid -> ProcessGuid)"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-21 15:27:57 +0700",
+    "time_to": "2026-12-22 15:27:57 +0700",
+    "total_records_analyzed": 412
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-22 14:42:29",
+      "time": "14:42:29",
+      "doc_id": "Lvm0nKIBahXrnGUEfilz",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "svchost.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\SYSTEM32\\\\cmd.exe /c \\\"\\\"C:\\\\ProgramData\\\\Activation-Renewal\\\\Activation_task.cmd\\\" Task\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (svchost.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-22 14:42:50",
+      "time": "14:42:50",
+      "doc_id": "Nfm0nKIBahXrnGUEfilz",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> fltmc.exe",
+      "detail": "fltmc",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> fltmc.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-22 14:42:52",
+      "time": "14:42:52",
+      "doc_id": "N_m0nKIBahXrnGUEfil0",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ver",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-22 14:42:59",
+      "time": "14:42:59",
+      "doc_id": "PPm0nKIBahXrnGUEfimB",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> find.exe",
+      "detail": "find  /i \\\"\\\\Activation-Run_Once\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-22 14:43:07",
+      "time": "14:43:07",
+      "doc_id": "P_m0nKIBahXrnGUEfimB",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> wmic.exe",
+      "detail": "wmic  path Win32_ComputerSystem get CreationClassName /value",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-12-22 14:43:07",
+      "time": "14:43:07",
+      "doc_id": "QPm0nKIBahXrnGUEfimB",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> find.exe",
+      "detail": "find  /i \\\"computersystem\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-12-22 14:43:22",
+      "time": "14:43:22",
+      "doc_id": "TPm0nKIBahXrnGUEvCkw",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.zhuxiaole.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-12-22 14:43:23",
+      "time": "14:43:23",
+      "doc_id": "Tfm0nKIBahXrnGUEvinf",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.zhuxiaole.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 9,
+      "timestamp": "2026-12-22 14:43:23",
+      "time": "14:43:23",
+      "doc_id": "Tvm0nKIBahXrnGUEvinf",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms-default.cangshui.net",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 10,
+      "timestamp": "2026-12-22 14:43:23",
+      "time": "14:43:23",
+      "doc_id": "T_m0nKIBahXrnGUEvinf",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms-default.cangshui.net",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 11,
+      "timestamp": "2026-12-22 14:43:23",
+      "time": "14:43:23",
+      "doc_id": "UPm0nKIBahXrnGUEvinf",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.sixyin.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 12,
+      "timestamp": "2026-12-22 14:43:24",
+      "time": "14:43:24",
+      "doc_id": "Ufm0nKIBahXrnGUEvinf",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.sixyin.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 13,
+      "timestamp": "2026-12-22 14:43:24",
+      "time": "14:43:24",
+      "doc_id": "Uvm0nKIBahXrnGUEvinf",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeclub.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 14,
+      "timestamp": "2026-12-22 14:43:24",
+      "time": "14:43:24",
+      "doc_id": "U_m0nKIBahXrnGUEvinf",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeclub.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 15,
+      "timestamp": "2026-12-22 14:43:25",
+      "time": "14:43:25",
+      "doc_id": "VPm0nKIBahXrnGUEvinf",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.cgtsoft.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 16,
+      "timestamp": "2026-12-22 14:43:27",
+      "time": "14:43:27",
+      "doc_id": "Vfm0nKIBahXrnGUEvinf",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.cgtsoft.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 17,
+      "timestamp": "2026-12-22 14:43:39",
+      "time": "14:43:39",
+      "doc_id": "XPm0nKIBahXrnGUEwinS",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeyuuko.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 18,
+      "timestamp": "2026-12-22 14:43:39",
+      "time": "14:43:39",
+      "doc_id": "Xfm0nKIBahXrnGUEwinS",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeyuuko.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 19,
+      "timestamp": "2026-12-22 14:43:39",
+      "time": "14:43:39",
+      "doc_id": "Xvm0nKIBahXrnGUEwinS",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 xincheng213618.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 20,
+      "timestamp": "2026-12-22 14:43:40",
+      "time": "14:43:40",
+      "doc_id": "YPm0nKIBahXrnGUEwinS",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.idina.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 21,
+      "timestamp": "2026-12-22 14:43:40",
+      "time": "14:43:40",
+      "doc_id": "X_m0nKIBahXrnGUEwinS",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 xincheng213618.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 22,
+      "timestamp": "2026-12-22 14:43:40",
+      "time": "14:43:40",
+      "doc_id": "Yfm0nKIBahXrnGUEwinS",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.wlrxy.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 23,
+      "timestamp": "2026-12-22 14:43:40",
+      "time": "14:43:40",
+      "doc_id": "ZPm0nKIBahXrnGUEwinS",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.wlrxy.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 24,
+      "timestamp": "2026-12-22 14:43:40",
+      "time": "14:43:40",
+      "doc_id": "Yvm0nKIBahXrnGUEwinS",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.catqu.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 25,
+      "timestamp": "2026-12-22 14:43:40",
+      "time": "14:43:40",
+      "doc_id": "Y_m0nKIBahXrnGUEwinS",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.catqu.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 26,
+      "timestamp": "2026-12-22 14:43:40",
+      "time": "14:43:40",
+      "doc_id": "Z_m0nKIBahXrnGUExim4",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.0t.net.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 27,
+      "timestamp": "2026-12-22 14:43:40",
+      "time": "14:43:40",
+      "doc_id": "Zfm0nKIBahXrnGUEwinS",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.0t.net.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 28,
+      "timestamp": "2026-12-22 14:43:40",
+      "time": "14:43:40",
+      "doc_id": "Zvm0nKIBahXrnGUEwinS",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.itsjzx.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 29,
+      "timestamp": "2026-12-22 14:43:40",
+      "time": "14:43:40",
+      "doc_id": "aPm0nKIBahXrnGUExim4",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.itsjzx.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 30,
+      "timestamp": "2026-12-22 14:43:41",
+      "time": "14:43:41",
+      "doc_id": "afm0nKIBahXrnGUExim4",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.wxlost.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 31,
+      "timestamp": "2026-12-22 14:43:41",
+      "time": "14:43:41",
+      "doc_id": "a_m0nKIBahXrnGUExim5",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.wxlost.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 32,
+      "timestamp": "2026-12-22 14:43:41",
+      "time": "14:43:41",
+      "doc_id": "avm0nKIBahXrnGUExim4",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeyuuko.top",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 33,
+      "timestamp": "2026-12-22 14:43:41",
+      "time": "14:43:41",
+      "doc_id": "bPm0nKIBahXrnGUExim5",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeyuuko.top",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 34,
+      "timestamp": "2026-12-22 14:43:41",
+      "time": "14:43:41",
+      "doc_id": "bvm0nKIBahXrnGUExim5",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> nslookup.exe",
+      "detail": "nslookup  dns.msftncsi.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> nslookup.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 35,
+      "timestamp": "2026-12-22 14:43:41",
+      "time": "14:43:41",
+      "doc_id": "b_m0nKIBahXrnGUExim5",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.ghpym.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 36,
+      "timestamp": "2026-12-22 14:43:41",
+      "time": "14:43:41",
+      "doc_id": "cPm0nKIBahXrnGUEyykd",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> find.exe",
+      "detail": "find  \\\"131.107.255.255\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 37,
+      "timestamp": "2026-12-22 14:43:52",
+      "time": "14:43:52",
+      "doc_id": "c_m0nKIBahXrnGUE-Cmt",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> timeout.exe",
+      "detail": "timeout  /t 30",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> timeout.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 38,
+      "timestamp": "2026-12-22 14:44:22",
+      "time": "14:44:22",
+      "doc_id": "iPm1nKIBahXrnGUEayml",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.zhuxiaole.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 39,
+      "timestamp": "2026-12-22 14:44:22",
+      "time": "14:44:22",
+      "doc_id": "ivm1nKIBahXrnGUEbCk6",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.zhuxiaole.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 40,
+      "timestamp": "2026-12-22 14:44:22",
+      "time": "14:44:22",
+      "doc_id": "jvm1nKIBahXrnGUEbCk7",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms-default.cangshui.net",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 41,
+      "timestamp": "2026-12-22 14:44:22",
+      "time": "14:44:22",
+      "doc_id": "i_m1nKIBahXrnGUEbCk6",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms-default.cangshui.net",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 42,
+      "timestamp": "2026-12-22 14:44:22",
+      "time": "14:44:22",
+      "doc_id": "jPm1nKIBahXrnGUEbCk6",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.sixyin.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 43,
+      "timestamp": "2026-12-22 14:44:22",
+      "time": "14:44:22",
+      "doc_id": "jfm1nKIBahXrnGUEbCk7",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.sixyin.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 44,
+      "timestamp": "2026-12-22 14:44:23",
+      "time": "14:44:23",
+      "doc_id": "kfm1nKIBahXrnGUEbCk7",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeclub.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 45,
+      "timestamp": "2026-12-22 14:44:23",
+      "time": "14:44:23",
+      "doc_id": "kvm1nKIBahXrnGUEbCk7",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.cgtsoft.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 46,
+      "timestamp": "2026-12-22 14:44:23",
+      "time": "14:44:23",
+      "doc_id": "k_m1nKIBahXrnGUEbCk7",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeclub.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 47,
+      "timestamp": "2026-12-22 14:44:23",
+      "time": "14:44:23",
+      "doc_id": "lPm1nKIBahXrnGUEbCk7",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.cgtsoft.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 48,
+      "timestamp": "2026-12-22 14:44:23",
+      "time": "14:44:23",
+      "doc_id": "lfm1nKIBahXrnGUEbCk7",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.idina.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 49,
+      "timestamp": "2026-12-22 14:44:23",
+      "time": "14:44:23",
+      "doc_id": "lvm1nKIBahXrnGUEbCk7",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.idina.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 50,
+      "timestamp": "2026-12-22 14:44:24",
+      "time": "14:44:24",
+      "doc_id": "l_m1nKIBahXrnGUEcSnM",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeyuuko.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 51,
+      "timestamp": "2026-12-22 14:44:24",
+      "time": "14:44:24",
+      "doc_id": "mPm1nKIBahXrnGUEcSnM",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeyuuko.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 52,
+      "timestamp": "2026-12-22 14:44:24",
+      "time": "14:44:24",
+      "doc_id": "mfm1nKIBahXrnGUEcSnM",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 xincheng213618.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 53,
+      "timestamp": "2026-12-22 14:44:24",
+      "time": "14:44:24",
+      "doc_id": "mvm1nKIBahXrnGUEcSnM",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 xincheng213618.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 54,
+      "timestamp": "2026-12-22 14:44:24",
+      "time": "14:44:24",
+      "doc_id": "m_m1nKIBahXrnGUEcSnQ",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.wlrxy.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 55,
+      "timestamp": "2026-12-22 14:44:24",
+      "time": "14:44:24",
+      "doc_id": "nPm1nKIBahXrnGUEcSnR",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.wlrxy.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 56,
+      "timestamp": "2026-12-22 14:44:24",
+      "time": "14:44:24",
+      "doc_id": "nfm1nKIBahXrnGUEcSnR",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.catqu.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 57,
+      "timestamp": "2026-12-22 14:44:24",
+      "time": "14:44:24",
+      "doc_id": "nvm1nKIBahXrnGUEcSnR",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.catqu.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 58,
+      "timestamp": "2026-12-22 14:44:25",
+      "time": "14:44:25",
+      "doc_id": "n_m1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.0t.net.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 59,
+      "timestamp": "2026-12-22 14:44:25",
+      "time": "14:44:25",
+      "doc_id": "ofm1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.itsjzx.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 60,
+      "timestamp": "2026-12-22 14:44:25",
+      "time": "14:44:25",
+      "doc_id": "oPm1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.0t.net.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 61,
+      "timestamp": "2026-12-22 14:44:25",
+      "time": "14:44:25",
+      "doc_id": "ovm1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.itsjzx.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 62,
+      "timestamp": "2026-12-22 14:44:25",
+      "time": "14:44:25",
+      "doc_id": "o_m1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.wxlost.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 63,
+      "timestamp": "2026-12-22 14:44:25",
+      "time": "14:44:25",
+      "doc_id": "pPm1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.wxlost.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 64,
+      "timestamp": "2026-12-22 14:44:25",
+      "time": "14:44:25",
+      "doc_id": "pfm1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeyuuko.top",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 65,
+      "timestamp": "2026-12-22 14:44:25",
+      "time": "14:44:25",
+      "doc_id": "pvm1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeyuuko.top",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 66,
+      "timestamp": "2026-12-22 14:44:25",
+      "time": "14:44:25",
+      "doc_id": "p_m1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.ghpym.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 67,
+      "timestamp": "2026-12-22 14:44:25",
+      "time": "14:44:25",
+      "doc_id": "qfm1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.ghpym.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 68,
+      "timestamp": "2026-12-22 14:44:26",
+      "time": "14:44:26",
+      "doc_id": "qPm1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> nslookup.exe",
+      "detail": "nslookup  dns.msftncsi.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> nslookup.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 69,
+      "timestamp": "2026-12-22 14:44:26",
+      "time": "14:44:26",
+      "doc_id": "qvm1nKIBahXrnGUEdylj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> find.exe",
+      "detail": "find  \\\"131.107.255.255\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 70,
+      "timestamp": "2026-12-22 14:44:38",
+      "time": "14:44:38",
+      "doc_id": "v_m1nKIBahXrnGUEpil_",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> timeout.exe",
+      "detail": "timeout  /t 30",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> timeout.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 71,
+      "timestamp": "2026-12-22 14:45:07",
+      "time": "14:45:07",
+      "doc_id": "_fm2nKIBahXrnGUEFCkC",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.zhuxiaole.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 72,
+      "timestamp": "2026-12-22 14:45:07",
+      "time": "14:45:07",
+      "doc_id": "_vm2nKIBahXrnGUEHSkj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.zhuxiaole.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 73,
+      "timestamp": "2026-12-22 14:45:19",
+      "time": "14:45:19",
+      "doc_id": "Avm2nKIBahXrnGUERCqg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms-default.cangshui.net",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 74,
+      "timestamp": "2026-12-22 14:45:19",
+      "time": "14:45:19",
+      "doc_id": "A_m2nKIBahXrnGUERCqg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms-default.cangshui.net",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 75,
+      "timestamp": "2026-12-22 14:45:19",
+      "time": "14:45:19",
+      "doc_id": "BPm2nKIBahXrnGUERCqg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.sixyin.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 76,
+      "timestamp": "2026-12-22 14:45:19",
+      "time": "14:45:19",
+      "doc_id": "Bfm2nKIBahXrnGUESCp9",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.sixyin.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 77,
+      "timestamp": "2026-12-22 14:45:19",
+      "time": "14:45:19",
+      "doc_id": "Bvm2nKIBahXrnGUESCp9",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeclub.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 78,
+      "timestamp": "2026-12-22 14:45:19",
+      "time": "14:45:19",
+      "doc_id": "B_m2nKIBahXrnGUESCp9",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeclub.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 79,
+      "timestamp": "2026-12-22 14:45:19",
+      "time": "14:45:19",
+      "doc_id": "CPm2nKIBahXrnGUESCp9",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.cgtsoft.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 80,
+      "timestamp": "2026-12-22 14:45:19",
+      "time": "14:45:19",
+      "doc_id": "Cfm2nKIBahXrnGUESCp9",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.cgtsoft.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 81,
+      "timestamp": "2026-12-22 14:45:21",
+      "time": "14:45:21",
+      "doc_id": "Cvm2nKIBahXrnGUETCpl",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.idina.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 82,
+      "timestamp": "2026-12-22 14:45:21",
+      "time": "14:45:21",
+      "doc_id": "DPm2nKIBahXrnGUETCpl",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.idina.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 83,
+      "timestamp": "2026-12-22 14:45:21",
+      "time": "14:45:21",
+      "doc_id": "C_m2nKIBahXrnGUETCpl",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeyuuko.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 84,
+      "timestamp": "2026-12-22 14:45:21",
+      "time": "14:45:21",
+      "doc_id": "Dfm2nKIBahXrnGUETCpl",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeyuuko.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 85,
+      "timestamp": "2026-12-22 14:45:21",
+      "time": "14:45:21",
+      "doc_id": "Dvm2nKIBahXrnGUETCpl",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 xincheng213618.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 86,
+      "timestamp": "2026-12-22 14:45:21",
+      "time": "14:45:21",
+      "doc_id": "Efm2nKIBahXrnGUEUCpB",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 xincheng213618.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 87,
+      "timestamp": "2026-12-22 14:45:22",
+      "time": "14:45:22",
+      "doc_id": "Evm2nKIBahXrnGUEUCpB",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.wlrxy.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 88,
+      "timestamp": "2026-12-22 14:45:22",
+      "time": "14:45:22",
+      "doc_id": "E_m2nKIBahXrnGUEUCpB",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.wlrxy.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 89,
+      "timestamp": "2026-12-22 14:45:22",
+      "time": "14:45:22",
+      "doc_id": "FPm2nKIBahXrnGUEUCpB",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.catqu.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 90,
+      "timestamp": "2026-12-22 14:45:22",
+      "time": "14:45:22",
+      "doc_id": "Ffm2nKIBahXrnGUEUCpB",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.catqu.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 91,
+      "timestamp": "2026-12-22 14:45:22",
+      "time": "14:45:22",
+      "doc_id": "Fvm2nKIBahXrnGUEUCpB",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.0t.net.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 92,
+      "timestamp": "2026-12-22 14:45:22",
+      "time": "14:45:22",
+      "doc_id": "F_m2nKIBahXrnGUEUCpB",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.0t.net.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 93,
+      "timestamp": "2026-12-22 14:45:23",
+      "time": "14:45:23",
+      "doc_id": "GPm2nKIBahXrnGUEWCoj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.itsjzx.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 94,
+      "timestamp": "2026-12-22 14:45:23",
+      "time": "14:45:23",
+      "doc_id": "Gfm2nKIBahXrnGUEWCoj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.itsjzx.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 95,
+      "timestamp": "2026-12-22 14:45:23",
+      "time": "14:45:23",
+      "doc_id": "Gvm2nKIBahXrnGUEWCoj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.wxlost.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 96,
+      "timestamp": "2026-12-22 14:45:23",
+      "time": "14:45:23",
+      "doc_id": "G_m2nKIBahXrnGUEWCoj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.wxlost.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 97,
+      "timestamp": "2026-12-22 14:45:23",
+      "time": "14:45:23",
+      "doc_id": "HPm2nKIBahXrnGUEWCoj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeyuuko.top",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 98,
+      "timestamp": "2026-12-22 14:45:23",
+      "time": "14:45:23",
+      "doc_id": "Hfm2nKIBahXrnGUEWCoj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeyuuko.top",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 99,
+      "timestamp": "2026-12-22 14:45:23",
+      "time": "14:45:23",
+      "doc_id": "Hvm2nKIBahXrnGUEWCoj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.ghpym.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 100,
+      "timestamp": "2026-12-22 14:45:23",
+      "time": "14:45:23",
+      "doc_id": "H_m2nKIBahXrnGUEWCoj",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.ghpym.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 101,
+      "timestamp": "2026-12-22 14:45:37",
+      "time": "14:45:37",
+      "doc_id": "Lfm2nKIBahXrnGUEiir0",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> nslookup.exe",
+      "detail": "nslookup  dns.msftncsi.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> nslookup.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 102,
+      "timestamp": "2026-12-22 14:45:37",
+      "time": "14:45:37",
+      "doc_id": "Lvm2nKIBahXrnGUEiir0",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> find.exe",
+      "detail": "find  \\\"131.107.255.255\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 103,
+      "timestamp": "2026-12-22 14:45:47",
+      "time": "14:45:47",
+      "doc_id": "Nfm2nKIBahXrnGUEsioe",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> timeout.exe",
+      "detail": "timeout  /t 30",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> timeout.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 104,
+      "timestamp": "2026-12-22 14:46:19",
+      "time": "14:46:19",
+      "doc_id": "Pvm3nKIBahXrnGUERyoe",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.zhuxiaole.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 105,
+      "timestamp": "2026-12-22 14:46:19",
+      "time": "14:46:19",
+      "doc_id": "P_m3nKIBahXrnGUERyoe",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.zhuxiaole.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 106,
+      "timestamp": "2026-12-22 14:46:31",
+      "time": "14:46:31",
+      "doc_id": "Qfm3nKIBahXrnGUEbypf",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms-default.cangshui.net",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 107,
+      "timestamp": "2026-12-22 14:46:32",
+      "time": "14:46:32",
+      "doc_id": "Qvm3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms-default.cangshui.net",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 108,
+      "timestamp": "2026-12-22 14:46:32",
+      "time": "14:46:32",
+      "doc_id": "R_m3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.sixyin.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 109,
+      "timestamp": "2026-12-22 14:46:32",
+      "time": "14:46:32",
+      "doc_id": "Q_m3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.sixyin.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 110,
+      "timestamp": "2026-12-22 14:46:32",
+      "time": "14:46:32",
+      "doc_id": "RPm3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeclub.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 111,
+      "timestamp": "2026-12-22 14:46:32",
+      "time": "14:46:32",
+      "doc_id": "Rvm3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.cgtsoft.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 112,
+      "timestamp": "2026-12-22 14:46:32",
+      "time": "14:46:32",
+      "doc_id": "Rfm3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeclub.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 113,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "Tfm3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.cgtsoft.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 114,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "Sfm3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeyuuko.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 115,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "Svm3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.idina.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 116,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "S_m3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeyuuko.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 117,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "TPm3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 xincheng213618.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 118,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "Tvm3nKIBahXrnGUEbypg",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.wlrxy.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 119,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "UPm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.wlrxy.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 120,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "Uvm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.catqu.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 121,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "Ufm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.catqu.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 122,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "Vfm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.0t.net.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 123,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "VPm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.itsjzx.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 124,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "U_m3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.0t.net.cn",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 125,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "Vvm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.itsjzx.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 126,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "V_m3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.wxlost.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 127,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "WPm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.wxlost.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 128,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "Wvm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.moeyuuko.top",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 129,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "Wfm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.moeyuuko.top",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 130,
+      "timestamp": "2026-12-22 14:46:33",
+      "time": "14:46:33",
+      "doc_id": "W_m3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.ghpym.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 131,
+      "timestamp": "2026-12-22 14:46:34",
+      "time": "14:46:34",
+      "doc_id": "XPm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.ghpym.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 132,
+      "timestamp": "2026-12-22 14:46:34",
+      "time": "14:46:34",
+      "doc_id": "Xfm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> find.exe",
+      "detail": "find  \\\"131.107.255.255\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 133,
+      "timestamp": "2026-12-22 14:46:34",
+      "time": "14:46:34",
+      "doc_id": "Xvm3nKIBahXrnGUEbyph",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> nslookup.exe",
+      "detail": "nslookup  dns.msftncsi.com",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> nslookup.exe) có dấu hiệu bất thường."
+    }
+  ]
+}

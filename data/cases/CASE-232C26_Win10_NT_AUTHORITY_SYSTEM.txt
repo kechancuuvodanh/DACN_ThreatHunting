@@ -1,0 +1,501 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-232C26
+========================================================================================
+  Mức độ ưu tiên : P3-TRUNG BÌNH (Tổng điểm ưu tiên: 70)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-22 17:19:12 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Win10
+  • Tài khoản (User): NT AUTHORITY\\SYSTEM
+  • Khung thời gian : 2026-12-22 17:04:24  -->  2026-12-22 17:04:26 (kéo dài 2 giây)
+  • Tổng số bước    : 57 sự kiện liên tiếp | Loại log: ID 11 (Tạo/ghi tệp tin)
+  • Chuỗi chiến thuật: Ghi tệp bất thường
+  • Mã kỹ thuật MITRE: T1105 (Tải/thả tệp công cụ)
+  • Nguồn phát hiện : K2-NovelFile (Hành vi K2: Ghi tệp mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 57 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Tốc độ rất nhanh (57 sự kiện trong 2 giây) — mang đặc trưng rõ rệt của kịch bản tự động hóa (script/mã độc) hơn là người dùng gõ tay từng lệnh.
+  • Suy luận liên kết : Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Cùng ProcessGuid.
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [NT AUTHORITY\\SYSTEM] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (57 bước liên tục): +45
+    - Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10
+    - Quyền hạn [Hệ thống / Dịch vụ]: +0
+    - Bằng chứng — ID 11 (Tạo hoặc ghi đè tệp): +5
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1105)): +10
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-22 17:04:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DefenderAiPlatform.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Rfk1naIBahXrnGUEtS72
+
+  [Bước 2] Thời gian: 2026-12-22 17:04:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DefenderCSP.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Rvk1naIBahXrnGUEtS72
+
+  [Bước 3] Thời gian: 2026-12-22 17:04:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DefenderDiag.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : R_k1naIBahXrnGUEtS72
+
+  [Bước 4] Thời gian: 2026-12-22 17:04:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DsClientBase.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : SPk1naIBahXrnGUEtS72
+
+  [Bước 5] Thời gian: 2026-12-22 17:04:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DsClientFull.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Sfk1naIBahXrnGUEtS72
+
+  [Bước 6] Thời gian: 2026-12-22 17:04:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DsCoreBase.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Svk1naIBahXrnGUEtS72
+
+  [Bước 7] Thời gian: 2026-12-22 17:04:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DsCoreFull.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : S_k1naIBahXrnGUEtS72
+
+  [Bước 8] Thời gian: 2026-12-22 17:04:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DsMain.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : TPk1naIBahXrnGUEtS72
+
+  [Bước 9] Thời gian: 2026-12-22 17:04:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\Microsoft.Windows.AI.MachineLearning.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Tfk1naIBahXrnGUEtS72
+
+  [Bước 10] Thời gian: 2026-12-22 17:04:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MipDlp.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Tvk1naIBahXrnGUEtS72
+
+  [Bước 11] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpAsDesc.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : T_k1naIBahXrnGUEtS72
+
+  [Bước 12] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpAzSubmit.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : UPk1naIBahXrnGUEtS72
+
+  [Bước 13] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpClient.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Ufk1naIBahXrnGUEtS72
+
+  [Bước 14] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpCommu.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Uvk1naIBahXrnGUEtS72
+
+  [Bước 15] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpDetours.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : U_k1naIBahXrnGUEtS72
+
+  [Bước 16] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpDetoursCopyAccelerator.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : VPk1naIBahXrnGUEtS72
+
+  [Bước 17] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpDlp.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Vfk1naIBahXrnGUEtS72
+
+  [Bước 18] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpEvMsg.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Vvk1naIBahXrnGUEtS72
+
+  [Bước 19] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpGrpc.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : V_k1naIBahXrnGUEtS72
+
+  [Bước 20] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpNiRTP.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : WPk1naIBahXrnGUEtS72
+
+  [Bước 21] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpOAV.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Wfk1naIBahXrnGUEtS72
+
+  [Bước 22] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpRtp.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Wvk1naIBahXrnGUEtS72
+
+  [Bước 23] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpSenseComm.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : W_k1naIBahXrnGUEtS72
+
+  [Bước 24] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpSvc.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : XPk1naIBahXrnGUEtS72
+
+  [Bước 25] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpUpdate.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Xfk1naIBahXrnGUEtS72
+
+  [Bước 26] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpUxAgent.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Xvk1naIBahXrnGUEtS72
+
+  [Bước 27] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MsMpLics.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : X_k1naIBahXrnGUEtS72
+
+  [Bước 28] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\NpRep.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : YPk1naIBahXrnGUEtS72
+
+  [Bước 29] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\ProtectionManagement.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Yfk1naIBahXrnGUEtS72
+
+  [Bước 30] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\endpointdlp.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Yvk1naIBahXrnGUEtS72
+
+  [Bước 31] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\onnxruntime.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Y_k1naIBahXrnGUEtS72
+
+  [Bước 32] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\x86\\MpAsDesc.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : ZPk1naIBahXrnGUEtS72
+
+  [Bước 33] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\x86\\MpClient.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Zfk1naIBahXrnGUEtS72
+
+  [Bước 34] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\x86\\MpDetours.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Zvk1naIBahXrnGUEtS72
+
+  [Bước 35] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\x86\\MpDetoursCopyAccelerator.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : Z_k1naIBahXrnGUEtS72
+
+  [Bước 36] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\x86\\MpOAV.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : aPk1naIBahXrnGUEtS72
+
+  [Bước 37] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\x86\\MsMpLics.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : afk1naIBahXrnGUEtS72
+
+  [Bước 38] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\x86\\endpointdlp.dll
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : a_k1naIBahXrnGUEtS72
+
+  [Bước 39] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\ConfigSecurityPolicy.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : avk1naIBahXrnGUEtS72
+
+  [Bước 40] Thời gian: 2026-12-22 17:04:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DefenderAgentScan.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : bPk1naIBahXrnGUEtS72
+
+  [Bước 41] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DefenderAiPlatformHost.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : bfk1naIBahXrnGUEtS73
+
+  [Bước 42] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DefenderSessionHelper.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : bvk1naIBahXrnGUEtS73
+
+  [Bước 43] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\DlpUserAgent.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : b_k1naIBahXrnGUEtS73
+
+  [Bước 44] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MipDlp.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : cfk1naIBahXrnGUEtS73
+
+  [Bước 45] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpCmdRun.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : cPk1naIBahXrnGUEtS73
+
+  [Bước 46] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpDefenderCoreService.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : c_k1naIBahXrnGUEtS73
+
+  [Bước 47] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpCopyAccelerator.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : cvk1naIBahXrnGUEtS73
+
+  [Bước 48] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpDlpService.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : dfk1naIBahXrnGUEtS73
+
+  [Bước 49] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpDlpCmd.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : dPk1naIBahXrnGUEtS73
+
+  [Bước 50] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpRecovery.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : dvk1naIBahXrnGUEti4e
+
+  [Bước 51] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MpSigStub.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : d_k1naIBahXrnGUEti4e
+
+  [Bước 52] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\NisSrv.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : ePk1naIBahXrnGUEti4e
+
+  [Bước 53] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\MsMpEng.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : efk1naIBahXrnGUEti4e
+
+  [Bước 54] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\x86\\DefenderAgentScan.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : evk1naIBahXrnGUEti4e
+
+  [Bước 55] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\mpextms.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : e_k1naIBahXrnGUEti4e
+
+  [Bước 56] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\x86\\MpCopyAccelerator.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : ffk1naIBahXrnGUEti4e
+
+  [Bước 57] Thời gian: 2026-12-22 17:04:26  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11-FILE (updateplatform.amd64fre.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Windows\\Temp\\14500F3E-B1D4-40C1-A625-95B4D98F0213\\x86\\MpCmdRun.exe
+    • Lý do đưa vào hồ sơ: Lần đầu ghi tệp vào vùng Temp/Public
+    • Nguồn / MITRE      : K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : fPk1naIBahXrnGUEti4e
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-232C26 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-232C26 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-232C26 TRUE_POSITIVE --note "Ly do"
+========================================================================================

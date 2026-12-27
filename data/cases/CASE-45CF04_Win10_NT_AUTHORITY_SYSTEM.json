@@ -1,0 +1,687 @@
+{
+  "case_id": "CASE-45CF04",
+  "generated_at": "2026-12-22 15:27:57 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 135,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (24 bước liên tục): +100",
+      "Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10",
+      "Quyền hạn [Hệ thống / Dịch vụ]: +0",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), kết hợp dấu hiệu kỹ thuật và lệch chuẩn hành vi: +15",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "NT AUTHORITY\\\\SYSTEM",
+    "start_time": "2026-12-22 14:42:13",
+    "end_time": "2026-12-22 14:51:41",
+    "duration_sec": 567
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 24 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 567 giây (~9 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.",
+      "Cơ sở kỹ thuật nối chuỗi: Cây tiến trình (ParentProcessGuid -> ProcessGuid)."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [NT AUTHORITY\\\\SYSTEM] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Đối chiếu dòng lệnh gốc trên máy trạm và xác nhận kết quả bằng công cụ validate_case.py."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [NT AUTHORITY\\\\SYSTEM] trên máy [Win10] thực hiện chuỗi 24 sự kiện liên tục trong 567s (14:42:13 -> 14:51:41), đi qua các pha: Tiến trình mới lạ -> nguồn phát hiện: K2-NovelProc, Phân tích tiến trình và dòng lệnh.",
+    "event_count": 24,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)"
+    ],
+    "detection_sources": [
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)",
+      "K1-H1 (Giả thuyết H1: LOLBin/Lệnh)"
+    ],
+    "tactics": [
+      "Tiến trình mới lạ",
+      "Thực thi lệnh"
+    ],
+    "mitre_techniques": [
+      "T1059 (Thực thi qua Shell/Script)"
+    ],
+    "correlation_evidence": [
+      "Cây tiến trình (ParentProcessGuid -> ProcessGuid)"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-21 15:27:57 +0700",
+    "time_to": "2026-12-22 15:27:57 +0700",
+    "total_records_analyzed": 412
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-22 14:42:13",
+      "time": "14:42:13",
+      "doc_id": "I_m0nKIBahXrnGUEfilz",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "svchost.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\SYSTEM32\\\\cmd.exe /c \\\"\\\"C:\\\\ProgramData\\\\Activation-Renewal\\\\Activation_task.cmd\\\" Task\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (svchost.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-22 14:47:26",
+      "time": "14:47:26",
+      "doc_id": "dfm4nKIBahXrnGUEOSrU",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> fltmc.exe",
+      "detail": "fltmc",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> fltmc.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-22 14:47:28",
+      "time": "14:47:28",
+      "doc_id": "dvm4nKIBahXrnGUEPSrB",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ver",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-22 14:47:32",
+      "time": "14:47:32",
+      "doc_id": "ePm4nKIBahXrnGUETSpi",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> find.exe",
+      "detail": "find  /i \\\"\\\\Activation-Run_Once\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-22 14:47:40",
+      "time": "14:47:40",
+      "doc_id": "fPm4nKIBahXrnGUEcCqR",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> wmic.exe",
+      "detail": "wmic  path Win32_ComputerSystem get CreationClassName /value",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-12-22 14:47:40",
+      "time": "14:47:40",
+      "doc_id": "ffm4nKIBahXrnGUEcCqR",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> find.exe",
+      "detail": "find  /i \\\"computersystem\\\"",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-12-22 14:48:37",
+      "time": "14:48:37",
+      "doc_id": "m_m5nKIBahXrnGUETyrR",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c ping -n 1 kms.zhuxiaole.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-12-22 14:48:39",
+      "time": "14:48:39",
+      "doc_id": "nPm5nKIBahXrnGUEWyqF",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> ping.exe",
+      "detail": "ping  -n 1 kms.zhuxiaole.org",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 9,
+      "timestamp": "2026-12-22 14:49:06",
+      "time": "14:49:06",
+      "doc_id": "o_m5nKIBahXrnGUEzCry",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c reg query \\\"HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Control\\\\Session Manager\\\\Environment\\\" /v PROCESSOR_ARCHITECTURE",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 10,
+      "timestamp": "2026-12-22 14:49:52",
+      "time": "14:49:52",
+      "doc_id": "tPm6nKIBahXrnGUEkCo8",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> reg.exe",
+      "detail": "reg  add \\\"HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows NT\\\\CurrentVersion\\\\SoftwareProtectionPlatform\\\" /f /v KeyManagementServicePort /t REG_SZ /d \\\"1688\\\"",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 11,
+      "timestamp": "2026-12-22 14:50:00",
+      "time": "14:50:00",
+      "doc_id": "tvm6nKIBahXrnGUEkCo8",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> reg.exe",
+      "detail": "reg  add \\\"HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows NT\\\\CurrentVersion\\\\SoftwareProtectionPlatform\\\" /f /v KeyManagementServicePort /t REG_SZ /d \\\"1688\\\" /reg:32",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 12,
+      "timestamp": "2026-12-22 14:50:01",
+      "time": "14:50:01",
+      "doc_id": "uPm6nKIBahXrnGUEmCoJ",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> reg.exe",
+      "detail": "reg  add \\\"HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows NT\\\\CurrentVersion\\\\SoftwareProtectionPlatform\\\\0ff1ce15-a989-479d-af46-f275c6370663\\\" /f /v KeyManagementServicePort /t REG_SZ /d \\\"1",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 13,
+      "timestamp": "2026-12-22 14:50:02",
+      "time": "14:50:02",
+      "doc_id": "ufm6nKIBahXrnGUEmyr2",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> reg.exe",
+      "detail": "reg  add \\\"HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows NT\\\\CurrentVersion\\\\SoftwareProtectionPlatform\\\\0ff1ce15-a989-479d-af46-f275c6370663\\\" /f /v KeyManagementServicePort /t REG_SZ /d \\\"1",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 14,
+      "timestamp": "2026-12-22 14:50:05",
+      "time": "14:50:05",
+      "doc_id": "uvm6nKIBahXrnGUEpyqv",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> reg.exe",
+      "detail": "reg  add \\\"HKLM\\\\SOFTWARE\\\\Microsoft\\\\OfficeSoftwareProtectionPlatform\\\" /f /v KeyManagementServicePort /t REG_SZ /d \\\"1688\\\"",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 15,
+      "timestamp": "2026-12-22 14:50:07",
+      "time": "14:50:07",
+      "doc_id": "vPm6nKIBahXrnGUEryqE",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 40,
+      "label": "cmd.exe -> net.exe",
+      "detail": "net  start sppsvc /y",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 16,
+      "timestamp": "2026-12-22 14:50:09",
+      "time": "14:50:09",
+      "doc_id": "vfm6nKIBahXrnGUEsyps",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1"
+      ],
+      "tactic": "Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 10,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1  start sppsvc /y",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 17,
+      "timestamp": "2026-12-22 14:50:09",
+      "time": "14:50:09",
+      "doc_id": "vvm6nKIBahXrnGUEtypY",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c \\\"wmic path SoftwareLicensingProduct where (ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f') get ID /VALUE\\\" 2&gt;nul",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 18,
+      "timestamp": "2026-12-22 14:50:10",
+      "time": "14:50:10",
+      "doc_id": "wPm6nKIBahXrnGUEuypC",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> wmic.exe",
+      "detail": "wmic  path SoftwareLicensingProduct where (ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f') get ID /VALUE",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 19,
+      "timestamp": "2026-12-22 14:50:35",
+      "time": "14:50:35",
+      "doc_id": "9fm7nKIBahXrnGUEGSoh",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c \\\"wmic path SoftwareLicensingProduct where (Name like '%%windows%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) get ID",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 20,
+      "timestamp": "2026-12-22 14:50:35",
+      "time": "14:50:35",
+      "doc_id": "9vm7nKIBahXrnGUEHSoP",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> wmic.exe",
+      "detail": "wmic  path SoftwareLicensingProduct where (Name like '%%windows%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) get ID /VALUE",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 21,
+      "timestamp": "2026-12-22 14:51:14",
+      "time": "14:51:14",
+      "doc_id": "NPm7nKIBahXrnGUEuSt-",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c \\\"wmic path SoftwareLicensingProduct where (Name like '%%office%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) get ID ",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 22,
+      "timestamp": "2026-12-22 14:51:14",
+      "time": "14:51:14",
+      "doc_id": "Nfm7nKIBahXrnGUEuSt-",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> wmic.exe",
+      "detail": "wmic  path SoftwareLicensingProduct where (Name like '%%office%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) get ID /VALUE",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 23,
+      "timestamp": "2026-12-22 14:51:32",
+      "time": "14:51:32",
+      "doc_id": "N_m8nKIBahXrnGUEECsE",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 30,
+      "label": "cmd.exe -> cmd.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\cmd.exe /c \\\"wmic path OfficeSoftwareProtectionProduct where (Name like '%%office%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) ",
+      "reasons": [
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 24,
+      "timestamp": "2026-12-22 14:51:41",
+      "time": "14:51:41",
+      "doc_id": "Ovm8nKIBahXrnGUEIyst",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 55,
+      "label": "cmd.exe -> wmic.exe",
+      "detail": "wmic  path OfficeSoftwareProtectionProduct where (Name like '%%office%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) get ID /VALUE",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường."
+    }
+  ]
+}

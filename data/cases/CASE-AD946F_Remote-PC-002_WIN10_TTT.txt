@@ -1,0 +1,61 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-AD946F
+========================================================================================
+  Mức độ ưu tiên : P2-CAO (Tổng điểm ưu tiên: 94)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-22 15:11:40 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Remote-PC-002
+  • Tài khoản (User): WIN10\\TTT
+  • Khung thời gian : 2026-12-22 15:05:30  -->  2026-12-22 15:05:30 (kéo dài 0 giây)
+  • Tổng số bước    : 2 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh)
+  • Chuỗi chiến thuật: Tiến trình mới lạ
+  • Mã kỹ thuật MITRE: T1059 (Thực thi qua Shell/Script)
+  • Nguồn phát hiện : K2-NovelProc (Hành vi K2: Tiến trình mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Các bước diễn ra dồn dập trong 0 giây — phù hợp với kịch bản chạy bán tự động hoặc thao tác dán liên tiếp nhiều lệnh quản trị/khai thác.
+  • Suy luận liên kết : Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng phiên đăng nhập (LogonId 0xae22f).
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\TTT] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (2 bước liên tục): +59
+    - Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15
+    - Quyền hạn [Người dùng thường]: +5
+    - Bằng chứng — ID 1 (Tạo tiến trình mới): +5
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-22 15:05:30  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> svchost_upd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> svchost_upd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : \"C:\\Users\\TTT\\AppData\\Local\\Temp\\TH_Stealth_Lab\\svchost_upd.exe\" /c \"w^h^o^a^m^i /a^l^l &gt; NUL 2&gt;&amp;1 &amp; i^p^c^o^n^f^i^g /a^l^l &gt; NUL 2&gt;&amp;1\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Chạy từ thư mục tạm/AppData/Downloads
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : pfnInKIBahXrnGUExisU
+
+  [Bước 2] Thời gian: 2026-12-22 15:05:30  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : forfiles.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (forfiles.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : /c echo TH_STEALTH_PROXY_OK &gt; NUL
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : pvnInKIBahXrnGUExisU
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Đối chiếu dòng lệnh gốc trên máy trạm và xác nhận kết quả bằng công cụ validate_case.py.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-AD946F BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-AD946F FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-AD946F TRUE_POSITIVE --note "Ly do"
+========================================================================================

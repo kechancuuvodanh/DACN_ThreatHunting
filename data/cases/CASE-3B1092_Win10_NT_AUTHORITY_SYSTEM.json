@@ -1,0 +1,1389 @@
+{
+  "case_id": "CASE-3B1092",
+  "generated_at": "2026-12-22 15:27:57 +0700",
+  "priority": {
+    "tier": "P3-TRUNG BÌNH",
+    "score": 70,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (57 bước liên tục): +45",
+      "Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10",
+      "Quyền hạn [Hệ thống / Dịch vụ]: +0",
+      "Bằng chứng — ID 11 (Tạo hoặc ghi đè tệp): +5",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1105)): +10"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "NT AUTHORITY\\\\SYSTEM",
+    "start_time": "2026-12-22 15:08:21",
+    "end_time": "2026-12-22 15:08:25",
+    "duration_sec": 4
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 57 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Tốc độ rất nhanh (57 sự kiện trong 4 giây) — mang đặc trưng rõ rệt của kịch bản tự động hóa (script/mã độc) hơn là người dùng gõ tay từng lệnh.",
+    "causal_points": [
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [NT AUTHORITY\\\\SYSTEM] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [NT AUTHORITY\\\\SYSTEM] trên máy [Win10] thực hiện chuỗi 57 sự kiện liên tục trong 4s (15:08:21 -> 15:08:25), đi qua các pha: nguồn phát hiện: K2-NovelFile.",
+    "event_count": 57,
+    "event_ids": [
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-NovelFile (Hành vi K2: Ghi tệp mới)"
+    ],
+    "tactics": [
+      "Ghi tệp bất thường"
+    ],
+    "mitre_techniques": [
+      "T1105 (Tải/thả tệp công cụ)"
+    ],
+    "correlation_evidence": [
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-21 15:27:57 +0700",
+    "time_to": "2026-12-22 15:27:57 +0700",
+    "total_records_analyzed": 412
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "qvnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DefenderAiPlatform.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "q_nLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DefenderCSP.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "rPnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DefenderDiag.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "rfnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DsClientBase.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "rvnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DsClientFull.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "r_nLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DsCoreBase.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "sPnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DsCoreFull.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "sfnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DsMain.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 9,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "svnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\Microsoft.Windows.AI.MachineLearning.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 10,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "s_nLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MipDlp.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 11,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "tPnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpAsDesc.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 12,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "tfnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpAzSubmit.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 13,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "tvnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpClient.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 14,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "t_nLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpCommu.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 15,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "uPnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpDetours.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 16,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "ufnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpDetoursCopyAccelerator.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 17,
+      "timestamp": "2026-12-22 15:08:21",
+      "time": "15:08:21",
+      "doc_id": "uvnLnKIBahXrnGUEXitc",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpDlp.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 18,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "u_nLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpEvMsg.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 19,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "vPnLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpGrpc.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 20,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "vfnLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpNiRTP.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 21,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "vvnLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpOAV.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 22,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "v_nLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpRtp.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 23,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "wPnLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpSenseComm.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 24,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "wfnLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpSvc.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 25,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "wvnLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpUpdate.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 26,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "w_nLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpUxAgent.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 27,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "xPnLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MsMpLics.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 28,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "xfnLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\NpRep.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 29,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "xvnLnKIBahXrnGUEYisv",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\ProtectionManagement.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 30,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "x_nLnKIBahXrnGUEZisZ",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\endpointdlp.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 31,
+      "timestamp": "2026-12-22 15:08:22",
+      "time": "15:08:22",
+      "doc_id": "yPnLnKIBahXrnGUEZisZ",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\onnxruntime.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 32,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "yfnLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\x86\\\\MpAsDesc.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 33,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "yvnLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\x86\\\\MpClient.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 34,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "y_nLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\x86\\\\MpDetours.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 35,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "zPnLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\x86\\\\MpDetoursCopyAccelerator.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 36,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "zfnLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\x86\\\\MpOAV.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 37,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "zvnLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\x86\\\\MsMpLics.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 38,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "z_nLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\x86\\\\endpointdlp.dll",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 39,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "0PnLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\ConfigSecurityPolicy.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 40,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "0fnLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DefenderAgentScan.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 41,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "0vnLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DefenderAiPlatformHost.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 42,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "0_nLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DefenderSessionHelper.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 43,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "1PnLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\DlpUserAgent.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 44,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "1fnLnKIBahXrnGUEaisI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MipDlp.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 45,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "1vnLnKIBahXrnGUEaisJ",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpCmdRun.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 46,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "1_nLnKIBahXrnGUEaisJ",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpCopyAccelerator.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 47,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "2PnLnKIBahXrnGUEaisJ",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpDefenderCoreService.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 48,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "2fnLnKIBahXrnGUEaisJ",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpDlpCmd.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 49,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "2vnLnKIBahXrnGUEaisJ",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpDlpService.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 50,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "2_nLnKIBahXrnGUEaisJ",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpRecovery.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 51,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "3PnLnKIBahXrnGUEaisJ",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MpSigStub.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 52,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "3fnLnKIBahXrnGUEaisJ",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\MsMpEng.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 53,
+      "timestamp": "2026-12-22 15:08:24",
+      "time": "15:08:24",
+      "doc_id": "3vnLnKIBahXrnGUEaisJ",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\NisSrv.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 54,
+      "timestamp": "2026-12-22 15:08:25",
+      "time": "15:08:25",
+      "doc_id": "3_nLnKIBahXrnGUEbSvu",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\mpextms.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 55,
+      "timestamp": "2026-12-22 15:08:25",
+      "time": "15:08:25",
+      "doc_id": "4PnLnKIBahXrnGUEbSvu",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\x86\\\\DefenderAgentScan.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 56,
+      "timestamp": "2026-12-22 15:08:25",
+      "time": "15:08:25",
+      "doc_id": "4fnLnKIBahXrnGUEbSvu",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\x86\\\\MpCmdRun.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 57,
+      "timestamp": "2026-12-22 15:08:25",
+      "time": "15:08:25",
+      "doc_id": "4vnLnKIBahXrnGUEbSvu",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/FileDrop",
+      "mitre": [
+        "T1105"
+      ],
+      "score": 25,
+      "label": "ID11-FILE (updateplatform.amd64fre.exe)",
+      "detail": "C:\\\\Windows\\\\Temp\\\\82392202-5186-4164-AEAE-D850D2400AC6\\\\x86\\\\MpCopyAccelerator.exe",
+      "reasons": [
+        "Lần đầu ghi tệp vào vùng Temp/Public"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}
