@@ -1,0 +1,132 @@
+{
+  "case_id": "CASE-063E8D",
+  "generated_at": "2026-12-28 05:47:34 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 124,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (2 bước liên tục): +84",
+      "Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15",
+      "Quyền hạn [Hệ thống / Dịch vụ]: +0",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), kết hợp dấu hiệu kỹ thuật và lệch chuẩn hành vi: +15",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10"
+    ]
+  },
+  "subject": {
+    "agent": "Remote-PC-002",
+    "user": "NT AUTHORITY\\\\SYSTEM",
+    "start_time": "2026-12-28 03:35:09",
+    "end_time": "2026-12-28 03:35:09",
+    "duration_sec": 0
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Các bước diễn ra dồn dập trong 0 giây — phù hợp với kịch bản chạy bán tự động hoặc thao tác dán liên tiếp nhiều lệnh quản trị/khai thác.",
+    "causal_points": [
+      "Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.",
+      "Cơ sở kỹ thuật nối chuỗi: Cây tiến trình (ParentProcessGuid -> ProcessGuid)."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [NT AUTHORITY\\\\SYSTEM] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Đối chiếu dòng lệnh gốc trên máy trạm và xác nhận kết quả bằng công cụ validate_case.py."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [NT AUTHORITY\\\\SYSTEM] trên máy [Remote-PC-002] thực hiện chuỗi 2 sự kiện liên tục trong 0s (03:35:09 -> 03:35:09), đi qua các pha: Thực thi lệnh -> Tiến trình mới lạ -> nguồn phát hiện: Phân tích tiến trình và dòng lệnh, K2-NovelProc.",
+    "event_count": 2,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)"
+    ],
+    "detection_sources": [
+      "K1-H1 (Giả thuyết H1: LOLBin/Lệnh)",
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)"
+    ],
+    "tactics": [
+      "Thực thi lệnh",
+      "Tiến trình mới lạ",
+      "Do thám hệ thống"
+    ],
+    "mitre_techniques": [
+      "T1059 (Thực thi qua Shell/Script)",
+      "T1082/T1087 (Do thám hệ thống & tài khoản)"
+    ],
+    "correlation_evidence": [
+      "Cây tiến trình (ParentProcessGuid -> ProcessGuid)"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-27 05:47:34 +0700",
+    "time_to": "2026-12-28 05:47:34 +0700",
+    "total_records_analyzed": 871
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-28 03:35:09",
+      "time": "03:35:09",
+      "doc_id": "UPk2uaIBahXrnGUE3zMy",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1",
+        "K2-NovelProc"
+      ],
+      "tactic": "Execution / Anomaly/Execution",
+      "mitre": [
+        "T1059"
+      ],
+      "score": 45,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT /active:no",
+      "reasons": [
+        "Thực thi công cụ quản trị (LOLBin)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Là công cụ quản trị / Shell",
+        "Phát sinh ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-28 03:35:09",
+      "time": "03:35:09",
+      "doc_id": "Ufk2uaIBahXrnGUE3zMy",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "sources": [
+        "K1-H1"
+      ],
+      "tactic": "Discovery",
+      "mitre": [
+        "T1082/T1087"
+      ],
+      "score": 30,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT /active:no",
+      "reasons": [
+        "Do thám tài khoản & hệ thống"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    }
+  ]
+}

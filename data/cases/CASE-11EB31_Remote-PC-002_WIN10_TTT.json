@@ -1,0 +1,468 @@
+{
+  "case_id": "CASE-11EB31",
+  "generated_at": "2026-12-28 05:47:34 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 140,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (15 bước liên tục): +100",
+      "Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15",
+      "Quyền hạn [Người dùng thường]: +5",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp): +10",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10"
+    ]
+  },
+  "subject": {
+    "agent": "Remote-PC-002",
+    "user": "WIN10\\\\TTT",
+    "start_time": "2026-12-28 04:43:40",
+    "end_time": "2026-12-28 04:48:32",
+    "duration_sec": 291
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 15 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 291 giây (~4 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.",
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cây tiến trình (ParentProcessGuid -> ProcessGuid); Cùng ProcessGuid; Cùng phiên đăng nhập (LogonId 0x18b70)."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\TTT] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Xác minh trực tiếp với chủ tài khoản [WIN10\\\\TTT] về hoạt động ngoài giờ lúc 2026-12-28 04:43:40."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\TTT] trên máy [Remote-PC-002] thực hiện chuỗi 15 sự kiện liên tục trong 291s (04:43:40 -> 04:48:32), đi qua các pha: Hoạt động ngoài giờ -> nguồn phát hiện: K2-hoạt động ngoài giờ, K2-NovelProc.",
+    "event_count": 15,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)",
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-OffHours (Hành vi K2: Ngoài giờ)",
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)"
+    ],
+    "tactics": [
+      "Hoạt động ngoài giờ",
+      "Tiến trình mới lạ"
+    ],
+    "mitre_techniques": [
+      "T1078 (Dùng tài khoản hợp lệ bất thường)",
+      "T1059 (Thực thi qua Shell/Script)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cây tiến trình (ParentProcessGuid -> ProcessGuid)",
+      "Cùng ProcessGuid",
+      "Cùng phiên đăng nhập (LogonId 0x18b70)"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-27 05:47:34 +0700",
+    "time_to": "2026-12-28 05:47:34 +0700",
+    "total_records_analyzed": 871
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-28 04:43:40",
+      "time": "04:43:40",
+      "doc_id": "9_l1uaIBahXrnGUEqDMa",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_umbxd2se.4vm.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-28 04:43:42",
+      "time": "04:43:42",
+      "doc_id": "-Pl1uaIBahXrnGUEqDMa",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\svchost_upd.exe",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-28 04:43:42",
+      "time": "04:43:42",
+      "doc_id": "-fl1uaIBahXrnGUEqDMa",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "powershell.exe -> svchost_upd.exe",
+      "detail": "\\\"C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\svchost_upd.exe\\\" /c \\\"w^h^o^a^m^i /a^l^l &gt; NUL 2&gt;&amp;1 &amp; i^p^c^o^n^f^i^g /a^l^l &gt; NUL 2&gt;&amp;1\\\"",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Chạy từ thư mục tạm/AppData/Downloads",
+        "Tài khoản STANDARD_USER chạy ngoài giờ"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> svchost_upd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-28 04:43:42",
+      "time": "04:43:42",
+      "doc_id": "-vl1uaIBahXrnGUEqDMa",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "forfiles.exe -> cmd.exe",
+      "detail": "/c echo TH_STEALTH_PROXY_OK &gt; NUL",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell",
+        "Tài khoản STANDARD_USER chạy ngoài giờ"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (forfiles.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-28 04:43:42",
+      "time": "04:43:42",
+      "doc_id": "-_l1uaIBahXrnGUEqDMa",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\report.txt:hidden.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-12-28 04:44:53",
+      "time": "04:44:53",
+      "doc_id": "CPl2uaIBahXrnGUEzTQq",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_rwpqilyu.ez2.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-12-28 04:44:53",
+      "time": "04:44:53",
+      "doc_id": "Cfl2uaIBahXrnGUEzTQq",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\svchost_upd.exe",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-12-28 04:44:53",
+      "time": "04:44:53",
+      "doc_id": "Cvl2uaIBahXrnGUEzTQq",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "powershell.exe -> svchost_upd.exe",
+      "detail": "\\\"C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\svchost_upd.exe\\\" /c \\\"w^h^o^a^m^i /a^l^l &gt; NUL 2&gt;&amp;1 &amp; i^p^c^o^n^f^i^g /a^l^l &gt; NUL 2&gt;&amp;1\\\"",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Chạy từ thư mục tạm/AppData/Downloads",
+        "Tài khoản STANDARD_USER chạy ngoài giờ"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> svchost_upd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 9,
+      "timestamp": "2026-12-28 04:44:53",
+      "time": "04:44:53",
+      "doc_id": "C_l2uaIBahXrnGUEzTQq",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "forfiles.exe -> cmd.exe",
+      "detail": "/c echo TH_STEALTH_PROXY_OK &gt; NUL",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell",
+        "Tài khoản STANDARD_USER chạy ngoài giờ"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (forfiles.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 10,
+      "timestamp": "2026-12-28 04:44:53",
+      "time": "04:44:53",
+      "doc_id": "DPl2uaIBahXrnGUEzTQq",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\report.txt:hidden.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 11,
+      "timestamp": "2026-12-28 04:48:32",
+      "time": "04:48:32",
+      "doc_id": "Jvl6uaIBahXrnGUEFTRK",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_b1knr34h.i3m.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 12,
+      "timestamp": "2026-12-28 04:48:32",
+      "time": "04:48:32",
+      "doc_id": "J_l6uaIBahXrnGUEFTRK",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\svchost_upd.exe",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 13,
+      "timestamp": "2026-12-28 04:48:32",
+      "time": "04:48:32",
+      "doc_id": "KPl6uaIBahXrnGUEFTRK",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "powershell.exe -> svchost_upd.exe",
+      "detail": "\\\"C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\svchost_upd.exe\\\" /c \\\"w^h^o^a^m^i /a^l^l &gt; NUL 2&gt;&amp;1 &amp; i^p^c^o^n^f^i^g /a^l^l &gt; NUL 2&gt;&amp;1\\\"",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Chạy từ thư mục tạm/AppData/Downloads",
+        "Tài khoản STANDARD_USER chạy ngoài giờ"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> svchost_upd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 14,
+      "timestamp": "2026-12-28 04:48:32",
+      "time": "04:48:32",
+      "doc_id": "Kfl6uaIBahXrnGUEFTRK",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "forfiles.exe -> cmd.exe",
+      "detail": "/c echo TH_STEALTH_PROXY_OK &gt; NUL",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell",
+        "Tài khoản STANDARD_USER chạy ngoài giờ"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (forfiles.exe -> cmd.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 15,
+      "timestamp": "2026-12-28 04:48:32",
+      "time": "04:48:32",
+      "doc_id": "Kvl6uaIBahXrnGUEFTRK",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\TH_Stealth_Lab\\\\report.txt:hidden.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "case_id": "CASE-23A3B6",
+  "generated_at": "2026-12-28 03:34:54 +0700",
+  "priority": {
+    "tier": "P2-CAO",
+    "score": 84,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (8 bước liên tục): +85",
+      "Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15",
+      "Quyền hạn [Người dùng thường]: +5",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp): +6",
+      "Giảm độ nhạy vì Chuẩn nền còn ít dữ liệu (<24h mẫu): -15",
+      "Khóa trần điểm (Người dùng thường, chưa có dấu hiệu kỹ thuật nguy hiểm + Chuẩn nền non): 96 -> 84"
+    ]
+  },
+  "subject": {
+    "agent": "Remote-PC-002",
+    "user": "WIN10\\\\TTT",
+    "start_time": "2026-12-28 03:31:46",
+    "end_time": "2026-12-28 03:34:33",
+    "duration_sec": 167
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 8 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 167 giây (~2 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.",
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cây tiến trình (ParentProcessGuid -> ProcessGuid); Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\TTT] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Xác minh trực tiếp với chủ tài khoản [WIN10\\\\TTT] về hoạt động ngoài giờ lúc 2026-12-28 03:31:46."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\TTT] trên máy [Remote-PC-002] thực hiện chuỗi 8 sự kiện liên tục trong 167s (03:31:46 -> 03:34:33), đi qua các pha: nguồn phát hiện: K2-hoạt động ngoài giờ.",
+    "event_count": 8,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)",
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-OffHours (Hành vi K2: Ngoài giờ)"
+    ],
+    "tactics": [
+      "Hoạt động ngoài giờ"
+    ],
+    "mitre_techniques": [
+      "T1078 (Dùng tài khoản hợp lệ bất thường)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cây tiến trình (ParentProcessGuid -> ProcessGuid)",
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-27 03:34:54 +0700",
+    "time_to": "2026-12-28 03:34:54 +0700",
+    "total_records_analyzed": 585
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-28 03:31:46",
+      "time": "03:31:46",
+      "doc_id": "AfkzuaIBahXrnGUE5jNP",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_df5cmjvu.ncz.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-28 03:32:39",
+      "time": "03:32:39",
+      "doc_id": "BPk0uaIBahXrnGUEnDOs",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_w2hman5s.vna.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-28 03:34:02",
+      "time": "03:34:02",
+      "doc_id": "KPk1uaIBahXrnGUE4TME",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_ijffiymp.5th.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-28 03:34:06",
+      "time": "03:34:06",
+      "doc_id": "Kvk1uaIBahXrnGUE7DO_",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\ys3joe5g.dll",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-28 03:34:06",
+      "time": "03:34:06",
+      "doc_id": "K_k1uaIBahXrnGUE7DO_",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\ys3joe5g.cmdline",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-12-28 03:34:06",
+      "time": "03:34:06",
+      "doc_id": "LPk1uaIBahXrnGUE8DOp",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 50,
+      "label": "powershell.exe -> csc.exe",
+      "detail": "\\\"C:\\\\Windows\\\\Microsoft.NET\\\\Framework64\\\\v4.0.30319\\\\csc.exe\\\" /noconfig /fullpaths @\\\"C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\ys3joe5g.cmdline\\\"",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> csc.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-12-28 03:34:27",
+      "time": "03:34:27",
+      "doc_id": "Nfk2uaIBahXrnGUERjOx",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 65,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_1oblrjl3.j5i.ps1",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-12-28 03:34:33",
+      "time": "03:34:33",
+      "doc_id": "Nvk2uaIBahXrnGUEYjMN",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 50,
+      "label": "ID11 (csc.exe)",
+      "detail": "C:\\\\Users\\\\TTT\\\\AppData\\\\Local\\\\Temp\\\\ys3joe5g.dll",
+      "reasons": [
+        "Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}

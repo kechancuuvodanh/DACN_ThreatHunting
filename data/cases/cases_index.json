@@ -1,5 +1,456 @@
 {
-  "updated_at": "2026-12-27 15:50:34 +0700",
-  "total_cases": 0,
-  "cases": []
+  "updated_at": "2026-12-28 05:47:34 +0700",
+  "total_cases": 20,
+  "cases": [
+    {
+      "case_id": "CASE-1873C3",
+      "report_txt": "data/cases/CASE-1873C3_Remote-PC-002_WIN10_TTT.txt",
+      "data_json": "data/cases/CASE-1873C3_Remote-PC-002_WIN10_TTT.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 150,
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "start_time": "2026-12-28 03:31:46",
+      "end_time": "2026-12-28 03:34:49",
+      "event_count": 10,
+      "tactics": [
+        "Hoạt động ngoài giờ",
+        "Thực thi lệnh",
+        "Tiến trình mới lạ",
+        "Do thám hệ thống"
+      ],
+      "mitre": [
+        "T1078 (Dùng tài khoản hợp lệ bất thường)",
+        "T1059 (Thực thi qua Shell/Script)",
+        "T1082/T1087 (Do thám hệ thống & tài khoản)"
+      ],
+      "assessment": "Tài khoản hoạt động ngoài khung giờ làm việc quy định đồng thời kích hoạt dấu hiệu kỹ thuật (K1), làm tăng khả năng tài khoản bị lạm dụng hoặc thực thi thao tác ngoài quy trình.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-6CDA61",
+      "report_txt": "data/cases/CASE-6CDA61_Remote-PC-002_WIN10_Admin.txt",
+      "data_json": "data/cases/CASE-6CDA61_Remote-PC-002_WIN10_Admin.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 145,
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "start_time": "2026-12-28 02:50:36",
+      "end_time": "2026-12-28 03:26:51",
+      "event_count": 21,
+      "tactics": [
+        "Hoạt động ngoài giờ",
+        "Tiến trình mới lạ"
+      ],
+      "mitre": [
+        "T1078 (Dùng tài khoản hợp lệ bất thường)",
+        "T1059 (Thực thi qua Shell/Script)"
+      ],
+      "assessment": "Chuỗi gồm 21 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-0AD996",
+      "report_txt": "data/cases/CASE-0AD996_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+      "data_json": "data/cases/CASE-0AD996_Remote-PC-002_NT_AUTHORITY_SYSTEM.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 140,
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "start_time": "2026-12-28 02:24:21",
+      "end_time": "2026-12-28 02:27:38",
+      "event_count": 135,
+      "tactics": [
+        "Tiến trình mới lạ",
+        "Thực thi lệnh"
+      ],
+      "mitre": [
+        "T1059 (Thực thi qua Shell/Script)"
+      ],
+      "assessment": "Chuỗi gồm 135 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-74DFB0",
+      "report_txt": "data/cases/CASE-74DFB0_Win10_WIN10_Admin.txt",
+      "data_json": "data/cases/CASE-74DFB0_Win10_WIN10_Admin.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 140,
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "start_time": "2026-12-28 03:37:01",
+      "end_time": "2026-12-28 05:44:20",
+      "event_count": 65,
+      "tactics": [
+        "Hoạt động ngoài giờ",
+        "Tiến trình mới lạ",
+        "Ghi tệp bất thường"
+      ],
+      "mitre": [
+        "T1078 (Dùng tài khoản hợp lệ bất thường)",
+        "T1059 (Thực thi qua Shell/Script)",
+        "T1105 (Tải/thả tệp công cụ)"
+      ],
+      "assessment": "Chuỗi gồm 65 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-11EB31",
+      "report_txt": "data/cases/CASE-11EB31_Remote-PC-002_WIN10_TTT.txt",
+      "data_json": "data/cases/CASE-11EB31_Remote-PC-002_WIN10_TTT.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 140,
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "start_time": "2026-12-28 04:43:40",
+      "end_time": "2026-12-28 04:48:32",
+      "event_count": 15,
+      "tactics": [
+        "Hoạt động ngoài giờ",
+        "Tiến trình mới lạ"
+      ],
+      "mitre": [
+        "T1078 (Dùng tài khoản hợp lệ bất thường)",
+        "T1059 (Thực thi qua Shell/Script)"
+      ],
+      "assessment": "Chuỗi gồm 15 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-D3B16E",
+      "report_txt": "data/cases/CASE-D3B16E_Remote-PC-002_WIN10_TTT.txt",
+      "data_json": "data/cases/CASE-D3B16E_Remote-PC-002_WIN10_TTT.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 140,
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "start_time": "2026-12-28 03:08:44",
+      "end_time": "2026-12-28 03:08:46",
+      "event_count": 5,
+      "tactics": [
+        "Hoạt động ngoài giờ",
+        "Tiến trình mới lạ"
+      ],
+      "mitre": [
+        "T1078 (Dùng tài khoản hợp lệ bất thường)",
+        "T1059 (Thực thi qua Shell/Script)"
+      ],
+      "assessment": "Chuỗi gồm 5 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-8A91A8",
+      "report_txt": "data/cases/CASE-8A91A8_Win10_WIN10_Admin.txt",
+      "data_json": "data/cases/CASE-8A91A8_Win10_WIN10_Admin.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 140,
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "start_time": "2026-12-28 03:59:24",
+      "end_time": "2026-12-28 03:59:25",
+      "event_count": 3,
+      "tactics": [
+        "Hoạt động ngoài giờ",
+        "Tiến trình mới lạ"
+      ],
+      "mitre": [
+        "T1078 (Dùng tài khoản hợp lệ bất thường)",
+        "T1059 (Thực thi qua Shell/Script)"
+      ],
+      "assessment": "Chuỗi gồm 3 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-88ABC5",
+      "report_txt": "data/cases/CASE-88ABC5_Win10_WIN10_Admin.txt",
+      "data_json": "data/cases/CASE-88ABC5_Win10_WIN10_Admin.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 140,
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "start_time": "2026-12-28 04:33:43",
+      "end_time": "2026-12-28 04:33:44",
+      "event_count": 3,
+      "tactics": [
+        "Hoạt động ngoài giờ",
+        "Tiến trình mới lạ"
+      ],
+      "mitre": [
+        "T1078 (Dùng tài khoản hợp lệ bất thường)",
+        "T1059 (Thực thi qua Shell/Script)"
+      ],
+      "assessment": "Chuỗi gồm 3 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-32C261",
+      "report_txt": "data/cases/CASE-32C261_Win10_NT_AUTHORITY_SYSTEM.txt",
+      "data_json": "data/cases/CASE-32C261_Win10_NT_AUTHORITY_SYSTEM.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 135,
+      "agent": "Win10",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "start_time": "2026-12-28 02:24:28",
+      "end_time": "2026-12-28 02:26:27",
+      "event_count": 46,
+      "tactics": [
+        "Tiến trình mới lạ",
+        "Thực thi lệnh"
+      ],
+      "mitre": [
+        "T1059 (Thực thi qua Shell/Script)"
+      ],
+      "assessment": "Chuỗi gồm 46 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-7B8573",
+      "report_txt": "data/cases/CASE-7B8573_Win10_WIN10_Admin.txt",
+      "data_json": "data/cases/CASE-7B8573_Win10_WIN10_Admin.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 135,
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "start_time": "2026-12-28 02:29:00",
+      "end_time": "2026-12-28 02:43:55",
+      "event_count": 42,
+      "tactics": [
+        "Hoạt động ngoài giờ",
+        "Ghi tệp bất thường"
+      ],
+      "mitre": [
+        "T1078 (Dùng tài khoản hợp lệ bất thường)",
+        "T1105 (Tải/thả tệp công cụ)"
+      ],
+      "assessment": "Chuỗi gồm 42 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-063E8D",
+      "report_txt": "data/cases/CASE-063E8D_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+      "data_json": "data/cases/CASE-063E8D_Remote-PC-002_NT_AUTHORITY_SYSTEM.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 124,
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "start_time": "2026-12-28 03:09:01",
+      "end_time": "2026-12-28 03:09:01",
+      "event_count": 2,
+      "tactics": [
+        "Thực thi lệnh",
+        "Tiến trình mới lạ",
+        "Do thám hệ thống"
+      ],
+      "mitre": [
+        "T1059 (Thực thi qua Shell/Script)",
+        "T1082/T1087 (Do thám hệ thống & tài khoản)"
+      ],
+      "assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-063E8D",
+      "report_txt": "data/cases/CASE-063E8D_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+      "data_json": "data/cases/CASE-063E8D_Remote-PC-002_NT_AUTHORITY_SYSTEM.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 124,
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "start_time": "2026-12-28 03:30:22",
+      "end_time": "2026-12-28 03:30:22",
+      "event_count": 2,
+      "tactics": [
+        "Thực thi lệnh",
+        "Tiến trình mới lạ",
+        "Do thám hệ thống"
+      ],
+      "mitre": [
+        "T1059 (Thực thi qua Shell/Script)",
+        "T1082/T1087 (Do thám hệ thống & tài khoản)"
+      ],
+      "assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-063E8D",
+      "report_txt": "data/cases/CASE-063E8D_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+      "data_json": "data/cases/CASE-063E8D_Remote-PC-002_NT_AUTHORITY_SYSTEM.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 124,
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "start_time": "2026-12-28 03:35:09",
+      "end_time": "2026-12-28 03:35:09",
+      "event_count": 2,
+      "tactics": [
+        "Thực thi lệnh",
+        "Tiến trình mới lạ",
+        "Do thám hệ thống"
+      ],
+      "mitre": [
+        "T1059 (Thực thi qua Shell/Script)",
+        "T1082/T1087 (Do thám hệ thống & tài khoản)"
+      ],
+      "assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-7B4DFB",
+      "report_txt": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+      "data_json": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 124,
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "start_time": "2026-12-28 04:43:56",
+      "end_time": "2026-12-28 04:43:56",
+      "event_count": 2,
+      "tactics": [
+        "Thực thi lệnh",
+        "Tiến trình mới lạ",
+        "Do thám hệ thống"
+      ],
+      "mitre": [
+        "T1059 (Thực thi qua Shell/Script)",
+        "T1082/T1087 (Do thám hệ thống & tài khoản)"
+      ],
+      "assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-7B4DFB",
+      "report_txt": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+      "data_json": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 124,
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "start_time": "2026-12-28 04:44:18",
+      "end_time": "2026-12-28 04:44:18",
+      "event_count": 2,
+      "tactics": [
+        "Thực thi lệnh",
+        "Tiến trình mới lạ",
+        "Do thám hệ thống"
+      ],
+      "mitre": [
+        "T1059 (Thực thi qua Shell/Script)",
+        "T1082/T1087 (Do thám hệ thống & tài khoản)"
+      ],
+      "assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-7B4DFB",
+      "report_txt": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+      "data_json": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 124,
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "start_time": "2026-12-28 04:45:10",
+      "end_time": "2026-12-28 04:45:10",
+      "event_count": 2,
+      "tactics": [
+        "Thực thi lệnh",
+        "Tiến trình mới lạ",
+        "Do thám hệ thống"
+      ],
+      "mitre": [
+        "T1059 (Thực thi qua Shell/Script)",
+        "T1082/T1087 (Do thám hệ thống & tài khoản)"
+      ],
+      "assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-7B4DFB",
+      "report_txt": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+      "data_json": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 124,
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "start_time": "2026-12-28 04:46:25",
+      "end_time": "2026-12-28 04:46:25",
+      "event_count": 2,
+      "tactics": [
+        "Thực thi lệnh",
+        "Tiến trình mới lạ",
+        "Do thám hệ thống"
+      ],
+      "mitre": [
+        "T1059 (Thực thi qua Shell/Script)",
+        "T1082/T1087 (Do thám hệ thống & tài khoản)"
+      ],
+      "assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-7B4DFB",
+      "report_txt": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+      "data_json": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 124,
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "start_time": "2026-12-28 04:48:44",
+      "end_time": "2026-12-28 04:48:44",
+      "event_count": 2,
+      "tactics": [
+        "Thực thi lệnh",
+        "Tiến trình mới lạ",
+        "Do thám hệ thống"
+      ],
+      "mitre": [
+        "T1059 (Thực thi qua Shell/Script)",
+        "T1082/T1087 (Do thám hệ thống & tài khoản)"
+      ],
+      "assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-7B4DFB",
+      "report_txt": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+      "data_json": "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.json",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 124,
+      "agent": "Remote-PC-002",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "start_time": "2026-12-28 04:49:11",
+      "end_time": "2026-12-28 04:49:11",
+      "event_count": 2,
+      "tactics": [
+        "Thực thi lệnh",
+        "Tiến trình mới lạ",
+        "Do thám hệ thống"
+      ],
+      "mitre": [
+        "T1059 (Thực thi qua Shell/Script)",
+        "T1082/T1087 (Do thám hệ thống & tài khoản)"
+      ],
+      "assessment": "Chuỗi gồm 2 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    },
+    {
+      "case_id": "CASE-15CDDB",
+      "report_txt": "data/cases/CASE-15CDDB_Remote-PC-002_WIN10_TTT.txt",
+      "data_json": "data/cases/CASE-15CDDB_Remote-PC-002_WIN10_TTT.json",
+      "priority_tier": "P3-TRUNG BÌNH",
+      "priority_score": 78,
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\TTT",
+      "start_time": "2026-12-28 02:27:10",
+      "end_time": "2026-12-28 02:27:12",
+      "event_count": 11,
+      "tactics": [
+        "Hoạt động ngoài giờ"
+      ],
+      "mitre": [
+        "T1078 (Dùng tài khoản hợp lệ bất thường)"
+      ],
+      "assessment": "Chuỗi gồm 11 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+      "validation": "PENDING_REVIEW"
+    }
+  ]
 }

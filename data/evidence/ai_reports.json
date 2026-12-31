@@ -1,0 +1,24 @@
+{
+  "CASE-0AD996": {
+    "case_id": "CASE-0AD996",
+    "provider": "gemini",
+    "model": "gemini-flash-latest",
+    "generated_at": "2026-12-28 02:45:05",
+    "verdict": "BA",
+    "confidence": "Thấp",
+    "narrative": "Hệ thống ghi nhận một cảnh báo ưu tiên P1 từ thiết bị từ xa nhưng dữ liệu sự kiện mẫu hiện chưa có nội dung cụ thể để phân tích chi tiết. Tài khoản thực thi là NT AUTHORITY\\SYSTEM trên phân vùng mạng ngoài, đòi hỏi phải kiểm tra bổ sung log Sysmon gốc. Cần xác thực ngay trạng thái của thiết bị Remote-PC-002 để loại trừ hoặc xác nhận nguy cơ xâm nhập.",
+    "mitre_attack": [
+      "T1078 - Valid Accounts"
+    ],
+    "key_evidence": [
+      "Tiến trình chạy dưới quyền NT AUTHORITY\\SYSTEM",
+      "Thiết bị xuất phát từ vùng mạng REMOTE_NGOAI_MANG (IP: 192.168.64.130)"
+    ],
+    "recommended_actions": [
+      "Kiểm tra và thu thập toàn bộ log Sysmon chi tiết từ agent Remote-PC-002",
+      "Cô lập tạm thời thiết bị khỏi mạng nếu phát hiện kết nối bất thường",
+      "Rà soát các tiến trình cha và con khởi chạy quanh thời điểm cảnh báo"
+    ],
+    "cached": false
+  }
+}

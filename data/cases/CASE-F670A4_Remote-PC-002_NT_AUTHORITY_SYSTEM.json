@@ -66,8 +66,9 @@
     ]
   },
   "validation": {
-    "verdict": "PENDING_REVIEW",
-    "note": ""
+    "verdict": "BENIGN_ADMIN",
+    "note": "Quản trị viên xác nhận hoạt động hợp lệ, bỏ qua cảnh báo",
+    "validated_at": "2026-12-28 03:52:23"
   },
   "query_context": {
     "index_pattern": "wazuh-alerts-*",

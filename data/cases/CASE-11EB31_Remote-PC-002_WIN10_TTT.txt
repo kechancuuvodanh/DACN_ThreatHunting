@@ -1,0 +1,167 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-11EB31
+========================================================================================
+  Mức độ ưu tiên : P1-KHẨN CẤP (Tổng điểm ưu tiên: 140)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-28 05:47:34 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Remote-PC-002
+  • Tài khoản (User): WIN10\\TTT
+  • Khung thời gian : 2026-12-28 04:43:40  -->  2026-12-28 04:48:32 (kéo dài 291 giây)
+  • Tổng số bước    : 15 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh), ID 11 (Tạo/ghi tệp tin)
+  • Chuỗi chiến thuật: Hoạt động ngoài giờ -> Tiến trình mới lạ
+  • Mã kỹ thuật MITRE: T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+  • Nguồn phát hiện : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 15 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Nhịp độ thực thi rải rác trong 291 giây (~4 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).
+  • Suy luận liên kết : Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.
+  • Suy luận liên kết : Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cây tiến trình (ParentProcessGuid -> ProcessGuid); Cùng ProcessGuid; Cùng phiên đăng nhập (LogonId 0x18b70).
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\TTT] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (15 bước liên tục): +100
+    - Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15
+    - Quyền hạn [Người dùng thường]: +5
+    - Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp): +10
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-28 04:43:40  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\__PSScriptPolicyTest_umbxd2se.4vm.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : 9_l1uaIBahXrnGUEqDMa
+
+  [Bước 2] Thời gian: 2026-12-28 04:43:42  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\TH_Stealth_Lab\\svchost_upd.exe
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : -Pl1uaIBahXrnGUEqDMa
+
+  [Bước 3] Thời gian: 2026-12-28 04:43:42  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> svchost_upd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> svchost_upd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : \"C:\\Users\\TTT\\AppData\\Local\\Temp\\TH_Stealth_Lab\\svchost_upd.exe\" /c \"w^h^o^a^m^i /a^l^l &gt; NUL 2&gt;&amp;1 &amp; i^p^c^o^n^f^i^g /a^l^l &gt; NUL 2&gt;&amp;1\"
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Chạy từ thư mục tạm/AppData/Downloads; Tài khoản STANDARD_USER chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : -fl1uaIBahXrnGUEqDMa
+
+  [Bước 4] Thời gian: 2026-12-28 04:43:42  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : forfiles.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (forfiles.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : /c echo TH_STEALTH_PROXY_OK &gt; NUL
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell; Tài khoản STANDARD_USER chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : -vl1uaIBahXrnGUEqDMa
+
+  [Bước 5] Thời gian: 2026-12-28 04:43:42  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\TH_Stealth_Lab\\report.txt:hidden.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : -_l1uaIBahXrnGUEqDMa
+
+  [Bước 6] Thời gian: 2026-12-28 04:44:53  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\__PSScriptPolicyTest_rwpqilyu.ez2.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : CPl2uaIBahXrnGUEzTQq
+
+  [Bước 7] Thời gian: 2026-12-28 04:44:53  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\TH_Stealth_Lab\\svchost_upd.exe
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : Cfl2uaIBahXrnGUEzTQq
+
+  [Bước 8] Thời gian: 2026-12-28 04:44:53  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> svchost_upd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> svchost_upd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : \"C:\\Users\\TTT\\AppData\\Local\\Temp\\TH_Stealth_Lab\\svchost_upd.exe\" /c \"w^h^o^a^m^i /a^l^l &gt; NUL 2&gt;&amp;1 &amp; i^p^c^o^n^f^i^g /a^l^l &gt; NUL 2&gt;&amp;1\"
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Chạy từ thư mục tạm/AppData/Downloads; Tài khoản STANDARD_USER chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Cvl2uaIBahXrnGUEzTQq
+
+  [Bước 9] Thời gian: 2026-12-28 04:44:53  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : forfiles.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (forfiles.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : /c echo TH_STEALTH_PROXY_OK &gt; NUL
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell; Tài khoản STANDARD_USER chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : C_l2uaIBahXrnGUEzTQq
+
+  [Bước 10] Thời gian: 2026-12-28 04:44:53  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\TH_Stealth_Lab\\report.txt:hidden.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : DPl2uaIBahXrnGUEzTQq
+
+  [Bước 11] Thời gian: 2026-12-28 04:48:32  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\__PSScriptPolicyTest_b1knr34h.i3m.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : Jvl6uaIBahXrnGUEFTRK
+
+  [Bước 12] Thời gian: 2026-12-28 04:48:32  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\TH_Stealth_Lab\\svchost_upd.exe
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : J_l6uaIBahXrnGUEFTRK
+
+  [Bước 13] Thời gian: 2026-12-28 04:48:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> svchost_upd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> svchost_upd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : \"C:\\Users\\TTT\\AppData\\Local\\Temp\\TH_Stealth_Lab\\svchost_upd.exe\" /c \"w^h^o^a^m^i /a^l^l &gt; NUL 2&gt;&amp;1 &amp; i^p^c^o^n^f^i^g /a^l^l &gt; NUL 2&gt;&amp;1\"
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Chạy từ thư mục tạm/AppData/Downloads; Tài khoản STANDARD_USER chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : KPl6uaIBahXrnGUEFTRK
+
+  [Bước 14] Thời gian: 2026-12-28 04:48:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : forfiles.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (forfiles.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : /c echo TH_STEALTH_PROXY_OK &gt; NUL
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell; Tài khoản STANDARD_USER chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Kfl6uaIBahXrnGUEFTRK
+
+  [Bước 15] Thời gian: 2026-12-28 04:48:32  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\TH_Stealth_Lab\\report.txt:hidden.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : Kvl6uaIBahXrnGUEFTRK
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.
+  2. Xác minh trực tiếp với chủ tài khoản [WIN10\\TTT] về hoạt động ngoài giờ lúc 2026-12-28 04:43:40.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-11EB31 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-11EB31 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-11EB31 TRUE_POSITIVE --note "Ly do"
+========================================================================================

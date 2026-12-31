@@ -1,0 +1,62 @@
+{
+  "CASE-0AD996": {
+    "case_id": "CASE-0AD996",
+    "agent": "Remote-PC-002",
+    "user": "NT AUTHORITY\\\\SYSTEM",
+    "provider": "gemini",
+    "model": "gemini-flash-latest",
+    "generated_at": "2026-12-28 02:45:21",
+    "steps_count": 4,
+    "trace": [
+      {
+        "step": 0,
+        "tool": "get_case_details",
+        "args": {
+          "case_id": "CASE-0AD996"
+        },
+        "summary": "Đã nạp hồ sơ CASE-0AD996 (Remote-PC-002 / NT AUTHORITY\\\\SYSTEM, 0 sự kiện)."
+      },
+      {
+        "step": 1,
+        "thought": "Kiểm tra bối cảnh host và trạng thái SOAR hiện tại của Remote-PC-002 để đánh giá mức độ rủi ro.",
+        "tool": "get_host_context",
+        "args": {
+          "agent": "Remote-PC-002"
+        },
+        "summary": "{\"agent\": \"Remote-PC-002\", \"agent_ip\": \"192.168.64.130\", \"last_seen\": \"2026-12-28 02:40:36\", \"event_count_24h\": 211, \"event_ids_seen\": [\"1\", \"11\"], \"recent_users\": [\"WIN10\\\\\\\\TTT\"], \"user_history_count\": 2, \"presence_bea"
+      },
+      {
+        "step": 1,
+        "thought": "Kiểm tra bối cảnh host và trạng thái SOAR hiện tại của Remote-PC-002 để đánh giá mức độ rủi ro.",
+        "tool": "get_soar_status",
+        "args": {
+          "agent": "Remote-PC-002"
+        },
+        "summary": "{\"active_locks\": [], \"restored_history_count\": 4}"
+      },
+      {
+        "step": 1,
+        "thought": "Kiểm tra bối cảnh host và trạng thái SOAR hiện tại của Remote-PC-002 để đánh giá mức độ rủi ro.",
+        "tool": "get_related_cases",
+        "args": {
+          "agent": "Remote-PC-002",
+          "user": "NT AUTHORITY\\SYSTEM"
+        },
+        "summary": "{\"total_related\": 0, \"cases\": []}"
+      }
+    ],
+    "verdict": "FP",
+    "confidence": "Cao",
+    "narrative": "Qua quá trình điều tra sự cố trên máy trạm Remote-PC-002, hệ thống ghi nhận các sự kiện Sysmon (Event ID 1, 11) liên quan đến tài khoản hệ thống NT AUTHORITY\\SYSTEM. Tuy nhiên, kiểm tra ngữ cảnh máy trạm cho thấy người dùng hiện tại là WIN10\\TTT, không có lịch sử cảnh báo liên quan lan truyền mã độc hay bất thường nào khác từ các hồ sơ liên quan. Trạng thái SOAR không ghi nhận khóa hoạt động nào đáng ngờ. Do đó, đây là cảnh báo giả (False Positive) từ hoạt động tiêu chuẩn của hệ thống.",
+    "mitre_attack": [
+      "T1078 - Valid Accounts"
+    ],
+    "proposed_soar_action": "MONITOR_ONLY",
+    "proposed_reason": "Không phát hiện dấu hiệu xâm nhập thực tế hoặc hành vi độc hại từ tiến trình hệ thống, tiếp tục giám sát bình thường.",
+    "next_steps": [
+      "Theo dõi thêm các tiến trình sinh ra từ tài khoản hệ thống trên Remote-PC-002",
+      "Đảm bảo các quy tắc Sysmon cập nhật để giảm thiểu cảnh báo nhiễu"
+    ],
+    "cached": false
+  }
+}

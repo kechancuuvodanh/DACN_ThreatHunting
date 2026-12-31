@@ -1,0 +1,623 @@
+{
+  "case_id": "CASE-6CDA61",
+  "generated_at": "2026-12-28 05:47:34 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 145,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (21 bước liên tục): +100",
+      "Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15",
+      "Quyền hạn [Quản trị viên]: +5",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp): +10",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +15"
+    ]
+  },
+  "subject": {
+    "agent": "Remote-PC-002",
+    "user": "WIN10\\\\Admin",
+    "start_time": "2026-12-28 02:50:36",
+    "end_time": "2026-12-28 03:26:51",
+    "duration_sec": 2175
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 21 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 2175 giây (~36 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.",
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cây tiến trình (ParentProcessGuid -> ProcessGuid); Cùng ProcessGuid; Cùng phiên đăng nhập (LogonId 0x1ddf5c); Cùng phiên đăng nhập (LogonId 0x69db85)."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Xác minh trực tiếp với chủ tài khoản [WIN10\\\\Admin] về hoạt động ngoài giờ lúc 2026-12-28 02:50:36."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\Admin] trên máy [Remote-PC-002] thực hiện chuỗi 21 sự kiện liên tục trong 2175s (02:50:36 -> 03:26:51), đi qua các pha: Hoạt động ngoài giờ -> nguồn phát hiện: K2-hoạt động ngoài giờ, K2-NovelProc.",
+    "event_count": 21,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)",
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-OffHours (Hành vi K2: Ngoài giờ)",
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)"
+    ],
+    "tactics": [
+      "Hoạt động ngoài giờ",
+      "Tiến trình mới lạ"
+    ],
+    "mitre_techniques": [
+      "T1078 (Dùng tài khoản hợp lệ bất thường)",
+      "T1059 (Thực thi qua Shell/Script)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cây tiến trình (ParentProcessGuid -> ProcessGuid)",
+      "Cùng ProcessGuid",
+      "Cùng phiên đăng nhập (LogonId 0x1ddf5c)",
+      "Cùng phiên đăng nhập (LogonId 0x69db85)"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-27 05:47:34 +0700",
+    "time_to": "2026-12-28 05:47:34 +0700",
+    "total_records_analyzed": 871
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-28 02:50:36",
+      "time": "02:50:36",
+      "doc_id": "zPkOuaIBahXrnGUEKTHO",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-28 02:50:36",
+      "time": "02:50:36",
+      "doc_id": "zfkOuaIBahXrnGUEKTHO",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-28 02:53:24",
+      "time": "02:53:24",
+      "doc_id": "0PkQuaIBahXrnGUErjFr",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_mikl2h5h.33k.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-28 03:01:00",
+      "time": "03:01:00",
+      "doc_id": "2vkXuaIBahXrnGUEszGG",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-28 03:01:00",
+      "time": "03:01:00",
+      "doc_id": "2_kXuaIBahXrnGUEszGG",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-12-28 03:15:36",
+      "time": "03:15:36",
+      "doc_id": "WvkkuaIBahXrnGUE-zJe",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_1jdwf2ei.mon.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-12-28 03:16:09",
+      "time": "03:16:09",
+      "doc_id": "XvkluaIBahXrnGUEgDI8",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\azqlwrpt.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-12-28 03:16:09",
+      "time": "03:16:09",
+      "doc_id": "X_kluaIBahXrnGUEgDI8",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\azqlwrpt.cmdline",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 9,
+      "timestamp": "2026-12-28 03:16:10",
+      "time": "03:16:10",
+      "doc_id": "YPkluaIBahXrnGUEgDI8",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 70,
+      "label": "powershell.exe -> csc.exe",
+      "detail": "\\\"C:\\\\Windows\\\\Microsoft.NET\\\\Framework64\\\\v4.0.30319\\\\csc.exe\\\" /noconfig /fullpaths @\\\"C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\azqlwrpt.cmdline\\\"",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> csc.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 10,
+      "timestamp": "2026-12-28 03:16:15",
+      "time": "03:16:15",
+      "doc_id": "YvkluaIBahXrnGUEmzKX",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 60,
+      "label": "ID11 (csc.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\azqlwrpt.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 11,
+      "timestamp": "2026-12-28 03:19:30",
+      "time": "03:19:30",
+      "doc_id": "p_kouaIBahXrnGUEjTK_",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_s0b44ena.p3p.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 12,
+      "timestamp": "2026-12-28 03:19:31",
+      "time": "03:19:31",
+      "doc_id": "qPkouaIBahXrnGUEkTKr",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\2zwmknnn.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 13,
+      "timestamp": "2026-12-28 03:19:31",
+      "time": "03:19:31",
+      "doc_id": "qfkouaIBahXrnGUEkTKr",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 70,
+      "label": "powershell.exe -> csc.exe",
+      "detail": "\\\"C:\\\\Windows\\\\Microsoft.NET\\\\Framework64\\\\v4.0.30319\\\\csc.exe\\\" /noconfig /fullpaths @\\\"C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\2zwmknnn.cmdline\\\"",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> csc.exe) có dấu hiệu bất thường."
+    },
+    {
+      "step": 14,
+      "timestamp": "2026-12-28 03:19:31",
+      "time": "03:19:31",
+      "doc_id": "qvkouaIBahXrnGUEkTKr",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\2zwmknnn.cmdline",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 15,
+      "timestamp": "2026-12-28 03:19:31",
+      "time": "03:19:31",
+      "doc_id": "q_kouaIBahXrnGUEkTKr",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 60,
+      "label": "ID11 (csc.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\2zwmknnn.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 16,
+      "timestamp": "2026-12-28 03:24:43",
+      "time": "03:24:43",
+      "doc_id": "vfktuaIBahXrnGUEVDLl",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_mdtpjhog.wfb.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 17,
+      "timestamp": "2026-12-28 03:24:51",
+      "time": "03:24:51",
+      "doc_id": "v_ktuaIBahXrnGUEdDIp",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 18,
+      "timestamp": "2026-12-28 03:24:51",
+      "time": "03:24:51",
+      "doc_id": "wPktuaIBahXrnGUEdDIp",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 19,
+      "timestamp": "2026-12-28 03:26:49",
+      "time": "03:26:49",
+      "doc_id": "yPkvuaIBahXrnGUESTIH",
+      "event_id": "11",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_44ejqjxs.tqs.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 20,
+      "timestamp": "2026-12-28 03:26:51",
+      "time": "03:26:51",
+      "doc_id": "yfkvuaIBahXrnGUESTIH",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user TTT",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 21,
+      "timestamp": "2026-12-28 03:26:51",
+      "time": "03:26:51",
+      "doc_id": "yvkvuaIBahXrnGUESTIH",
+      "event_id": "1",
+      "agent": "Remote-PC-002",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user TTT",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    }
+  ]
+}

@@ -1,28 +1,176 @@
 {
-  "run_timestamp": "2026-12-27 15:50:34 +0700",
+  "run_timestamp": "2026-12-28 05:47:34 +0700",
   "query_metadata": {
     "index_pattern": "wazuh-alerts-*",
     "filter": "rule.groups: sysmon",
     "window_hours": 24,
-    "time_from": "2026-12-26 15:50:34 +0700",
-    "time_to": "2026-12-27 15:50:34 +0700",
-    "total_records_analyzed": 0
+    "time_from": "2026-12-27 05:47:34 +0700",
+    "time_to": "2026-12-28 05:47:34 +0700",
+    "total_records_analyzed": 871
   },
   "telemetry_breakdown": {
-    "by_agent": {},
-    "by_event_id": {},
+    "by_agent": {
+      "Win10": 409,
+      "Remote-PC-002": 462
+    },
+    "by_event_id": {
+      "11": 381,
+      "1": 393,
+      "13": 97
+    },
     "confidence": {
-      "score": 35,
-      "level": "THẤP",
+      "score": 55,
+      "level": "TRUNG BÌNH",
       "notes": [
         "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
-        "Thiếu sự kiện Sysmon ID 11 (Tạo hoặc ghi đè tệp) và ID 13 (Thay đổi giá trị Registry) — chưa thấy hành vi cài cắm tự khởi động",
         "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
       ]
     }
   },
-  "monitored_agents": {},
+  "monitored_agents": {
+    "Win10": {
+      "agent": "Win10",
+      "agent_id": "001",
+      "agent_ip": "192.168.164.150",
+      "event_count": 409,
+      "last_seen": "2026-12-28 05:47:23",
+      "event_ids": [
+        "1",
+        "11",
+        "13"
+      ],
+      "users": [
+        "WIN10\\\\Admin"
+      ],
+      "user_sessions": {
+        "WIN10\\\\Admin": {
+          "user": "WIN10\\\\Admin",
+          "role": "ADMIN",
+          "last_seen": "2026-12-28 05:44:20",
+          "first_seen": "2026-12-28 02:29:00",
+          "logon_id": "",
+          "event_count": 114
+        }
+      }
+    },
+    "Remote-PC-002": {
+      "agent": "Remote-PC-002",
+      "agent_id": "002",
+      "agent_ip": "192.168.64.130",
+      "event_count": 462,
+      "last_seen": "2026-12-28 04:52:46",
+      "event_ids": [
+        "1",
+        "11",
+        "13"
+      ],
+      "users": [
+        "WIN10\\\\TTT",
+        "WIN10\\\\Admin"
+      ],
+      "user_sessions": {
+        "WIN10\\\\TTT": {
+          "user": "WIN10\\\\TTT",
+          "role": "STANDARD_USER",
+          "last_seen": "2026-12-28 04:48:32",
+          "first_seen": "2026-12-28 02:27:10",
+          "logon_id": "",
+          "event_count": 41
+        },
+        "WIN10\\\\Admin": {
+          "user": "WIN10\\\\Admin",
+          "role": "ADMIN",
+          "last_seen": "2026-12-28 03:26:51",
+          "first_seen": "2026-12-28 02:50:36",
+          "logon_id": "0x1ddf5c",
+          "event_count": 21
+        }
+      }
+    }
+  },
   "cases_index_file": "data/cases/cases_index.json",
-  "saved_case_files": [],
-  "benign_control_samples": []
+  "saved_case_files": [
+    "data/cases/CASE-1873C3_Remote-PC-002_WIN10_TTT.txt",
+    "data/cases/CASE-6CDA61_Remote-PC-002_WIN10_Admin.txt",
+    "data/cases/CASE-0AD996_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+    "data/cases/CASE-74DFB0_Win10_WIN10_Admin.txt",
+    "data/cases/CASE-11EB31_Remote-PC-002_WIN10_TTT.txt",
+    "data/cases/CASE-D3B16E_Remote-PC-002_WIN10_TTT.txt",
+    "data/cases/CASE-8A91A8_Win10_WIN10_Admin.txt",
+    "data/cases/CASE-88ABC5_Win10_WIN10_Admin.txt",
+    "data/cases/CASE-32C261_Win10_NT_AUTHORITY_SYSTEM.txt",
+    "data/cases/CASE-7B8573_Win10_WIN10_Admin.txt",
+    "data/cases/CASE-063E8D_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+    "data/cases/CASE-063E8D_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+    "data/cases/CASE-063E8D_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+    "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+    "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+    "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+    "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+    "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+    "data/cases/CASE-7B4DFB_Remote-PC-002_NT_AUTHORITY_SYSTEM.txt",
+    "data/cases/CASE-15CDDB_Remote-PC-002_WIN10_TTT.txt"
+  ],
+  "benign_control_samples": [
+    {
+      "doc_id": "CfmvuaIBahXrnGUE_TXR",
+      "timestamp": "2026-12-27T22:47:23.992Z",
+      "agent": "Win10",
+      "event_id": "11",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "parent": "unknown",
+      "image": "mousocoreworker.exe",
+      "command_line": "",
+      "target_object": "",
+      "target_filename": "C:\\\\Windows\\\\SoftwareDistribution\\\\Download\\\\0e81198876b8eb725cd93d1816536732\\\\Metadata\\\\fvereseal.dll"
+    },
+    {
+      "doc_id": "B_mvuaIBahXrnGUE_TXR",
+      "timestamp": "2026-12-27T22:47:23.964Z",
+      "agent": "Win10",
+      "event_id": "11",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "parent": "unknown",
+      "image": "mousocoreworker.exe",
+      "command_line": "",
+      "target_object": "",
+      "target_filename": "C:\\\\Windows\\\\SoftwareDistribution\\\\Download\\\\0e81198876b8eb725cd93d1816536732\\\\Metadata\\\\ReserveManager.dll"
+    },
+    {
+      "doc_id": "BvmvuaIBahXrnGUE_TXR",
+      "timestamp": "2026-12-27T22:47:23.949Z",
+      "agent": "Win10",
+      "event_id": "11",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "parent": "unknown",
+      "image": "mousocoreworker.exe",
+      "command_line": "",
+      "target_object": "",
+      "target_filename": "C:\\\\Windows\\\\SoftwareDistribution\\\\Download\\\\0e81198876b8eb725cd93d1816536732\\\\Metadata\\\\TurboStack.dll"
+    },
+    {
+      "doc_id": "-vmtuaIBahXrnGUEKTSh",
+      "timestamp": "2026-12-27T22:44:20.603Z",
+      "agent": "Win10",
+      "event_id": "11",
+      "user": "WIN10\\\\Admin",
+      "parent": "unknown",
+      "image": "cleanmgr.exe",
+      "command_line": "",
+      "target_object": "",
+      "target_filename": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\WimProvider.dll"
+    },
+    {
+      "doc_id": "-fmtuaIBahXrnGUEJTS0",
+      "timestamp": "2026-12-27T22:44:20.591Z",
+      "agent": "Win10",
+      "event_id": "11",
+      "user": "WIN10\\\\Admin",
+      "parent": "unknown",
+      "image": "cleanmgr.exe",
+      "command_line": "",
+      "target_object": "",
+      "target_filename": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\VhdProvider.dll"
+    }
+  ]
 }

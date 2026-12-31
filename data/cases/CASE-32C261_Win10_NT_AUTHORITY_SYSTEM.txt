@@ -1,0 +1,413 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-32C261
+========================================================================================
+  Mức độ ưu tiên : P1-KHẨN CẤP (Tổng điểm ưu tiên: 135)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-28 05:47:34 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Win10
+  • Tài khoản (User): NT AUTHORITY\\SYSTEM
+  • Khung thời gian : 2026-12-28 02:24:28  -->  2026-12-28 02:26:27 (kéo dài 118 giây)
+  • Tổng số bước    : 46 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh)
+  • Chuỗi chiến thuật: Tiến trình mới lạ -> Thực thi lệnh
+  • Mã kỹ thuật MITRE: T1059 (Thực thi qua Shell/Script)
+  • Nguồn phát hiện : K2-NovelProc (Hành vi K2: Tiến trình mới), K1-H1 (Giả thuyết H1: LOLBin/Lệnh)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 46 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Các bước diễn ra dồn dập trong 118 giây — phù hợp với kịch bản chạy bán tự động hoặc thao tác dán liên tiếp nhiều lệnh quản trị/khai thác.
+  • Suy luận liên kết : Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Cây tiến trình (ParentProcessGuid -> ProcessGuid).
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [NT AUTHORITY\\SYSTEM] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (46 bước liên tục): +100
+    - Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10
+    - Quyền hạn [Hệ thống / Dịch vụ]: +0
+    - Bằng chứng — ID 1 (Tạo tiến trình mới), kết hợp dấu hiệu kỹ thuật và lệch chuẩn hành vi: +15
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-28 02:24:28  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : svchost.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (svchost.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\SYSTEM32\\cmd.exe /c \"\"C:\\ProgramData\\Activation-Renewal\\Activation_task.cmd\" Task\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : NPn2uKIBahXrnGUERC_d
+
+  [Bước 2] Thời gian: 2026-12-28 02:24:36  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> fltmc.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> fltmc.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : fltmc
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Yvn2uKIBahXrnGUESC-L
+
+  [Bước 3] Thời gian: 2026-12-28 02:24:37  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ver
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : avn2uKIBahXrnGUESC-M
+
+  [Bước 4] Thời gian: 2026-12-28 02:24:37  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> find.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : find  /i \"\\Activation-Run_Once\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : a_n2uKIBahXrnGUESC-M
+
+  [Bước 5] Thời gian: 2026-12-28 02:24:43  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> wmic.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : wmic  path Win32_ComputerSystem get CreationClassName /value
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : cfn2uKIBahXrnGUEZy_s
+
+  [Bước 6] Thời gian: 2026-12-28 02:24:45  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> find.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : find  /i \"computersystem\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : dPn2uKIBahXrnGUEay_R
+
+  [Bước 7] Thời gian: 2026-12-28 02:24:54  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.zhuxiaole.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : gvn2uKIBahXrnGUEky8z
+
+  [Bước 8] Thời gian: 2026-12-28 02:24:56  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.zhuxiaole.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : h_n2uKIBahXrnGUEly8Z
+
+  [Bước 9] Thời gian: 2026-12-28 02:24:58  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment\" /v PROCESSOR_ARCHITECTURE
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : kvn2uKIBahXrnGUEmi_2
+
+  [Bước 10] Thời gian: 2026-12-28 02:24:58  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\" /f /v KeyManagementServicePort /t REG_SZ /d \"1688\"
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : k_n2uKIBahXrnGUEmi_2
+
+  [Bước 11] Thời gian: 2026-12-28 02:24:58  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\" /f /v KeyManagementServicePort /t REG_SZ /d \"1688\" /reg:32
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : lPn2uKIBahXrnGUEmi_2
+
+  [Bước 12] Thời gian: 2026-12-28 02:24:59  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\\0ff1ce15-a989-479d-af46-f275c6370663\" /f /v KeyManagementServicePort /t REG_SZ /d \"1
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : lfn2uKIBahXrnGUEoi-y
+
+  [Bước 13] Thời gian: 2026-12-28 02:24:59  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\\0ff1ce15-a989-479d-af46-f275c6370663\" /f /v KeyManagementServicePort /t REG_SZ /d \"1
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : lvn2uKIBahXrnGUEpi-e
+
+  [Bước 14] Thời gian: 2026-12-28 02:25:00  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\OfficeSoftwareProtectionPlatform\" /f /v KeyManagementServicePort /t REG_SZ /d \"1688\"
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : l_n2uKIBahXrnGUEpi-e
+
+  [Bước 15] Thời gian: 2026-12-28 02:25:01  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> net.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : net  start sppsvc /y
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : mvn2uKIBahXrnGUEri9t
+
+  [Bước 16] Thời gian: 2026-12-28 02:25:02  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : net.exe -> net1.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\net1  start sppsvc /y
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin)
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : m_n2uKIBahXrnGUEri9t
+
+  [Bước 17] Thời gian: 2026-12-28 02:25:02  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c \"wmic path SoftwareLicensingProduct where (ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f') get ID /VALUE\" 2&gt;nul
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : nPn2uKIBahXrnGUEri9t
+
+  [Bước 18] Thời gian: 2026-12-28 02:25:02  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> wmic.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : wmic  path SoftwareLicensingProduct where (ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f') get ID /VALUE
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : nfn2uKIBahXrnGUEri9t
+
+  [Bước 19] Thời gian: 2026-12-28 02:25:16  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c \"wmic path SoftwareLicensingProduct where (Name like '%%windows%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) get ID
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 3Pn2uKIBahXrnGUE5i8g
+
+  [Bước 20] Thời gian: 2026-12-28 02:25:16  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> wmic.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : wmic  path SoftwareLicensingProduct where (Name like '%%windows%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) get ID /VALUE
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 3fn2uKIBahXrnGUE5i8g
+
+  [Bước 21] Thời gian: 2026-12-28 02:25:18  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c \"wmic path SoftwareLicensingProduct where (Name like '%%office%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) get ID 
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 8Pn2uKIBahXrnGUE7S9P
+
+  [Bước 22] Thời gian: 2026-12-28 02:25:18  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> wmic.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : wmic  path SoftwareLicensingProduct where (Name like '%%office%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) get ID /VALUE
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 7_n2uKIBahXrnGUE7S9O
+
+  [Bước 23] Thời gian: 2026-12-28 02:25:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c \"wmic path OfficeSoftwareProtectionProduct where (Name like '%%office%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) 
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Afn2uKIBahXrnGUE8TCq
+
+  [Bước 24] Thời gian: 2026-12-28 02:25:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> wmic.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : wmic  path OfficeSoftwareProtectionProduct where (Name like '%%office%%' and Description like '%%KMSCLIENT%%' and PartialProductKey is not NULL) get ID /VALUE
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : APn2uKIBahXrnGUE8TCq
+
+  [Bước 25] Thời gian: 2026-12-28 02:25:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c \"wmic path SoftwareLicensingProduct where ID='2de67392-b7a7-462a-b1ca-108dd189f588' get GracePeriodRemaining /VALUE\" 2&gt;nul
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Avn2uKIBahXrnGUE8TCq
+
+  [Bước 26] Thời gian: 2026-12-28 02:25:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> wmic.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : wmic  path SoftwareLicensingProduct where ID='2de67392-b7a7-462a-b1ca-108dd189f588' get GracePeriodRemaining /VALUE
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : A_n2uKIBahXrnGUE9TDj
+
+  [Bước 27] Thời gian: 2026-12-28 02:25:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c \"wmic path SoftwareLicensingProduct where ID='2de67392-b7a7-462a-b1ca-108dd189f588' get Name /VALUE\" 2&gt;nul
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : KPn2uKIBahXrnGUE-TDU
+
+  [Bước 28] Thời gian: 2026-12-28 02:25:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> wmic.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : wmic  path SoftwareLicensingProduct where ID='2de67392-b7a7-462a-b1ca-108dd189f588' get Name /VALUE
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Kfn2uKIBahXrnGUE-TDU
+
+  [Bước 29] Thời gian: 2026-12-28 02:25:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -4 -n 1 kms.moeyuuko.top 2&gt;nul
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Kvn2uKIBahXrnGUE-TDU
+
+  [Bước 30] Thời gian: 2026-12-28 02:25:22  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -4 -n 1 kms.moeyuuko.top
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Pfn2uKIBahXrnGUE_TDk
+
+  [Bước 31] Thời gian: 2026-12-28 02:25:27  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\" /f /v KeyManagementServiceName /t REG_SZ /d \"23.226.136.46\"
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : efn3uKIBahXrnGUEETB4
+
+  [Bước 32] Thời gian: 2026-12-28 02:25:27  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\OfficeSoftwareProtectionPlatform\" /f /v KeyManagementServiceName /t REG_SZ /d \"23.226.136.46\"
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : evn3uKIBahXrnGUEETB5
+
+  [Bước 33] Thời gian: 2026-12-28 02:25:27  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\" /f /v KeyManagementServiceName /t REG_SZ /d \"23.226.136.46\" /reg:32
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : e_n3uKIBahXrnGUEETB5
+
+  [Bước 34] Thời gian: 2026-12-28 02:25:27  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\\0ff1ce15-a989-479d-af46-f275c6370663\" /f /v KeyManagementServiceName /t REG_SZ /d \"2
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : fPn3uKIBahXrnGUEETB5
+
+  [Bước 35] Thời gian: 2026-12-28 02:25:27  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> wmic.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : wmic  path SoftwareLicensingProduct where ID='2de67392-b7a7-462a-b1ca-108dd189f588' call Activate
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : ffn3uKIBahXrnGUEETB5
+
+  [Bước 36] Thời gian: 2026-12-28 02:25:27  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\\0ff1ce15-a989-479d-af46-f275c6370663\" /f /v KeyManagementServiceName /t REG_SZ /d \"2
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : fvn3uKIBahXrnGUEETB5
+
+  [Bước 37] Thời gian: 2026-12-28 02:26:00  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -4 -n 1 kms.moeyuuko.com 2&gt;nul
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : x_n3uKIBahXrnGUEpjBQ
+
+  [Bước 38] Thời gian: 2026-12-28 02:26:02  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -4 -n 1 kms.moeyuuko.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : yvn3uKIBahXrnGUEpjBQ
+
+  [Bước 39] Thời gian: 2026-12-28 02:26:02  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\" /f /v KeyManagementServiceName /t REG_SZ /d \"158.178.234.166\"
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : y_n3uKIBahXrnGUEpjBQ
+
+  [Bước 40] Thời gian: 2026-12-28 02:26:02  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\OfficeSoftwareProtectionPlatform\" /f /v KeyManagementServiceName /t REG_SZ /d \"158.178.234.166\"
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : zPn3uKIBahXrnGUEpjBQ
+
+  [Bước 41] Thời gian: 2026-12-28 02:26:02  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\\0ff1ce15-a989-479d-af46-f275c6370663\" /f /v KeyManagementServiceName /t REG_SZ /d \"1
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : zfn3uKIBahXrnGUEpjBQ
+
+  [Bước 42] Thời gian: 2026-12-28 02:26:02  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\" /f /v KeyManagementServiceName /t REG_SZ /d \"158.178.234.166\" /reg:32
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : zvn3uKIBahXrnGUEpjBQ
+
+  [Bước 43] Thời gian: 2026-12-28 02:26:03  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> reg.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> reg.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : reg  add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SoftwareProtectionPlatform\\0ff1ce15-a989-479d-af46-f275c6370663\" /f /v KeyManagementServiceName /t REG_SZ /d \"1
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : z_n3uKIBahXrnGUEpjBQ
+
+  [Bước 44] Thời gian: 2026-12-28 02:26:03  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> wmic.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : wmic  path SoftwareLicensingProduct where ID='2de67392-b7a7-462a-b1ca-108dd189f588' call Activate
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 0Pn3uKIBahXrnGUEpjBQ
+
+  [Bước 45] Thời gian: 2026-12-28 02:26:23  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c \"wmic path SoftwareLicensingProduct where ID='2de67392-b7a7-462a-b1ca-108dd189f588' get GracePeriodRemaining /VALUE\" 2&gt;nul
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 9vn3uKIBahXrnGUE8DCl
+
+  [Bước 46] Thời gian: 2026-12-28 02:26:27  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> wmic.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : wmic  path SoftwareLicensingProduct where ID='2de67392-b7a7-462a-b1ca-108dd189f588' get GracePeriodRemaining /VALUE
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 9_n3uKIBahXrnGUE_DBm
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Đối chiếu dòng lệnh gốc trên máy trạm và xác nhận kết quả bằng công cụ validate_case.py.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-32C261 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-32C261 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-32C261 TRUE_POSITIVE --note "Ly do"
+========================================================================================

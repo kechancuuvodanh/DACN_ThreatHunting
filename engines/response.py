@@ -324,8 +324,13 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
     active_hosts, active_host_users, _, restored_host_ts, restored_host_user_ts = _get_active_and_restored_index()
     can_lock_u, _ = _can_lock_account(user)
 
+    is_priv_review = (role in {"ADMIN", "SYSTEM"}) and (
+        (role == "ADMIN" and not AUTO_RESPONSE_CONFIG.get("admin_auto_contain", False))
+        or (role == "SYSTEM" and not AUTO_RESPONSE_CONFIG.get("system_auto_contain", False))
+    )
+
     if trigger_by == "AUTO":
-        if AUTO_RESPONSE_CONFIG.get("require_high_risk_k1_for_auto", True) and not has_k1_hr:
+        if AUTO_RESPONSE_CONFIG.get("require_high_risk_k1_for_auto", True) and not has_k1_hr and not is_priv_review:
             return {
                 "status": "SKIPPED_LOW_CONFIDENCE",
                 "case_id": cid,
@@ -341,7 +346,7 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
                 "user": user,
                 "actions_executed": [],
             }
-        if ag_norm in active_hosts and not can_lock_u:
+        if ag_norm in active_hosts and not can_lock_u and not is_priv_review:
             return {
                 "status": "SKIPPED_DUPLICATE",
                 "case_id": cid,
@@ -350,7 +355,7 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
                 "actions_executed": [],
             }
         case_ts = str(case_obj.get("last_seen") or case_obj.get("end_time") or case_obj.get("timestamp") or "")
-        ref_restored = restored_host_user_ts.get((ag_norm, us_norm)) or (restored_host_ts.get(ag_norm) if not can_lock_u else "")
+        ref_restored = restored_host_user_ts.get((ag_norm, us_norm)) or (restored_host_ts.get(ag_norm) if (not can_lock_u and not is_priv_review) else "")
         dt_case = _parse_ts_local(case_ts)
         dt_restored = _parse_ts_local(ref_restored)
         if dt_restored and dt_case and dt_case <= dt_restored:
@@ -384,6 +389,16 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
             approval_reason = "Không rõ tài khoản thực thi: chờ quản trị viên phê duyệt trước khi cô lập."
 
     if need_approval:
+        existing_rec = (state.get("cases") or {}).get(cid)
+        if existing_rec and existing_rec.get("status") == "PENDING_APPROVAL":
+            return existing_rec
+        for _k, _v in (state.get("cases") or {}).items():
+            if (
+                _v.get("status") == "PENDING_APPROVAL"
+                and _norm_target(_v.get("agent")) == ag_norm
+                and _norm_target(_v.get("user")) == us_norm
+            ):
+                return _v
         record = {
             "case_id": cid,
             "status": "PENDING_APPROVAL",
@@ -562,7 +577,9 @@ def run_auto_response(result, records):
         existing = state.get("cases", {}).get(cid)
         if existing and existing.get("status") != "RESTORED":
             continue
-        if c.get("priority_tier") not in trigger_tiers:
+        role = _resolve_role(c.get("user"))
+        allowed_tiers = (trigger_tiers | {"P2-CAO"}) if role in {"ADMIN", "SYSTEM"} else trigger_tiers
+        if c.get("priority_tier") not in allowed_tiers:
             continue
 
         meta = agent_meta.get(c["agent"], {})

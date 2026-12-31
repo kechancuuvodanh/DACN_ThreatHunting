@@ -647,14 +647,38 @@ class DashboardHandler(BaseHTTPRequestHandler):
             dossier = _read_json(jpath, {})
             subj = dossier.get("subject", {})
             prio = dossier.get("priority", {})
+            agent_name = subj.get("agent", "Unknown")
             case_obj = {
                 "case_id": case_id,
-                "agent": subj.get("agent", "Unknown"),
+                "agent": agent_name,
                 "user": subj.get("user", "N/A"),
                 "priority_tier": prio.get("tier", "P2-CAO"),
                 "priority_score": prio.get("score", 0),
             }
-            rec = execute_containment(case_obj, trigger_by="MANUAL_ADMIN")
+            resp_state = load_response_state() or {}
+            prev_rec = (resp_state.get("cases") or {}).get(case_id) or {}
+            agent_id = prev_rec.get("agent_id") or subj.get("agent_id") or "N/A"
+            agent_ip = prev_rec.get("agent_ip") or subj.get("agent_ip") or ""
+            if agent_id in {"", "N/A", None} or agent_ip in {"", "N/A", None}:
+                for _r in (resp_state.get("cases") or {}).values():
+                    if str(_r.get("agent") or "").lower() == str(agent_name).lower():
+                        if agent_id in {"", "N/A", None} and _r.get("agent_id") not in {"", "N/A", None}:
+                            agent_id = _r.get("agent_id")
+                        if agent_ip in {"", "N/A", None} and _r.get("agent_ip") not in {"", "N/A", None}:
+                            agent_ip = _r.get("agent_ip")
+            if agent_id in {"", "N/A", None} or agent_ip in {"", "N/A", None}:
+                _ev = _read_json(os.path.join(EVIDENCE_DIR, "latest_hunt_evidence.json"), {})
+                _ma = (_ev.get("monitored_agents") or {}).get(agent_name) or {}
+                if agent_id in {"", "N/A", None} and _ma.get("agent_id"):
+                    agent_id = _ma.get("agent_id")
+                if agent_ip in {"", "N/A", None} and (_ma.get("ip") or _ma.get("agent_ip")):
+                    agent_ip = _ma.get("ip") or _ma.get("agent_ip")
+            rec = execute_containment(
+                case_obj,
+                agent_id=agent_id,
+                agent_ip="" if agent_ip == "N/A" else agent_ip,
+                trigger_by="MANUAL_ADMIN",
+            )
             self._send_json({"ok": True, "response_record": rec})
             return
 

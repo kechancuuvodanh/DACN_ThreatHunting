@@ -1,0 +1,567 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-74DFB0
+========================================================================================
+  Mức độ ưu tiên : P1-KHẨN CẤP (Tổng điểm ưu tiên: 140)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-28 05:47:34 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Win10
+  • Tài khoản (User): WIN10\\Admin
+  • Khung thời gian : 2026-12-28 03:37:01  -->  2026-12-28 05:44:20 (kéo dài 7639 giây)
+  • Tổng số bước    : 65 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh), ID 11 (Tạo/ghi tệp tin)
+  • Chuỗi chiến thuật: Hoạt động ngoài giờ -> Tiến trình mới lạ -> Ghi tệp bất thường
+  • Mã kỹ thuật MITRE: T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script), T1105 (Tải/thả tệp công cụ)
+  • Nguồn phát hiện : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới), K2-NovelFile (Hành vi K2: Ghi tệp mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 65 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Nhịp độ thực thi rải rác trong 7639 giây (~127 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).
+  • Suy luận liên kết : Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.
+  • Suy luận liên kết : Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cây tiến trình (ParentProcessGuid -> ProcessGuid); Cùng ProcessGuid; Cùng phiên đăng nhập (LogonId 0x86c1d).
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (65 bước liên tục): +100
+    - Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10
+    - Quyền hạn [Quản trị viên]: +5
+    - Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp): +10
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +15
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-28 03:37:01  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_yr2od3w4.bmn.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : a_k4uaIBahXrnGUEtDMs
+
+  [Bước 2] Thời gian: 2026-12-28 03:37:07  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_qiyjmceo.fed.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : bPk4uaIBahXrnGUEtDMt
+
+  [Bước 3] Thời gian: 2026-12-28 03:37:08  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\Public\\TH_Admin_Stealth\\maint.bat
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : bfk4uaIBahXrnGUEtDMt
+
+  [Bước 4] Thời gian: 2026-12-28 03:37:09  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> whoami.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : whoami
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : bvk4uaIBahXrnGUEuDMU
+
+  [Bước 5] Thời gian: 2026-12-28 03:39:06  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_slnkvjjb.g22.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : cPk6uaIBahXrnGUEjDPl
+
+  [Bước 6] Thời gian: 2026-12-28 03:39:06  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\Public\\TH_Admin_Stealth\\maint.bat
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : cfk6uaIBahXrnGUEjDPl
+
+  [Bước 7] Thời gian: 2026-12-28 03:39:06  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> whoami.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : whoami
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : cvk6uaIBahXrnGUEjDPl
+
+  [Bước 8] Thời gian: 2026-12-28 04:49:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_cfq3emqz.4p0.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : QPl6uaIBahXrnGUE7DQm
+
+  [Bước 9] Thời gian: 2026-12-28 04:49:24  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\Public\\TH_Admin_Stealth\\maint.bat
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : Qfl6uaIBahXrnGUE7DQm
+
+  [Bước 10] Thời gian: 2026-12-28 04:49:25  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> whoami.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : whoami
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Qvl6uaIBahXrnGUE7DQm
+
+  [Bước 11] Thời gian: 2026-12-28 04:49:48  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_c0vl5o0t.vt2.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : Q_l7uaIBahXrnGUETTTT
+
+  [Bước 12] Thời gian: 2026-12-28 04:49:48  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\Public\\TH_Admin_Stealth\\maint.bat
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : RPl7uaIBahXrnGUETTTT
+
+  [Bước 13] Thời gian: 2026-12-28 04:49:48  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> whoami.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : whoami
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Rfl7uaIBahXrnGUETTTT
+
+  [Bước 14] Thời gian: 2026-12-28 04:55:41  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_rywlxrse.c0p.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : X_mAuaIBahXrnGUEuDTL
+
+  [Bước 15] Thời gian: 2026-12-28 04:55:41  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\Public\\TH_Admin_Stealth\\maint.bat
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : YPmAuaIBahXrnGUEuDTL
+
+  [Bước 16] Thời gian: 2026-12-28 04:55:41  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> whoami.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : whoami
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : YfmAuaIBahXrnGUEuDTL
+
+  [Bước 17] Thời gian: 2026-12-28 05:01:39  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_jtmlw14z.j43.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : e_mGuaIBahXrnGUEKzSY
+
+  [Bước 18] Thời gian: 2026-12-28 05:01:39  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\Public\\TH_Admin_Stealth\\maint.bat
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : fPmGuaIBahXrnGUEKzSY
+
+  [Bước 19] Thời gian: 2026-12-28 05:01:39  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> whoami.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : whoami
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : ffmGuaIBahXrnGUEKzSY
+
+  [Bước 20] Thời gian: 2026-12-28 05:14:50  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Program Files (x86)\\ossec-agent\\active-response\\bin\\th-isolate-lan.cmd
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng ProgramFiles; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : lvmSuaIBahXrnGUEOTTp
+
+  [Bước 21] Thời gian: 2026-12-28 05:14:50  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Program Files (x86)\\ossec-agent\\active-response\\bin\\th-restore-host.cmd
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng ProgramFiles; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : l_mSuaIBahXrnGUEOTTp
+
+  [Bước 22] Thời gian: 2026-12-28 05:18:41  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_3ytgqrgc.ouu.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : n_mVuaIBahXrnGUExDRI
+
+  [Bước 23] Thời gian: 2026-12-28 05:20:08  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_aeqg2yag.fjv.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : ovmXuaIBahXrnGUEEDRs
+
+  [Bước 24] Thời gian: 2026-12-28 05:20:08  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\Public\\TH_Admin_Stealth\\maint.bat
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : o_mXuaIBahXrnGUEEDRs
+
+  [Bước 25] Thời gian: 2026-12-28 05:20:08  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> whoami.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : whoami
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : pPmXuaIBahXrnGUEEDRs
+
+  [Bước 26] Thời gian: 2026-12-28 05:20:34  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_o2lq00vk.uj4.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : pvmXuaIBahXrnGUEcjQF
+
+  [Bước 27] Thời gian: 2026-12-28 05:20:34  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\Public\\TH_Admin_Stealth\\maint.bat
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : p_mXuaIBahXrnGUEcjQF
+
+  [Bước 28] Thời gian: 2026-12-28 05:20:34  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> whoami.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : whoami
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : qPmXuaIBahXrnGUEcjQF
+
+  [Bước 29] Thời gian: 2026-12-28 05:23:46  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_yybtjomz.mf1.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : svmauaIBahXrnGUEazTo
+
+  [Bước 30] Thời gian: 2026-12-28 05:25:35  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> net.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\system32\\net.exe\" user Admin
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : tfmcuaIBahXrnGUEBjQj
+
+  [Bước 31] Thời gian: 2026-12-28 05:25:35  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : net.exe -> net1.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\net1 user Admin
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : tvmcuaIBahXrnGUEBjQk
+
+  [Bước 32] Thời gian: 2026-12-28 05:32:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_mdjrpq2b.5uf.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : vvmiuaIBahXrnGUEKDSt
+
+  [Bước 33] Thời gian: 2026-12-28 05:32:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\Public\\TH_Admin_Stealth\\maint.bat
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : v_miuaIBahXrnGUEKDSu
+
+  [Bước 34] Thời gian: 2026-12-28 05:32:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> whoami.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : whoami
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : wPmiuaIBahXrnGUEKDSu
+
+  [Bước 35] Thời gian: 2026-12-28 05:37:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\__PSScriptPolicyTest_re2x4j0j.unk.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : x_mmuaIBahXrnGUE7zSU
+
+  [Bước 36] Thời gian: 2026-12-28 05:37:25  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp.
+    • Nội dung gốc (Raw) : C:\\Users\\Public\\TH_Admin_Stealth\\maint.bat
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : yPmmuaIBahXrnGUE7zSU
+
+  [Bước 37] Thời gian: 2026-12-28 05:37:25  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> whoami.exe
+    • Diễn giải hành động: Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy.
+    • Nội dung gốc (Raw) : whoami
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : yfmmuaIBahXrnGUE7zSU
+
+  [Bước 38] Thời gian: 2026-12-28 05:39:57  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> net.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\system32\\net.exe\" user Admin
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 1PmpuaIBahXrnGUEOTSb
+
+  [Bước 39] Thời gian: 2026-12-28 05:39:57  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : net.exe -> net1.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\net1 user Admin
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Tài khoản ADMIN chạy ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 1fmpuaIBahXrnGUEOTSb
+
+  [Bước 40] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\AppxProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 4fmtuaIBahXrnGUEITTP
+
+  [Bước 41] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\AssocProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 4vmtuaIBahXrnGUEITTP
+
+  [Bước 42] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\CbsProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 4_mtuaIBahXrnGUEITTP
+
+  [Bước 43] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\DismCore.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 5PmtuaIBahXrnGUEITTP
+
+  [Bước 44] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\DismCorePS.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 5fmtuaIBahXrnGUEITTP
+
+  [Bước 45] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\DismHost.exe
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 5vmtuaIBahXrnGUEITTP
+
+  [Bước 46] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\DismProv.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 5_mtuaIBahXrnGUEITTP
+
+  [Bước 47] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\DmiProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 6PmtuaIBahXrnGUEITTP
+
+  [Bước 48] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\FfuProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 6fmtuaIBahXrnGUEITTP
+
+  [Bước 49] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\FolderProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 6vmtuaIBahXrnGUEITTP
+
+  [Bước 50] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\GenericProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 6_mtuaIBahXrnGUEITTP
+
+  [Bước 51] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\IBSProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 7PmtuaIBahXrnGUEITTR
+
+  [Bước 52] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\ImagingProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 7fmtuaIBahXrnGUEITTR
+
+  [Bước 53] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\IntlProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 7vmtuaIBahXrnGUEITTR
+
+  [Bước 54] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\LogProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 7_mtuaIBahXrnGUEITTR
+
+  [Bước 55] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\MsiProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 8PmtuaIBahXrnGUEITTR
+
+  [Bước 56] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\OfflineSetupProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 8fmtuaIBahXrnGUEITTR
+
+  [Bước 57] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\OSProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 8vmtuaIBahXrnGUEITTR
+
+  [Bước 58] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\ProvProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 8_mtuaIBahXrnGUEITTR
+
+  [Bước 59] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\SetupPlatformProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 9PmtuaIBahXrnGUEITTR
+
+  [Bước 60] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\SmiProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 9fmtuaIBahXrnGUEITTR
+
+  [Bước 61] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\SysprepProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 9vmtuaIBahXrnGUEJTS0
+
+  [Bước 62] Thời gian: 2026-12-28 05:44:19  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\TransmogProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : 9_mtuaIBahXrnGUEJTS0
+
+  [Bước 63] Thời gian: 2026-12-28 05:44:20  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\UnattendProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : -PmtuaIBahXrnGUEJTS0
+
+  [Bước 64] Thời gian: 2026-12-28 05:44:20  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\VhdProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : -fmtuaIBahXrnGUEJTS0
+
+  [Bước 65] Thời gian: 2026-12-28 05:44:20  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (cleanmgr.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\Admin\\AppData\\Local\\Temp\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\WimProvider.dll
+    • Lý do đưa vào hồ sơ: Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Lần đầu ghi tệp vào vùng Temp/Public; Người dùng tương tác ngoài giờ
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelFile (Hành vi K2: Ghi tệp mới) | T1078 (Dùng tài khoản hợp lệ bất thường), T1105 (Tải/thả tệp công cụ)
+    • Mã truy vết Wazuh  : -vmtuaIBahXrnGUEKTSh
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.
+  2. Xác minh trực tiếp với chủ tài khoản [WIN10\\Admin] về hoạt động ngoài giờ lúc 2026-12-28 03:37:01.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-74DFB0 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-74DFB0 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-74DFB0 TRUE_POSITIVE --note "Ly do"
+========================================================================================

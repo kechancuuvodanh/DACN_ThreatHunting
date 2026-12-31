@@ -1463,6 +1463,7 @@ function renderResponseTable(list) {
         network_zone: item.network_zone || "",
         zone_reason: item.zone_reason || "",
         active_items: [],
+        pending_items: [],
         restored_items: [],
         latest_ts: "",
       };
@@ -1476,6 +1477,8 @@ function renderResponseTable(list) {
 
     if (item.status === "ACTIVE_CONTAINMENT") {
       g.active_items.push(item);
+    } else if (item.status === "PENDING_APPROVAL") {
+      g.pending_items.push(item);
     } else {
       g.restored_items.push(item);
     }
@@ -1484,9 +1487,14 @@ function renderResponseTable(list) {
   const groups = Object.values(groupsMap);
   groups.forEach(g => {
     g.active_items.sort((a, b) => String(b.triggered_at || "").localeCompare(String(a.triggered_at || "")));
+    g.pending_items.sort((a, b) => String(b.triggered_at || "").localeCompare(String(a.triggered_at || "")));
     g.restored_items.sort((a, b) => String(b.restored_at || b.triggered_at || "").localeCompare(String(a.restored_at || a.triggered_at || "")));
   });
-  groups.sort((a, b) => (b.active_items.length > 0 ? 1 : 0) - (a.active_items.length > 0 ? 1 : 0) || String(b.latest_ts).localeCompare(String(a.latest_ts)));
+  groups.sort((a, b) =>
+    (b.active_items.length > 0 ? 2 : b.pending_items.length > 0 ? 1 : 0)
+    - (a.active_items.length > 0 ? 2 : a.pending_items.length > 0 ? 1 : 0)
+    || String(b.latest_ts).localeCompare(String(a.latest_ts))
+  );
 
   STATE.soarHostGroups = groupsMap;
   renderSoarTableFromState();
@@ -1899,10 +1907,50 @@ async function unlockCasesBatch(caseIds, targetLabel) {
   }
 }
 
+async function approveSafeCases(caseIds, targetLabel) {
+  const uniqueIds = [...new Set((caseIds || []).filter(Boolean))];
+  if (!uniqueIds.length) return;
+  const note = prompt(`Phê duyệt thao tác hợp lệ (không khóa) cho ${targetLabel}:`, "Quản trị viên phê duyệt hoạt động hợp lệ của tài khoản đặc quyền");
+  if (note === null) return;
+  for (const cid of uniqueIds) {
+    try {
+      await fetch("/api/response/rollback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ case_id: cid, note: note, admin_name: "Admin" })
+      });
+    } catch (e) {
+      console.error("Lỗi phê duyệt an toàn", cid, e);
+    }
+  }
+  if (typeof loadOverview === "function") await loadOverview();
+  if (typeof closeHostModal === "function") closeHostModal();
+}
+
+async function isolatePendingCases(caseIds, targetLabel) {
+  const uniqueIds = [...new Set((caseIds || []).filter(Boolean))];
+  if (!uniqueIds.length) return;
+  const ok = confirm(`Xác nhận phát hiện tấn công và thực thi CÔ LẬP ngay cho ${targetLabel} (${uniqueIds.length} hồ sơ)?`);
+  if (!ok) return;
+  for (const cid of uniqueIds) {
+    try {
+      await fetch("/api/response/trigger", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ case_id: cid })
+      });
+    } catch (e) {
+      console.error("Lỗi cô lập", cid, e);
+    }
+  }
+  if (typeof loadOverview === "function") await loadOverview();
+  if (typeof closeHostModal === "function") closeHostModal();
+}
+
 function renderSoarTableFromState() {
   const groups = Object.values(STATE.soarHostGroups || {});
-  const activeGroups = groups.filter(g => g.active_items.length > 0);
-  const historyGroups = groups.filter(g => g.active_items.length === 0 && g.restored_items.length > 0);
+  const activeGroups = groups.filter(g => g.active_items.length > 0 || (g.pending_items || []).length > 0);
+  const historyGroups = groups.filter(g => g.active_items.length === 0 && (g.pending_items || []).length === 0 && g.restored_items.length > 0);
 
   const tabAct = document.getElementById("soarTabActive");
   const tabHis = document.getElementById("soarTabHistory");
@@ -1929,26 +1977,77 @@ function renderSoarTableFromState() {
 
   tbody.innerHTML = list.map(g => {
     const isLocked = g.active_items.length > 0;
-    const stBadge = isLocked
-      ? `<span class="badge b-p1">ĐANG KHÓA / CÔ LẬP</span>`
-      : `<span class="badge b-ok">ĐÃ KHÔI PHỤC</span>`;
+    const pendItems = g.pending_items || [];
+    const hasPending = pendItems.length > 0;
+    const latestPend = pendItems[0] || {};
+
+    let stBadge = `<span class="badge b-ok">ĐÃ KHÔI PHỤC</span>`;
+    if (isLocked && hasPending) {
+      stBadge = `<div style="display:flex;flex-direction:column;gap:4px;"><span class="badge b-p1">ĐANG KHÓA / CÔ LẬP</span><span class="badge b-pend">CHỜ PHÊ DUYỆT</span></div>`;
+    } else if (isLocked) {
+      stBadge = `<span class="badge b-p1">ĐANG KHÓA / CÔ LẬP</span>`;
+    } else if (hasPending) {
+      stBadge = `<span class="badge b-pend">CHỜ PHÊ DUYỆT</span>`;
+    }
 
     const activeUsers = [...new Set(g.active_items.map(x => x.user).filter(Boolean))];
-    const allUsers = [...new Set([...g.active_items, ...g.restored_items].map(x => x.user).filter(Boolean))];
-    const userSummary = isLocked
-      ? `<b>${activeUsers.length} tài khoản:</b> <span class="mono">${esc(activeUsers.join(", "))}</span>`
+    const allUsers = [...new Set([...g.active_items, ...pendItems, ...g.restored_items].map(x => x.user).filter(Boolean))];
+
+    const summaryParts = [];
+    if (isLocked) {
+      summaryParts.push(`<div><b>${activeUsers.length} tài khoản đang khóa:</b> <span class="mono">${esc(activeUsers.join(", "))}</span></div>`);
+    }
+    if (hasPending) {
+      const uniquePendByUser = [];
+      const seenPendU = new Set();
+      pendItems.forEach(x => {
+        const u = x.user || "N/A";
+        if (!seenPendU.has(u)) {
+          seenPendU.add(u);
+          uniquePendByUser.push(x);
+        }
+      });
+      const pendUsersHtml = uniquePendByUser.map(x => {
+        const cidLink = x.case_id
+          ? ` <a href="javascript:void(0)" class="mono" style="font-size:12px;color:#1d4ed8;text-decoration:underline;" onclick="event.stopPropagation();openCase('${esc(x.case_id)}')">(${esc(x.case_id)})</a>`
+          : "";
+        return `<span class="mono">${esc(x.user || "N/A")}</span>${cidLink}`;
+      }).join(", ");
+      const pendRoles = [...new Set(pendItems.map(x => String(x.user_role || "").toUpperCase()).filter(r => r === "ADMIN" || r === "SYSTEM"))];
+      const roleTag = pendRoles.length ? ` <span class="badge b-pend">${esc(pendRoles.join("/"))}</span>` : "";
+      const reasonTxt = latestPend.guardrail_note || "Phát hiện hành vi nghi ngờ trên tài khoản đặc quyền — không tự khóa, chờ quản trị viên xác minh.";
+      summaryParts.push(
+        `<div style="${isLocked ? 'margin-top:4px;' : ''}"><b>${uniquePendByUser.length} tài khoản:</b> ${pendUsersHtml}${roleTag}</div>` +
+        `<div style="font-size:12px;color:var(--muted);margin-top:3px;">Lý do: ${esc(reasonTxt)}</div>`
+      );
+    }
+    const userSummary = summaryParts.length
+      ? summaryParts.join("")
       : `<span style="color:var(--muted);">Đã mở khóa (${allUsers.length} tài khoản • ${g.restored_items.length} hồ sơ)</span>`;
 
     const activeCaseIds = JSON.stringify(g.active_items.map(x => x.case_id)).replace(/"/g, "'");
-    const actionBtns = isLocked
-      ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
-           <button onclick="event.stopPropagation();openHostControl('${esc(g.agent)}','response')">Điều khiển</button>
-           <button class="btn-unlock" onclick="event.stopPropagation();unlockCasesBatch(${activeCaseIds}, '${esc(g.agent)}')">Mở khóa tất cả</button>
-         </div>`
-      : `<button onclick="event.stopPropagation();openHostControl('${esc(g.agent)}','response')">Xem lịch sử</button>`;
+    const pendCaseIds = JSON.stringify(pendItems.map(x => x.case_id)).replace(/"/g, "'");
+
+    let actionBtns = `<button onclick="event.stopPropagation();openHostControl('${esc(g.agent)}','response')">Xem lịch sử</button>`;
+    if (isLocked || hasPending) {
+      const btns = [];
+      if (isLocked) {
+        btns.push(`<button onclick="event.stopPropagation();openHostControl('${esc(g.agent)}','response')">Điều khiển</button>`);
+        btns.push(`<button class="btn-unlock" onclick="event.stopPropagation();unlockCasesBatch(${activeCaseIds}, '${esc(g.agent)}')">Mở khóa tất cả</button>`);
+      }
+      if (hasPending) {
+        btns.push(`<button onclick="event.stopPropagation();approveSafeCases(${pendCaseIds}, '${esc(g.agent)}')">Phê duyệt</button>`);
+        btns.push(`<button onclick="event.stopPropagation();isolatePendingCases(${pendCaseIds}, '${esc(g.agent)}')">Cô lập</button>`);
+      }
+      actionBtns = `<div style="display:flex;gap:6px;flex-wrap:wrap;">${btns.join("")}</div>`;
+    }
+
+    const rowOnClick = (!isLocked && hasPending && latestPend.case_id)
+      ? `openCase('${esc(latestPend.case_id)}')`
+      : `openHostControl('${esc(g.agent)}','response')`;
 
     return `
-      <tr style="cursor:pointer;" onclick="openHostControl('${esc(g.agent)}','response')">
+      <tr style="cursor:pointer;" onclick="${rowOnClick}">
         <td>${stBadge}</td>
         <td>
           <div style="font-weight:700;">${esc(g.agent)}</div>
@@ -1970,7 +2069,7 @@ function openSoarHostModal(agentName) {
 
 function openHostModal(agentName) {
   const g = (STATE.soarHostGroups || {})[agentName];
-  const defaultTab = (g && g.active_items && g.active_items.length) ? "response" : "info";
+  const defaultTab = (g && ((g.active_items && g.active_items.length) || (g.pending_items && g.pending_items.length))) ? "response" : "info";
   openHostControl(agentName, defaultTab);
 }
 
@@ -1995,7 +2094,7 @@ function openHostControl(agentName, tabName) {
   const g = (STATE.soarHostGroups || {})[agentName] || {
     agent: agentName, agent_ip: h.agent_ip, agent_id: h.agent_id,
     network_zone: h.network_zone, zone_reason: h.zone_reason,
-    active_items: [], restored_items: []
+    active_items: [], pending_items: [], restored_items: []
   };
   const hostCases = (STATE.cases || []).filter(c => c.agent === agentName);
 
@@ -2063,7 +2162,53 @@ function openHostControl(agentName, tabName) {
          </div>`
       : "";
 
+    const modalPendItems = g.pending_items || [];
+    const pendByUser = {};
+    modalPendItems.forEach(it => {
+      const u = it.user || "N/A";
+      if (!pendByUser[u]) {
+        pendByUser[u] = {
+          user: u,
+          role: String(it.user_role || "").toUpperCase(),
+          caseIds: [],
+          latestCase: it.case_id,
+          latest: it.triggered_at || "",
+          note: it.guardrail_note || ""
+        };
+      }
+      pendByUser[u].caseIds.push(it.case_id);
+      if ((it.triggered_at || "") >= pendByUser[u].latest) {
+        pendByUser[u].latest = it.triggered_at || "";
+        pendByUser[u].latestCase = it.case_id;
+        if (it.guardrail_note) pendByUser[u].note = it.guardrail_note;
+      }
+    });
+
+    const pendingHtml = Object.values(pendByUser).length
+      ? `<div class="box-section">
+           <h3>Tài khoản đặc quyền chờ phê duyệt (${Object.values(pendByUser).length})</h3>
+           ${Object.values(pendByUser).map(pObj => {
+             const idsJson = JSON.stringify(pObj.caseIds).replace(/"/g, "'");
+             const safeLabel = esc(pObj.user).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+             const isPriv = (pObj.role === "ADMIN" || pObj.role === "SYSTEM");
+             return `
+               <div class="hc-row-box">
+                 <div>
+                   <div class="mono" style="font-weight:700;font-size:14px;">${esc(pObj.user)} ${isPriv ? `<span class="badge b-pend">${esc(pObj.role)}</span>` : ""}</div>
+                   <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Hồ sơ: <a href="javascript:void(0)" class="mono" style="color:#1d4ed8;text-decoration:underline;" onclick="closeHostModal();openCase('${esc(pObj.latestCase)}')">${esc(pObj.latestCase)}</a> • Lúc: ${esc(pObj.latest)}</div>
+                   <div style="font-size:12.5px;color:#9a3412;margin-top:3px;">Lý do: ${esc(pObj.note || "Tài khoản đặc quyền: không tự động khóa — chờ quản trị viên xác minh.")}</div>
+                 </div>
+                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                   <button onclick="approveSafeCases(${idsJson}, '${safeLabel}')">Phê duyệt</button>
+                   <button onclick="isolatePendingCases(${idsJson}, '${safeLabel}')">Cô lập</button>
+                 </div>
+               </div>`;
+           }).join("")}
+         </div>`
+      : "";
+
     bodyHtml = `
+      ${pendingHtml}
       <div class="box-section">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div>

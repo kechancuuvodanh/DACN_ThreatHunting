@@ -1,0 +1,160 @@
+{
+  "case_id": "CASE-88ABC5",
+  "generated_at": "2026-12-28 05:47:34 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 140,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (3 bước liên tục): +100",
+      "Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10",
+      "Quyền hạn [Quản trị viên]: +5",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp): +10",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +15"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "WIN10\\\\Admin",
+    "start_time": "2026-12-28 04:33:43",
+    "end_time": "2026-12-28 04:33:44",
+    "duration_sec": 1
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 3 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Tốc độ rất nhanh (3 sự kiện trong 1 giây) — mang đặc trưng rõ rệt của kịch bản tự động hóa (script/mã độc) hơn là người dùng gõ tay từng lệnh.",
+    "causal_points": [
+      "Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.",
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cùng ProcessGuid."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Xác minh trực tiếp với chủ tài khoản [WIN10\\\\Admin] về hoạt động ngoài giờ lúc 2026-12-28 04:33:43."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\Admin] trên máy [Win10] thực hiện chuỗi 3 sự kiện liên tục trong 1s (04:33:43 -> 04:33:44), đi qua các pha: Hoạt động ngoài giờ -> nguồn phát hiện: K2-hoạt động ngoài giờ, K2-NovelProc.",
+    "event_count": 3,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)",
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-OffHours (Hành vi K2: Ngoài giờ)",
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)"
+    ],
+    "tactics": [
+      "Hoạt động ngoài giờ",
+      "Tiến trình mới lạ"
+    ],
+    "mitre_techniques": [
+      "T1078 (Dùng tài khoản hợp lệ bất thường)",
+      "T1059 (Thực thi qua Shell/Script)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cùng ProcessGuid"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-27 05:47:34 +0700",
+    "time_to": "2026-12-28 05:47:34 +0700",
+    "total_records_analyzed": 871
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-28 04:33:43",
+      "time": "04:33:43",
+      "doc_id": "yPlsuaIBahXrnGUEjzOO",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_d033y4ft.22i.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-28 04:33:43",
+      "time": "04:33:43",
+      "doc_id": "yflsuaIBahXrnGUEjzOP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\TH_Admin_Stealth\\\\maint.bat",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-28 04:33:44",
+      "time": "04:33:44",
+      "doc_id": "yvlsuaIBahXrnGUEjzOP",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    }
+  ]
+}

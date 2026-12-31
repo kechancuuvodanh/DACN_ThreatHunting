@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 17:07:56",
+  "updated_at": "2026-12-28 05:40:10",
   "cases": {
     "CASE-D4DE4B": {
       "case_id": "CASE-D4DE4B",
@@ -61,48 +61,6 @@
           "mode": "WAZUH_API",
           "ok": true,
           "detail": "HTTP 200: {\"data\": {\"affected_items\": [\"002\"], \"total_affected_items\": 1, \"total_failed_items\": 0, \"failed_items\": []}, \"message\": \"AR command was sent to all agents\", \"e"
-        }
-      ]
-    },
-    "CASE-45CF04": {
-      "case_id": "CASE-45CF04",
-      "status": "PENDING_APPROVAL",
-      "trigger_by": "AUTO",
-      "mode": "WAZUH_API",
-      "agent": "Win10",
-      "agent_id": "001",
-      "agent_ip": "192.168.164.150",
-      "user": "NT AUTHORITY\\\\SYSTEM",
-      "user_role": "SYSTEM",
-      "priority_tier": "P1-KHẨN CẤP",
-      "priority_score": 135,
-      "network_zone": "LAN_NOI_BO",
-      "zone_reason": "IP 192.168.164.150 thuộc lớp mạng quản trị 192.168.164.0/24",
-      "triggered_at": "2026-12-22 15:26:43",
-      "restored_at": null,
-      "restored_by": null,
-      "restore_note": "",
-      "guardrail_note": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh.",
-      "actions_executed": [],
-      "proposed_actions": [
-        {
-          "code": "LAN_ISOLATE_FIREWALL",
-          "title": "Cô lập mạng nội bộ (chặn SMB/RDP/Internet, giữ cổng Wazuh)",
-          "command": "netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound && netsh advfirewall firewall add rule name=\"TH_ALLOW_WAZUH\" dir=out action=allow remoteip=192.168.164.137"
-        }
-      ],
-      "rollback_plan": [
-        {
-          "code": "LAN_RESTORE_FIREWALL",
-          "title": "Mở lại kết nối mạng nội bộ & xóa luật cô lập",
-          "command": "netsh advfirewall firewall delete rule name=\"TH_ALLOW_WAZUH\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
-        }
-      ],
-      "dispatch_results": [
-        {
-          "mode": "GUARDRAIL",
-          "ok": true,
-          "detail": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh."
         }
       ]
     },
@@ -179,279 +137,9 @@
         }
       ]
     },
-    "CASE-87BCFF": {
-      "case_id": "CASE-87BCFF",
-      "status": "PENDING_APPROVAL",
-      "trigger_by": "AUTO",
-      "mode": "WAZUH_API",
-      "agent": "Win10",
-      "agent_id": "001",
-      "agent_ip": "192.168.164.150",
-      "user": "WIN10\\\\Admin",
-      "user_role": "ADMIN",
-      "priority_tier": "P1-KHẨN CẤP",
-      "priority_score": 150,
-      "network_zone": "LAN_NOI_BO",
-      "zone_reason": "IP 192.168.164.150 thuộc lớp mạng quản trị 192.168.164.0/24",
-      "triggered_at": "2026-12-22 15:54:46",
-      "restored_at": null,
-      "restored_by": null,
-      "restore_note": "",
-      "guardrail_note": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công.",
-      "actions_executed": [],
-      "proposed_actions": [
-        {
-          "code": "LAN_ISOLATE_FIREWALL",
-          "title": "Cô lập mạng nội bộ (chặn SMB/RDP/Internet, giữ cổng Wazuh)",
-          "command": "netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound && netsh advfirewall firewall add rule name=\"TH_ALLOW_WAZUH\" dir=out action=allow remoteip=192.168.164.137"
-        },
-        {
-          "code": "LOCK_WORKSTATION",
-          "title": "Khóa phiên màn hình máy trạm cục bộ",
-          "command": "rundll32.exe user32.dll,LockWorkStation"
-        },
-        {
-          "code": "DISABLE_LOCAL_USER",
-          "title": "Tạm khóa tài khoản nghi ngờ (admin)",
-          "command": "net user \"admin\" /active:no"
-        }
-      ],
-      "rollback_plan": [
-        {
-          "code": "LAN_RESTORE_FIREWALL",
-          "title": "Mở lại kết nối mạng nội bộ & xóa luật cô lập",
-          "command": "netsh advfirewall firewall delete rule name=\"TH_ALLOW_WAZUH\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
-        },
-        {
-          "code": "ENABLE_LOCAL_USER",
-          "title": "Mở khóa lại tài khoản (admin)",
-          "command": "net user \"admin\" /active:yes"
-        }
-      ],
-      "dispatch_results": [
-        {
-          "mode": "GUARDRAIL",
-          "ok": true,
-          "detail": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công."
-        }
-      ]
-    },
-    "CASE-C2A7A7": {
-      "case_id": "CASE-C2A7A7",
-      "status": "PENDING_APPROVAL",
-      "trigger_by": "AUTO",
-      "mode": "WAZUH_API",
-      "agent": "Win10",
-      "agent_id": "001",
-      "agent_ip": "192.168.164.150",
-      "user": "WIN10\\\\Admin",
-      "user_role": "ADMIN",
-      "priority_tier": "P1-KHẨN CẤP",
-      "priority_score": 135,
-      "network_zone": "LAN_NOI_BO",
-      "zone_reason": "IP 192.168.164.150 thuộc lớp mạng quản trị 192.168.164.0/24",
-      "triggered_at": "2026-12-22 16:26:25",
-      "restored_at": null,
-      "restored_by": null,
-      "restore_note": "",
-      "guardrail_note": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công.",
-      "actions_executed": [],
-      "proposed_actions": [
-        {
-          "code": "LAN_ISOLATE_FIREWALL",
-          "title": "Cô lập mạng nội bộ (chặn SMB/RDP/Internet, giữ cổng Wazuh)",
-          "command": "netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound && netsh advfirewall firewall add rule name=\"TH_ALLOW_WAZUH\" dir=out action=allow remoteip=192.168.164.137"
-        },
-        {
-          "code": "LOCK_WORKSTATION",
-          "title": "Khóa phiên màn hình máy trạm cục bộ",
-          "command": "rundll32.exe user32.dll,LockWorkStation"
-        },
-        {
-          "code": "DISABLE_LOCAL_USER",
-          "title": "Tạm khóa tài khoản nghi ngờ (admin)",
-          "command": "net user \"admin\" /active:no"
-        }
-      ],
-      "rollback_plan": [
-        {
-          "code": "LAN_RESTORE_FIREWALL",
-          "title": "Mở lại kết nối mạng nội bộ & xóa luật cô lập",
-          "command": "netsh advfirewall firewall delete rule name=\"TH_ALLOW_WAZUH\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
-        },
-        {
-          "code": "ENABLE_LOCAL_USER",
-          "title": "Mở khóa lại tài khoản (admin)",
-          "command": "net user \"admin\" /active:yes"
-        }
-      ],
-      "dispatch_results": [
-        {
-          "mode": "GUARDRAIL",
-          "ok": true,
-          "detail": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công."
-        }
-      ]
-    },
-    "CASE-7F8020": {
-      "case_id": "CASE-7F8020",
-      "status": "PENDING_APPROVAL",
-      "trigger_by": "AUTO",
-      "mode": "WAZUH_API",
-      "agent": "Win10",
-      "agent_id": "001",
-      "agent_ip": "192.168.164.150",
-      "user": "WIN10\\\\Admin",
-      "user_role": "ADMIN",
-      "priority_tier": "P1-KHẨN CẤP",
-      "priority_score": 150,
-      "network_zone": "LAN_NOI_BO",
-      "zone_reason": "IP 192.168.164.150 thuộc lớp mạng quản trị 192.168.164.0/24",
-      "triggered_at": "2026-12-22 16:32:36",
-      "restored_at": null,
-      "restored_by": null,
-      "restore_note": "",
-      "guardrail_note": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công.",
-      "actions_executed": [],
-      "proposed_actions": [
-        {
-          "code": "LAN_ISOLATE_FIREWALL",
-          "title": "Cô lập mạng nội bộ (chặn SMB/RDP/Internet, giữ cổng Wazuh)",
-          "command": "netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound && netsh advfirewall firewall add rule name=\"TH_ALLOW_WAZUH\" dir=out action=allow remoteip=192.168.164.137"
-        },
-        {
-          "code": "LOCK_WORKSTATION",
-          "title": "Khóa phiên màn hình máy trạm cục bộ",
-          "command": "rundll32.exe user32.dll,LockWorkStation"
-        },
-        {
-          "code": "DISABLE_LOCAL_USER",
-          "title": "Tạm khóa tài khoản nghi ngờ (admin)",
-          "command": "net user \"admin\" /active:no"
-        }
-      ],
-      "rollback_plan": [
-        {
-          "code": "LAN_RESTORE_FIREWALL",
-          "title": "Mở lại kết nối mạng nội bộ & xóa luật cô lập",
-          "command": "netsh advfirewall firewall delete rule name=\"TH_ALLOW_WAZUH\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
-        },
-        {
-          "code": "ENABLE_LOCAL_USER",
-          "title": "Mở khóa lại tài khoản (admin)",
-          "command": "net user \"admin\" /active:yes"
-        }
-      ],
-      "dispatch_results": [
-        {
-          "mode": "GUARDRAIL",
-          "ok": true,
-          "detail": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công."
-        }
-      ]
-    },
-    "CASE-6AC066": {
-      "case_id": "CASE-6AC066",
-      "status": "PENDING_APPROVAL",
-      "trigger_by": "AUTO",
-      "mode": "WAZUH_API",
-      "agent": "Win10",
-      "agent_id": "001",
-      "agent_ip": "192.168.164.150",
-      "user": "NT AUTHORITY\\\\SYSTEM",
-      "user_role": "SYSTEM",
-      "priority_tier": "P1-KHẨN CẤP",
-      "priority_score": 135,
-      "network_zone": "LAN_NOI_BO",
-      "zone_reason": "IP 192.168.164.150 thuộc lớp mạng quản trị 192.168.164.0/24",
-      "triggered_at": "2026-12-22 16:36:14",
-      "restored_at": null,
-      "restored_by": null,
-      "restore_note": "",
-      "guardrail_note": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh.",
-      "actions_executed": [],
-      "proposed_actions": [
-        {
-          "code": "LAN_ISOLATE_FIREWALL",
-          "title": "Cô lập mạng nội bộ (chặn SMB/RDP/Internet, giữ cổng Wazuh)",
-          "command": "netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound && netsh advfirewall firewall add rule name=\"TH_ALLOW_WAZUH\" dir=out action=allow remoteip=192.168.164.137"
-        }
-      ],
-      "rollback_plan": [
-        {
-          "code": "LAN_RESTORE_FIREWALL",
-          "title": "Mở lại kết nối mạng nội bộ & xóa luật cô lập",
-          "command": "netsh advfirewall firewall delete rule name=\"TH_ALLOW_WAZUH\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
-        }
-      ],
-      "dispatch_results": [
-        {
-          "mode": "GUARDRAIL",
-          "ok": true,
-          "detail": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh."
-        }
-      ]
-    },
-    "CASE-DF36E2": {
-      "case_id": "CASE-DF36E2",
-      "status": "PENDING_APPROVAL",
-      "trigger_by": "AUTO",
-      "mode": "WAZUH_API",
-      "agent": "Win10",
-      "agent_id": "001",
-      "agent_ip": "192.168.164.150",
-      "user": "WIN10\\\\Admin",
-      "user_role": "ADMIN",
-      "priority_tier": "P1-KHẨN CẤP",
-      "priority_score": 105,
-      "network_zone": "LAN_NOI_BO",
-      "zone_reason": "IP 192.168.164.150 thuộc lớp mạng quản trị 192.168.164.0/24",
-      "triggered_at": "2026-12-22 16:55:17",
-      "restored_at": null,
-      "restored_by": null,
-      "restore_note": "",
-      "guardrail_note": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công.",
-      "actions_executed": [],
-      "proposed_actions": [
-        {
-          "code": "LAN_ISOLATE_FIREWALL",
-          "title": "Cô lập mạng nội bộ (chặn SMB/RDP/Internet, giữ cổng Wazuh)",
-          "command": "netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound && netsh advfirewall firewall add rule name=\"TH_ALLOW_WAZUH\" dir=out action=allow remoteip=192.168.164.137"
-        },
-        {
-          "code": "LOCK_WORKSTATION",
-          "title": "Khóa phiên màn hình máy trạm cục bộ",
-          "command": "rundll32.exe user32.dll,LockWorkStation"
-        },
-        {
-          "code": "DISABLE_LOCAL_USER",
-          "title": "Tạm khóa tài khoản nghi ngờ (admin)",
-          "command": "net user \"admin\" /active:no"
-        }
-      ],
-      "rollback_plan": [
-        {
-          "code": "LAN_RESTORE_FIREWALL",
-          "title": "Mở lại kết nối mạng nội bộ & xóa luật cô lập",
-          "command": "netsh advfirewall firewall delete rule name=\"TH_ALLOW_WAZUH\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
-        },
-        {
-          "code": "ENABLE_LOCAL_USER",
-          "title": "Mở khóa lại tài khoản (admin)",
-          "command": "net user \"admin\" /active:yes"
-        }
-      ],
-      "dispatch_results": [
-        {
-          "mode": "GUARDRAIL",
-          "ok": true,
-          "detail": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công."
-        }
-      ]
-    },
     "CASE-F670A4": {
       "case_id": "CASE-F670A4",
-      "status": "PENDING_APPROVAL",
+      "status": "RESTORED",
       "trigger_by": "AUTO",
       "mode": "WAZUH_API",
       "agent": "Remote-PC-002",
@@ -464,9 +152,9 @@
       "network_zone": "REMOTE_NGOAI_MANG",
       "zone_reason": "IP 192.168.64.130 nằm ngoài lớp mạng quản trị 192.168.164.0/24",
       "triggered_at": "2026-12-22 17:07:56",
-      "restored_at": null,
-      "restored_by": null,
-      "restore_note": "",
+      "restored_at": "2026-12-28 03:52:23",
+      "restored_by": "Admin",
+      "restore_note": "Quản trị viên xác nhận hoạt động hợp lệ, bỏ qua cảnh báo",
       "guardrail_note": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh.",
       "actions_executed": [],
       "proposed_actions": [
@@ -488,6 +176,617 @@
           "mode": "GUARDRAIL",
           "ok": true,
           "detail": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh."
+        }
+      ],
+      "restore_dispatch": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Hồ sơ đang chờ duyệt (chưa cô lập thực tế), đã đóng yêu cầu ứng phó."
+        }
+      ]
+    },
+    "CASE-0AD996": {
+      "case_id": "CASE-0AD996",
+      "status": "RESTORED",
+      "trigger_by": "AUTO",
+      "mode": "WAZUH_API",
+      "agent": "Remote-PC-002",
+      "agent_id": "002",
+      "agent_ip": "192.168.64.130",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "user_role": "SYSTEM",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 140,
+      "network_zone": "REMOTE_NGOAI_MANG",
+      "zone_reason": "IP 192.168.64.130 nằm ngoài lớp mạng quản trị 192.168.164.0/24",
+      "triggered_at": "2026-12-28 02:24:45",
+      "restored_at": "2026-12-28 03:52:23",
+      "restored_by": "Admin",
+      "restore_note": "Quản trị viên xác nhận hoạt động hợp lệ, bỏ qua cảnh báo",
+      "guardrail_note": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh.",
+      "actions_executed": [],
+      "proposed_actions": [
+        {
+          "code": "REMOTE_SAFE_ISOLATION",
+          "title": "Cô lập máy từ xa (chặn kết nối lạ, giữ tuyến quản trị Wazuh)",
+          "command": "netsh advfirewall firewall add rule name=\"TH_REMOTE_ALLOW_MGMT\" dir=out action=allow remoteip=192.168.164.137 && netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound"
+        }
+      ],
+      "rollback_plan": [
+        {
+          "code": "REMOTE_RESTORE_FIREWALL",
+          "title": "Khôi phục kết nối mạng cho máy Remote",
+          "command": "netsh advfirewall firewall delete rule name=\"TH_REMOTE_ALLOW_MGMT\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
+        }
+      ],
+      "dispatch_results": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh."
+        }
+      ],
+      "restore_dispatch": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Hồ sơ đang chờ duyệt (chưa cô lập thực tế), đã đóng yêu cầu ứng phó."
+        }
+      ]
+    },
+    "CASE-32C261": {
+      "case_id": "CASE-32C261",
+      "status": "RESTORED",
+      "trigger_by": "AUTO",
+      "mode": "WAZUH_API",
+      "agent": "Win10",
+      "agent_id": "001",
+      "agent_ip": "192.168.164.150",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "user_role": "SYSTEM",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 135,
+      "network_zone": "LAN_NOI_BO",
+      "zone_reason": "IP 192.168.164.150 thuộc lớp mạng quản trị 192.168.164.0/24",
+      "triggered_at": "2026-12-28 02:24:55",
+      "restored_at": "2026-12-28 04:38:53",
+      "restored_by": "Admin",
+      "restore_note": "Quản trị viên phê duyệt hoạt động hợp lệ của tài khoản đặc quyền",
+      "guardrail_note": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh.",
+      "actions_executed": [],
+      "proposed_actions": [
+        {
+          "code": "LAN_ISOLATE_FIREWALL",
+          "title": "Cô lập mạng nội bộ (chặn SMB/RDP/Internet, giữ cổng Wazuh)",
+          "command": "netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound && netsh advfirewall firewall add rule name=\"TH_ALLOW_WAZUH\" dir=out action=allow remoteip=192.168.164.137"
+        }
+      ],
+      "rollback_plan": [
+        {
+          "code": "LAN_RESTORE_FIREWALL",
+          "title": "Mở lại kết nối mạng nội bộ & xóa luật cô lập",
+          "command": "netsh advfirewall firewall delete rule name=\"TH_ALLOW_WAZUH\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
+        }
+      ],
+      "dispatch_results": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh."
+        }
+      ],
+      "restore_dispatch": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Hồ sơ đang chờ duyệt (chưa cô lập thực tế), đã đóng yêu cầu ứng phó."
+        }
+      ]
+    },
+    "CASE-6CDA61": {
+      "case_id": "CASE-6CDA61",
+      "status": "RESTORED",
+      "trigger_by": "AUTO",
+      "mode": "WAZUH_API",
+      "agent": "Remote-PC-002",
+      "agent_id": "002",
+      "agent_ip": "192.168.64.130",
+      "user": "WIN10\\\\Admin",
+      "user_role": "ADMIN",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 139,
+      "network_zone": "REMOTE_NGOAI_MANG",
+      "zone_reason": "IP 192.168.64.130 nằm ngoài lớp mạng quản trị 192.168.164.0/24",
+      "triggered_at": "2026-12-28 02:50:54",
+      "restored_at": "2026-12-28 03:52:22",
+      "restored_by": "Admin",
+      "restore_note": "Quản trị viên xác nhận hoạt động hợp lệ, bỏ qua cảnh báo",
+      "guardrail_note": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công.",
+      "actions_executed": [],
+      "proposed_actions": [
+        {
+          "code": "REMOTE_SAFE_ISOLATION",
+          "title": "Cô lập máy từ xa (chặn kết nối lạ, giữ tuyến quản trị Wazuh)",
+          "command": "netsh advfirewall firewall add rule name=\"TH_REMOTE_ALLOW_MGMT\" dir=out action=allow remoteip=192.168.164.137 && netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound"
+        },
+        {
+          "code": "REMOTE_TERMINATE_SESSION",
+          "title": "Ngắt phiên đăng nhập từ xa nhưng giữ dịch vụ giám sát chạy",
+          "command": "for /f \"skip=1 tokens=2\" %i in ('query session ^| findstr /i Active') do logoff %i"
+        },
+        {
+          "code": "RESTRICT_REMOTE_USER",
+          "title": "Tạm khóa tài khoản nghi ngờ (admin)",
+          "command": "net user \"admin\" /active:no"
+        }
+      ],
+      "rollback_plan": [
+        {
+          "code": "REMOTE_RESTORE_FIREWALL",
+          "title": "Khôi phục kết nối mạng cho máy Remote",
+          "command": "netsh advfirewall firewall delete rule name=\"TH_REMOTE_ALLOW_MGMT\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
+        },
+        {
+          "code": "RESTORE_REMOTE_USER",
+          "title": "Mở khóa lại tài khoản (admin)",
+          "command": "net user \"admin\" /active:yes"
+        }
+      ],
+      "dispatch_results": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công."
+        }
+      ],
+      "restore_dispatch": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Hồ sơ đang chờ duyệt (chưa cô lập thực tế), đã đóng yêu cầu ứng phó."
+        }
+      ]
+    },
+    "CASE-D3B16E": {
+      "case_id": "CASE-D3B16E",
+      "status": "RESTORED",
+      "trigger_by": "AUTO",
+      "mode": "WAZUH_API",
+      "agent": "Remote-PC-002",
+      "agent_id": "002",
+      "agent_ip": "192.168.64.130",
+      "user": "WIN10\\\\TTT",
+      "user_role": "STANDARD_USER",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 140,
+      "network_zone": "REMOTE_NGOAI_MANG",
+      "zone_reason": "IP 192.168.64.130 nằm ngoài lớp mạng quản trị 192.168.164.0/24",
+      "triggered_at": "2026-12-28 03:08:57",
+      "restored_at": "2026-12-28 03:30:18",
+      "restored_by": "Admin",
+      "restore_note": "Quản trị viên xác nhận an toàn, mở khóa và khôi phục",
+      "guardrail_note": null,
+      "actions_executed": [
+        {
+          "code": "REMOTE_SAFE_ISOLATION",
+          "title": "Cô lập máy từ xa (chặn kết nối lạ, giữ tuyến quản trị Wazuh)",
+          "command": "netsh advfirewall firewall add rule name=\"TH_REMOTE_ALLOW_MGMT\" dir=out action=allow remoteip=192.168.164.137 && netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound"
+        },
+        {
+          "code": "REMOTE_TERMINATE_SESSION",
+          "title": "Ngắt phiên đăng nhập từ xa nhưng giữ dịch vụ giám sát chạy",
+          "command": "for /f \"skip=1 tokens=2\" %i in ('query session ^| findstr /i Active') do logoff %i"
+        },
+        {
+          "code": "RESTRICT_REMOTE_USER",
+          "title": "Tạm khóa tài khoản nghi ngờ (ttt)",
+          "command": "net user \"ttt\" /active:no"
+        }
+      ],
+      "rollback_plan": [
+        {
+          "code": "REMOTE_RESTORE_FIREWALL",
+          "title": "Khôi phục kết nối mạng cho máy Remote",
+          "command": "netsh advfirewall firewall delete rule name=\"TH_REMOTE_ALLOW_MGMT\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
+        },
+        {
+          "code": "RESTORE_REMOTE_USER",
+          "title": "Mở khóa lại tài khoản (ttt)",
+          "command": "net user \"ttt\" /active:yes"
+        }
+      ],
+      "dispatch_results": [
+        {
+          "mode": "WAZUH_API",
+          "ok": true,
+          "detail": "HTTP 200: {\"data\": {\"affected_items\": [\"002\"], \"total_affected_items\": 1, \"total_failed_items\": 0, \"failed_items\": []}, \"message\": \"AR command was sent to all agents\", \"e"
+        },
+        {
+          "mode": "PERIMETER_IPTABLES",
+          "ok": true,
+          "detail": "Đã chặn cửa ngõ (iptables DROP) mọi kết nối từ 192.168.64.130"
+        }
+      ],
+      "restore_dispatch": [
+        {
+          "mode": "WAZUH_API",
+          "ok": true,
+          "detail": "HTTP 200: {\"data\": {\"affected_items\": [\"002\"], \"total_affected_items\": 1, \"total_failed_items\": 0, \"failed_items\": []}, \"message\": \"AR command was sent to all agents\", \"e"
+        },
+        {
+          "mode": "PERIMETER_IPTABLES",
+          "ok": true,
+          "detail": "Đã gỡ chặn cửa ngõ (iptables) cho 192.168.64.130"
+        }
+      ]
+    },
+    "CASE-063E8D": {
+      "case_id": "CASE-063E8D",
+      "status": "RESTORED",
+      "trigger_by": "AUTO",
+      "mode": "WAZUH_API",
+      "agent": "Remote-PC-002",
+      "agent_id": "002",
+      "agent_ip": "192.168.64.130",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "user_role": "SYSTEM",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 124,
+      "network_zone": "REMOTE_NGOAI_MANG",
+      "zone_reason": "IP 192.168.64.130 nằm ngoài lớp mạng quản trị 192.168.164.0/24",
+      "triggered_at": "2026-12-28 03:30:28",
+      "restored_at": "2026-12-28 03:52:22",
+      "restored_by": "Admin",
+      "restore_note": "Quản trị viên xác nhận hoạt động hợp lệ, bỏ qua cảnh báo",
+      "guardrail_note": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh.",
+      "actions_executed": [],
+      "proposed_actions": [
+        {
+          "code": "REMOTE_SAFE_ISOLATION",
+          "title": "Cô lập máy từ xa (chặn kết nối lạ, giữ tuyến quản trị Wazuh)",
+          "command": "netsh advfirewall firewall add rule name=\"TH_REMOTE_ALLOW_MGMT\" dir=out action=allow remoteip=192.168.164.137 && netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound"
+        }
+      ],
+      "rollback_plan": [
+        {
+          "code": "REMOTE_RESTORE_FIREWALL",
+          "title": "Khôi phục kết nối mạng cho máy Remote",
+          "command": "netsh advfirewall firewall delete rule name=\"TH_REMOTE_ALLOW_MGMT\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
+        }
+      ],
+      "dispatch_results": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh."
+        }
+      ],
+      "restore_dispatch": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Hồ sơ đang chờ duyệt (chưa cô lập thực tế), đã đóng yêu cầu ứng phó."
+        }
+      ]
+    },
+    "CASE-1873C3": {
+      "case_id": "CASE-1873C3",
+      "status": "RESTORED",
+      "trigger_by": "AUTO",
+      "mode": "WAZUH_API",
+      "agent": "Remote-PC-002",
+      "agent_id": "002",
+      "agent_ip": "192.168.64.130",
+      "user": "WIN10\\\\TTT",
+      "user_role": "STANDARD_USER",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 150,
+      "network_zone": "REMOTE_NGOAI_MANG",
+      "zone_reason": "IP 192.168.64.130 nằm ngoài lớp mạng quản trị 192.168.164.0/24",
+      "triggered_at": "2026-12-28 03:35:05",
+      "restored_at": "2026-12-28 03:36:16",
+      "restored_by": "Admin",
+      "restore_note": "Quản trị viên xác nhận an toàn, mở khóa và khôi phục",
+      "guardrail_note": null,
+      "actions_executed": [
+        {
+          "code": "REMOTE_SAFE_ISOLATION",
+          "title": "Cô lập máy từ xa (chặn kết nối lạ, giữ tuyến quản trị Wazuh)",
+          "command": "netsh advfirewall firewall add rule name=\"TH_REMOTE_ALLOW_MGMT\" dir=out action=allow remoteip=192.168.164.137 && netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound"
+        },
+        {
+          "code": "REMOTE_TERMINATE_SESSION",
+          "title": "Ngắt phiên đăng nhập từ xa nhưng giữ dịch vụ giám sát chạy",
+          "command": "for /f \"skip=1 tokens=2\" %i in ('query session ^| findstr /i Active') do logoff %i"
+        },
+        {
+          "code": "RESTRICT_REMOTE_USER",
+          "title": "Tạm khóa tài khoản nghi ngờ (ttt)",
+          "command": "net user \"ttt\" /active:no"
+        }
+      ],
+      "rollback_plan": [
+        {
+          "code": "REMOTE_RESTORE_FIREWALL",
+          "title": "Khôi phục kết nối mạng cho máy Remote",
+          "command": "netsh advfirewall firewall delete rule name=\"TH_REMOTE_ALLOW_MGMT\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
+        },
+        {
+          "code": "RESTORE_REMOTE_USER",
+          "title": "Mở khóa lại tài khoản (ttt)",
+          "command": "net user \"ttt\" /active:yes"
+        }
+      ],
+      "dispatch_results": [
+        {
+          "mode": "WAZUH_API",
+          "ok": true,
+          "detail": "HTTP 200: {\"data\": {\"affected_items\": [\"002\"], \"total_affected_items\": 1, \"total_failed_items\": 0, \"failed_items\": []}, \"message\": \"AR command was sent to all agents\", \"e"
+        },
+        {
+          "mode": "PERIMETER_IPTABLES",
+          "ok": true,
+          "detail": "Đã chặn cửa ngõ (iptables DROP) mọi kết nối từ 192.168.64.130"
+        }
+      ],
+      "restore_dispatch": [
+        {
+          "mode": "WAZUH_API",
+          "ok": true,
+          "detail": "HTTP 200: {\"data\": {\"affected_items\": [\"002\"], \"total_affected_items\": 1, \"total_failed_items\": 0, \"failed_items\": []}, \"message\": \"AR command was sent to all agents\", \"e"
+        },
+        {
+          "mode": "PERIMETER_IPTABLES",
+          "ok": true,
+          "detail": "Đã gỡ chặn cửa ngõ (iptables) cho 192.168.64.130"
+        }
+      ]
+    },
+    "CASE-88ABC5": {
+      "case_id": "CASE-88ABC5",
+      "status": "RESTORED",
+      "trigger_by": "MANUAL_ADMIN",
+      "mode": "WAZUH_API",
+      "agent": "Win10",
+      "agent_id": "001",
+      "agent_ip": "192.168.164.150",
+      "user": "WIN10\\\\Admin",
+      "user_role": "ADMIN",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 140,
+      "network_zone": "LAN_NOI_BO",
+      "zone_reason": "IP 192.168.164.150 thuộc lớp mạng quản trị 192.168.164.0/24",
+      "triggered_at": "2026-12-28 05:15:09",
+      "restored_at": "2026-12-28 05:20:27",
+      "restored_by": "Admin",
+      "restore_note": "Quản trị viên xác nhận an toàn, mở khóa và khôi phục",
+      "guardrail_note": "Tài khoản quản trị viên: ưu tiên phê duyệt thủ công trước khi khóa hoặc ngắt phiên",
+      "actions_executed": [
+        {
+          "code": "LAN_ISOLATE_FIREWALL",
+          "title": "Cô lập mạng nội bộ (chặn SMB/RDP/Internet, giữ cổng Wazuh)",
+          "command": "netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound && netsh advfirewall firewall add rule name=\"TH_ALLOW_WAZUH\" dir=out action=allow remoteip=192.168.164.137"
+        },
+        {
+          "code": "LOCK_WORKSTATION",
+          "title": "Khóa phiên màn hình máy trạm cục bộ",
+          "command": "rundll32.exe user32.dll,LockWorkStation"
+        },
+        {
+          "code": "DISABLE_LOCAL_USER",
+          "title": "Tạm khóa tài khoản nghi ngờ (admin)",
+          "command": "net user \"admin\" /active:no"
+        }
+      ],
+      "rollback_plan": [
+        {
+          "code": "LAN_RESTORE_FIREWALL",
+          "title": "Mở lại kết nối mạng nội bộ & xóa luật cô lập",
+          "command": "netsh advfirewall firewall delete rule name=\"TH_ALLOW_WAZUH\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
+        },
+        {
+          "code": "ENABLE_LOCAL_USER",
+          "title": "Mở khóa lại tài khoản (admin)",
+          "command": "net user \"admin\" /active:yes"
+        }
+      ],
+      "dispatch_results": [
+        {
+          "mode": "WAZUH_API",
+          "ok": true,
+          "detail": "HTTP 200: {\"data\": {\"affected_items\": [\"001\"], \"total_affected_items\": 1, \"total_failed_items\": 0, \"failed_items\": []}, \"message\": \"AR command was sent to all agents\", \"e"
+        }
+      ],
+      "restore_dispatch": [
+        {
+          "mode": "WAZUH_API",
+          "ok": true,
+          "detail": "HTTP 200: {\"data\": {\"affected_items\": [\"001\"], \"total_affected_items\": 1, \"total_failed_items\": 0, \"failed_items\": []}, \"message\": \"AR command was sent to all agents\", \"e"
+        },
+        {
+          "mode": "PERIMETER_IPTABLES",
+          "ok": true,
+          "detail": "Đã gỡ chặn cửa ngõ (iptables) cho 192.168.164.150"
+        }
+      ]
+    },
+    "CASE-11EB31": {
+      "case_id": "CASE-11EB31",
+      "status": "RESTORED",
+      "trigger_by": "AUTO",
+      "mode": "WAZUH_API",
+      "agent": "Remote-PC-002",
+      "agent_id": "002",
+      "agent_ip": "192.168.64.130",
+      "user": "WIN10\\\\TTT",
+      "user_role": "STANDARD_USER",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 140,
+      "network_zone": "REMOTE_NGOAI_MANG",
+      "zone_reason": "IP 192.168.64.130 nằm ngoài lớp mạng quản trị 192.168.164.0/24",
+      "triggered_at": "2026-12-28 04:48:42",
+      "restored_at": "2026-12-28 04:49:09",
+      "restored_by": "Admin",
+      "restore_note": "Quản trị viên xác nhận an toàn, mở khóa và khôi phục",
+      "guardrail_note": null,
+      "actions_executed": [
+        {
+          "code": "REMOTE_SAFE_ISOLATION",
+          "title": "Cô lập máy từ xa (chặn kết nối lạ, giữ tuyến quản trị Wazuh)",
+          "command": "netsh advfirewall firewall add rule name=\"TH_REMOTE_ALLOW_MGMT\" dir=out action=allow remoteip=192.168.164.137 && netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound"
+        },
+        {
+          "code": "REMOTE_TERMINATE_SESSION",
+          "title": "Ngắt phiên đăng nhập từ xa nhưng giữ dịch vụ giám sát chạy",
+          "command": "for /f \"skip=1 tokens=2\" %i in ('query session ^| findstr /i Active') do logoff %i"
+        },
+        {
+          "code": "RESTRICT_REMOTE_USER",
+          "title": "Tạm khóa tài khoản nghi ngờ (ttt)",
+          "command": "net user \"ttt\" /active:no"
+        }
+      ],
+      "rollback_plan": [
+        {
+          "code": "REMOTE_RESTORE_FIREWALL",
+          "title": "Khôi phục kết nối mạng cho máy Remote",
+          "command": "netsh advfirewall firewall delete rule name=\"TH_REMOTE_ALLOW_MGMT\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
+        },
+        {
+          "code": "RESTORE_REMOTE_USER",
+          "title": "Mở khóa lại tài khoản (ttt)",
+          "command": "net user \"ttt\" /active:yes"
+        }
+      ],
+      "dispatch_results": [
+        {
+          "mode": "WAZUH_API",
+          "ok": true,
+          "detail": "HTTP 200: {\"data\": {\"affected_items\": [\"002\"], \"total_affected_items\": 1, \"total_failed_items\": 0, \"failed_items\": []}, \"message\": \"AR command was sent to all agents\", \"e"
+        },
+        {
+          "mode": "PERIMETER_IPTABLES",
+          "ok": true,
+          "detail": "Đã chặn cửa ngõ (iptables DROP) mọi kết nối từ 192.168.64.130"
+        }
+      ],
+      "restore_dispatch": [
+        {
+          "mode": "WAZUH_API",
+          "ok": true,
+          "detail": "HTTP 200: {\"data\": {\"affected_items\": [\"002\"], \"total_affected_items\": 1, \"total_failed_items\": 0, \"failed_items\": []}, \"message\": \"AR command was sent to all agents\", \"e"
+        },
+        {
+          "mode": "PERIMETER_IPTABLES",
+          "ok": true,
+          "detail": "Đã gỡ chặn cửa ngõ (iptables) cho 192.168.64.130"
+        }
+      ]
+    },
+    "CASE-7B4DFB": {
+      "case_id": "CASE-7B4DFB",
+      "status": "RESTORED",
+      "trigger_by": "AUTO",
+      "mode": "WAZUH_API",
+      "agent": "Remote-PC-002",
+      "agent_id": "002",
+      "agent_ip": "192.168.64.130",
+      "user": "NT AUTHORITY\\\\SYSTEM",
+      "user_role": "SYSTEM",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 124,
+      "network_zone": "REMOTE_NGOAI_MANG",
+      "zone_reason": "IP 192.168.64.130 nằm ngoài lớp mạng quản trị 192.168.164.0/24",
+      "triggered_at": "2026-12-28 04:55:14",
+      "restored_at": "2026-12-28 04:55:29",
+      "restored_by": "Admin",
+      "restore_note": "Quản trị viên phê duyệt hoạt động hợp lệ của tài khoản đặc quyền",
+      "guardrail_note": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh.",
+      "actions_executed": [],
+      "proposed_actions": [
+        {
+          "code": "REMOTE_SAFE_ISOLATION",
+          "title": "Cô lập máy từ xa (chặn kết nối lạ, giữ tuyến quản trị Wazuh)",
+          "command": "netsh advfirewall firewall add rule name=\"TH_REMOTE_ALLOW_MGMT\" dir=out action=allow remoteip=192.168.164.137 && netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound"
+        }
+      ],
+      "rollback_plan": [
+        {
+          "code": "REMOTE_RESTORE_FIREWALL",
+          "title": "Khôi phục kết nối mạng cho máy Remote",
+          "command": "netsh advfirewall firewall delete rule name=\"TH_REMOTE_ALLOW_MGMT\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
+        }
+      ],
+      "dispatch_results": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Tài khoản hệ thống: chặn tự cô lập dịch vụ hoặc tắt phiên — chờ quản trị viên xác minh."
+        }
+      ],
+      "restore_dispatch": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Hồ sơ đang chờ duyệt (chưa cô lập thực tế), đã đóng yêu cầu ứng phó."
+        }
+      ]
+    },
+    "CASE-74DFB0": {
+      "case_id": "CASE-74DFB0",
+      "status": "PENDING_APPROVAL",
+      "trigger_by": "AUTO",
+      "mode": "WAZUH_API",
+      "agent": "Win10",
+      "agent_id": "001",
+      "agent_ip": "192.168.164.150",
+      "user": "WIN10\\\\Admin",
+      "user_role": "ADMIN",
+      "priority_tier": "P1-KHẨN CẤP",
+      "priority_score": 140,
+      "network_zone": "LAN_NOI_BO",
+      "zone_reason": "IP 192.168.164.150 thuộc lớp mạng quản trị 192.168.164.0/24",
+      "triggered_at": "2026-12-28 05:40:10",
+      "restored_at": null,
+      "restored_by": null,
+      "restore_note": "",
+      "guardrail_note": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công.",
+      "actions_executed": [],
+      "proposed_actions": [
+        {
+          "code": "LAN_ISOLATE_FIREWALL",
+          "title": "Cô lập mạng nội bộ (chặn SMB/RDP/Internet, giữ cổng Wazuh)",
+          "command": "netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound && netsh advfirewall firewall add rule name=\"TH_ALLOW_WAZUH\" dir=out action=allow remoteip=192.168.164.137"
+        },
+        {
+          "code": "LOCK_WORKSTATION",
+          "title": "Khóa phiên màn hình máy trạm cục bộ",
+          "command": "rundll32.exe user32.dll,LockWorkStation"
+        },
+        {
+          "code": "DISABLE_LOCAL_USER",
+          "title": "Tạm khóa tài khoản nghi ngờ (admin)",
+          "command": "net user \"admin\" /active:no"
+        }
+      ],
+      "rollback_plan": [
+        {
+          "code": "LAN_RESTORE_FIREWALL",
+          "title": "Mở lại kết nối mạng nội bộ & xóa luật cô lập",
+          "command": "netsh advfirewall firewall delete rule name=\"TH_ALLOW_WAZUH\" && netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"
+        },
+        {
+          "code": "ENABLE_LOCAL_USER",
+          "title": "Mở khóa lại tài khoản (admin)",
+          "command": "net user \"admin\" /active:yes"
+        }
+      ],
+      "dispatch_results": [
+        {
+          "mode": "GUARDRAIL",
+          "ok": true,
+          "detail": "Tài khoản quản trị viên: chặn tự khóa để tránh mất quyền quản trị — chờ phê duyệt thủ công."
         }
       ]
     }

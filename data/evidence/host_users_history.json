@@ -4,17 +4,17 @@
       "user": "WIN10\\\\TTT",
       "role": "STANDARD_USER",
       "first_seen": "2026-12-22 14:47:29",
-      "last_seen": "2026-12-22 16:19:36",
-      "logon_id": "0xae22f",
-      "total_events": 38
+      "last_seen": "2026-12-28 04:48:32",
+      "logon_id": "0x18b70",
+      "total_events": 41
     },
     "WIN10\\\\Admin": {
       "user": "WIN10\\\\Admin",
       "role": "ADMIN",
       "first_seen": "2026-12-22 15:49:39",
-      "last_seen": "2026-12-22 16:13:22",
-      "logon_id": "",
-      "total_events": 8
+      "last_seen": "2026-12-28 03:26:51",
+      "logon_id": "0x1ddf5c",
+      "total_events": 21
     }
   },
   "Win10": {
@@ -22,7 +22,7 @@
       "user": "WIN10\\\\Admin",
       "role": "ADMIN",
       "first_seen": "2026-12-22 14:59:19",
-      "last_seen": "2026-12-22 17:08:24",
+      "last_seen": "2026-12-28 05:44:20",
       "logon_id": "0x86c1d",
       "total_events": 138
     },

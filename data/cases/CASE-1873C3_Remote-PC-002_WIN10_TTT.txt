@@ -1,0 +1,127 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-1873C3
+========================================================================================
+  Mức độ ưu tiên : P1-KHẨN CẤP (Tổng điểm ưu tiên: 150)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-28 05:47:34 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Remote-PC-002
+  • Tài khoản (User): WIN10\\TTT
+  • Khung thời gian : 2026-12-28 03:31:46  -->  2026-12-28 03:34:49 (kéo dài 183 giây)
+  • Tổng số bước    : 10 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh), ID 11 (Tạo/ghi tệp tin)
+  • Chuỗi chiến thuật: Hoạt động ngoài giờ -> Thực thi lệnh -> Tiến trình mới lạ -> Do thám hệ thống
+  • Mã kỹ thuật MITRE: T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script), T1082/T1087 (Do thám hệ thống & tài khoản)
+  • Nguồn phát hiện : K2-OffHours (Hành vi K2: Ngoài giờ), K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Tài khoản hoạt động ngoài khung giờ làm việc quy định đồng thời kích hoạt dấu hiệu kỹ thuật (K1), làm tăng khả năng tài khoản bị lạm dụng hoặc thực thi thao tác ngoài quy trình.
+  • Nhịp độ thực thi  : Nhịp độ thực thi rải rác trong 183 giây (~3 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).
+  • Suy luận liên kết : Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.
+  • Suy luận liên kết : Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cây tiến trình (ParentProcessGuid -> ProcessGuid); Cùng ProcessGuid; Cùng phiên đăng nhập (LogonId 0x18b70).
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\TTT] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (10 bước liên tục): +100
+    - Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15
+    - Quyền hạn [Người dùng thường]: +5
+    - Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp), kết hợp dấu hiệu kỹ thuật và lệch chuẩn hành vi: +20
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-28 03:31:46  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\__PSScriptPolicyTest_df5cmjvu.ncz.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : AfkzuaIBahXrnGUE5jNP
+
+  [Bước 2] Thời gian: 2026-12-28 03:32:39  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\__PSScriptPolicyTest_w2hman5s.vna.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : BPk0uaIBahXrnGUEnDOs
+
+  [Bước 3] Thời gian: 2026-12-28 03:34:02  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\__PSScriptPolicyTest_ijffiymp.5th.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : KPk1uaIBahXrnGUE4TME
+
+  [Bước 4] Thời gian: 2026-12-28 03:34:06  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\ys3joe5g.dll
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : Kvk1uaIBahXrnGUE7DO_
+
+  [Bước 5] Thời gian: 2026-12-28 03:34:06  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\ys3joe5g.cmdline
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : K_k1uaIBahXrnGUE7DO_
+
+  [Bước 6] Thời gian: 2026-12-28 03:34:06  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> csc.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (powershell.exe -> csc.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe\" /noconfig /fullpaths @\"C:\\Users\\TTT\\AppData\\Local\\Temp\\ys3joe5g.cmdline\"
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : LPk1uaIBahXrnGUE8DOp
+
+  [Bước 7] Thời gian: 2026-12-28 03:34:27  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (powershell.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\__PSScriptPolicyTest_1oblrjl3.j5i.ps1
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : Nfk2uaIBahXrnGUERjOx
+
+  [Bước 8] Thời gian: 2026-12-28 03:34:33  |  ID 11 (Tạo/ghi tệp tin)
+    • Đối tượng thực thi : ID11 (csc.exe)
+    • Diễn giải hành động: Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload).
+    • Nội dung gốc (Raw) : C:\\Users\\TTT\\AppData\\Local\\Temp\\ys3joe5g.dll
+    • Lý do đưa vào hồ sơ: Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00)
+    • Nguồn / MITRE      : K2-OffHours (Hành vi K2: Ngoài giờ) | T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : Nvk2uaIBahXrnGUEYjMN
+
+  [Bước 9] Thời gian: 2026-12-28 03:34:49  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : powershell.exe -> net.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : \"C:\\Windows\\system32\\net.exe\" user TTT
+    • Lý do đưa vào hồ sơ: Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell; Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell; Tài khoản STANDARD_USER chạy ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script), T1078 (Dùng tài khoản hợp lệ bất thường)
+    • Mã truy vết Wazuh  : P_k2uaIBahXrnGUElDPq
+
+  [Bước 10] Thời gian: 2026-12-28 03:34:49  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : net.exe -> net1.exe
+    • Diễn giải hành động: Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\net1 user TTT
+    • Lý do đưa vào hồ sơ: Do thám tài khoản & hệ thống; Vượt ranh giới quyền hạn: Tài khoản thường sử dụng công cụ quản trị/Shell; Tài khoản thường hoạt động ngoài giờ (Ngoài khung 08:00-18:00); Tài khoản lần đầu chạy tiến trình này; Vượt ranh giới quyền hạn: Tài khoản thường lần đầu dùng công cụ quản trị/Shell; Tài khoản STANDARD_USER chạy ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-OffHours (Hành vi K2: Ngoài giờ), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1082/T1087 (Do thám hệ thống & tài khoản), T1078 (Dùng tài khoản hợp lệ bất thường), T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : QPk2uaIBahXrnGUEmDPV
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.
+  2. Xác minh trực tiếp với chủ tài khoản [WIN10\\TTT] về hoạt động ngoài giờ lúc 2026-12-28 03:31:46.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-1873C3 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-1873C3 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-1873C3 TRUE_POSITIVE --note "Ly do"
+========================================================================================

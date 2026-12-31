@@ -1,0 +1,1125 @@
+========================================================================================
+  BÁO CÁO ĐIỀU TRA HỒ SƠ SỰ KIỆN: CASE-0AD996
+========================================================================================
+  Mức độ ưu tiên : P1-KHẨN CẤP (Tổng điểm ưu tiên: 140)
+  Trạng thái     : PENDING_REVIEW (Chưa kiểm chứng)
+  Thời điểm lập  : 2026-12-28 05:47:34 +0700
+  Độ tin cậy log : TRUNG BÌNH (55/100)
+
+1. THÔNG TIN CHÍNH CỦA HỒ SƠ
+----------------------------------------------------------------------------------------
+  • Máy tính (Host) : Remote-PC-002
+  • Tài khoản (User): NT AUTHORITY\\SYSTEM
+  • Khung thời gian : 2026-12-28 02:24:21  -->  2026-12-28 02:27:38 (kéo dài 197 giây)
+  • Tổng số bước    : 135 sự kiện liên tiếp | Loại log: ID 1 (Chạy chương trình/lệnh)
+  • Chuỗi chiến thuật: Tiến trình mới lạ -> Thực thi lệnh
+  • Mã kỹ thuật MITRE: T1059 (Thực thi qua Shell/Script)
+  • Nguồn phát hiện : K2-NovelProc (Hành vi K2: Tiến trình mới), K1-H1 (Giả thuyết H1: LOLBin/Lệnh)
+
+2. PHÂN TÍCH & SUY LUẬN NGỮ CẢNH CHUỖI HOẠT ĐỘNG
+----------------------------------------------------------------------------------------
+  • Đánh giá kịch bản : Chuỗi gồm 135 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.
+  • Nhịp độ thực thi  : Nhịp độ thực thi rải rác trong 197 giây (~3 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).
+  • Suy luận liên kết : Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 (lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả.
+  • Suy luận liên kết : Cơ sở kỹ thuật nối chuỗi: Cây tiến trình (ParentProcessGuid -> ProcessGuid).
+  • Lưu ý kiểm chứng  : Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [NT AUTHORITY\\SYSTEM] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.
+  • Lưu ý kiểm chứng  : Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy.
+
+  Phân rã điểm ưu tiên (Kỹ thuật 4):
+    - Điểm chuỗi hoạt động (135 bước liên tục): +100
+    - Tài sản [Remote-PC-002 - CAO — Máy từ xa nhạy cảm]: +15
+    - Quyền hạn [Hệ thống / Dịch vụ]: +0
+    - Bằng chứng — ID 1 (Tạo tiến trình mới), kết hợp dấu hiệu kỹ thuật và lệch chuẩn hành vi: +15
+    - Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +10
+
+3. NHẬT KÝ CHI TIẾT TỪNG SỰ KIỆN ĐƯỢC ĐƯA VÀO HỒ SƠ (THEO TRỤC THỜI GIAN)
+----------------------------------------------------------------------------------------
+  [Bước 1] Thời gian: 2026-12-28 02:24:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : svchost.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (svchost.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\SYSTEM32\\cmd.exe /c \"\"C:\\ProgramData\\Activation-Renewal\\Activation_task.cmd\" Task\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Hfn2uKIBahXrnGUEHy9Q
+
+  [Bước 2] Thời gian: 2026-12-28 02:24:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> fltmc.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> fltmc.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : fltmc
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : IPn2uKIBahXrnGUEHy9Q
+
+  [Bước 3] Thời gian: 2026-12-28 02:24:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ver
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Ifn2uKIBahXrnGUEHy9Q
+
+  [Bước 4] Thời gian: 2026-12-28 02:24:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> find.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : find  /i \"\\Activation-Run_Once\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Ivn2uKIBahXrnGUEHy9Q
+
+  [Bước 5] Thời gian: 2026-12-28 02:24:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> wmic.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> wmic.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : wmic  path Win32_ComputerSystem get CreationClassName /value
+    • Lý do đưa vào hồ sơ: Thực thi công cụ quản trị (LOLBin); Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K1-H1 (Giả thuyết H1: LOLBin/Lệnh), K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : JPn2uKIBahXrnGUEHy9Q
+
+  [Bước 6] Thời gian: 2026-12-28 02:24:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> find.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : find  /i \"computersystem\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Jfn2uKIBahXrnGUEHy9Q
+
+  [Bước 7] Thời gian: 2026-12-28 02:24:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.zhuxiaole.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Jvn2uKIBahXrnGUEHy9Q
+
+  [Bước 8] Thời gian: 2026-12-28 02:24:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.zhuxiaole.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : J_n2uKIBahXrnGUEHy9Q
+
+  [Bước 9] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms-default.cangshui.net
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : O_n2uKIBahXrnGUERC_d
+
+  [Bước 10] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms-default.cangshui.net
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Pfn2uKIBahXrnGUERC_d
+
+  [Bước 11] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.sixyin.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Pvn2uKIBahXrnGUERC_d
+
+  [Bước 12] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.sixyin.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : P_n2uKIBahXrnGUERC_d
+
+  [Bước 13] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeclub.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : QPn2uKIBahXrnGUERC_e
+
+  [Bước 14] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.moeclub.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Qfn2uKIBahXrnGUERC_e
+
+  [Bước 15] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.cgtsoft.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Qvn2uKIBahXrnGUERC_e
+
+  [Bước 16] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.cgtsoft.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Q_n2uKIBahXrnGUERC_e
+
+  [Bước 17] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.idina.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : RPn2uKIBahXrnGUERC_e
+
+  [Bước 18] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.idina.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Rfn2uKIBahXrnGUERC_e
+
+  [Bước 19] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeyuuko.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Rvn2uKIBahXrnGUERC_e
+
+  [Bước 20] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.moeyuuko.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : R_n2uKIBahXrnGUERC_e
+
+  [Bước 21] Thời gian: 2026-12-28 02:24:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 xincheng213618.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : SPn2uKIBahXrnGUERC_e
+
+  [Bước 22] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 xincheng213618.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Sfn2uKIBahXrnGUERC_e
+
+  [Bước 23] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.wlrxy.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Svn2uKIBahXrnGUERC_e
+
+  [Bước 24] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.wlrxy.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : S_n2uKIBahXrnGUERC_e
+
+  [Bước 25] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.catqu.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : TPn2uKIBahXrnGUERC_e
+
+  [Bước 26] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.catqu.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Tfn2uKIBahXrnGUERC_e
+
+  [Bước 27] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.0t.net.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Tvn2uKIBahXrnGUERC_e
+
+  [Bước 28] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.0t.net.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : T_n2uKIBahXrnGUERC_e
+
+  [Bước 29] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.itsjzx.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : UPn2uKIBahXrnGUERC_e
+
+  [Bước 30] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.itsjzx.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Ufn2uKIBahXrnGUERC_e
+
+  [Bước 31] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.wxlost.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Uvn2uKIBahXrnGUERC_e
+
+  [Bước 32] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.wxlost.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : U_n2uKIBahXrnGUERC_e
+
+  [Bước 33] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeyuuko.top
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : VPn2uKIBahXrnGUERC_e
+
+  [Bước 34] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.moeyuuko.top
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Vfn2uKIBahXrnGUERC_e
+
+  [Bước 35] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.ghpym.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Vvn2uKIBahXrnGUERC_e
+
+  [Bước 36] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.ghpym.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : V_n2uKIBahXrnGUERC_e
+
+  [Bước 37] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> nslookup.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> nslookup.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : nslookup  dns.msftncsi.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Wfn2uKIBahXrnGUERC_f
+
+  [Bước 38] Thời gian: 2026-12-28 02:24:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> find.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : find  \"131.107.255.255\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Wvn2uKIBahXrnGUERC_f
+
+  [Bước 39] Thời gian: 2026-12-28 02:24:44  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> timeout.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> timeout.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : timeout  /t 30
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : cvn2uKIBahXrnGUEay_R
+
+  [Bước 40] Thời gian: 2026-12-28 02:25:13  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.zhuxiaole.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : xfn2uKIBahXrnGUE2S-F
+
+  [Bước 41] Thời gian: 2026-12-28 02:25:13  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.zhuxiaole.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : xvn2uKIBahXrnGUE2S-F
+
+  [Bước 42] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms-default.cangshui.net
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : x_n2uKIBahXrnGUE5i8e
+
+  [Bước 43] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms-default.cangshui.net
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : yPn2uKIBahXrnGUE5i8e
+
+  [Bước 44] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.sixyin.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : yfn2uKIBahXrnGUE5i8e
+
+  [Bước 45] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.sixyin.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : yvn2uKIBahXrnGUE5i8e
+
+  [Bước 46] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeclub.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : y_n2uKIBahXrnGUE5i8e
+
+  [Bước 47] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.moeclub.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : zPn2uKIBahXrnGUE5i8e
+
+  [Bước 48] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.cgtsoft.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : zfn2uKIBahXrnGUE5i8e
+
+  [Bước 49] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.cgtsoft.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : zvn2uKIBahXrnGUE5i8e
+
+  [Bước 50] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.idina.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : z_n2uKIBahXrnGUE5i8f
+
+  [Bước 51] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.idina.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 0Pn2uKIBahXrnGUE5i8f
+
+  [Bước 52] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeyuuko.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 0fn2uKIBahXrnGUE5i8f
+
+  [Bước 53] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.moeyuuko.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 0vn2uKIBahXrnGUE5i8f
+
+  [Bước 54] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 xincheng213618.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 0_n2uKIBahXrnGUE5i8f
+
+  [Bước 55] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 xincheng213618.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 1Pn2uKIBahXrnGUE5i8f
+
+  [Bước 56] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.wlrxy.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 1fn2uKIBahXrnGUE5i8f
+
+  [Bước 57] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.wlrxy.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 1vn2uKIBahXrnGUE5i8f
+
+  [Bước 58] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.catqu.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 1_n2uKIBahXrnGUE5i8f
+
+  [Bước 59] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.catqu.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 2Pn2uKIBahXrnGUE5i8f
+
+  [Bước 60] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.0t.net.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 2fn2uKIBahXrnGUE5i8g
+
+  [Bước 61] Thời gian: 2026-12-28 02:25:15  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.0t.net.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 2vn2uKIBahXrnGUE5i8g
+
+  [Bước 62] Thời gian: 2026-12-28 02:25:27  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.itsjzx.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : f_n3uKIBahXrnGUEETB5
+
+  [Bước 63] Thời gian: 2026-12-28 02:25:27  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.itsjzx.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : gPn3uKIBahXrnGUEETB5
+
+  [Bước 64] Thời gian: 2026-12-28 02:25:27  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.wxlost.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : g_n3uKIBahXrnGUEETB5
+
+  [Bước 65] Thời gian: 2026-12-28 02:25:27  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.wxlost.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : gfn3uKIBahXrnGUEETB5
+
+  [Bước 66] Thời gian: 2026-12-28 02:25:28  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeyuuko.top
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : gvn3uKIBahXrnGUEETB5
+
+  [Bước 67] Thời gian: 2026-12-28 02:25:28  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.moeyuuko.top
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : hvn3uKIBahXrnGUEETB5
+
+  [Bước 68] Thời gian: 2026-12-28 02:25:28  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.ghpym.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : hPn3uKIBahXrnGUEETB5
+
+  [Bước 69] Thời gian: 2026-12-28 02:25:28  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.ghpym.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : hfn3uKIBahXrnGUEETB5
+
+  [Bước 70] Thời gian: 2026-12-28 02:25:28  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> nslookup.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> nslookup.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : nslookup  dns.msftncsi.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : h_n3uKIBahXrnGUEETB5
+
+  [Bước 71] Thời gian: 2026-12-28 02:25:28  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> find.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : find  \"131.107.255.255\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : iPn3uKIBahXrnGUEETB5
+
+  [Bước 72] Thời gian: 2026-12-28 02:25:37  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> timeout.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> timeout.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : timeout  /t 30
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : t_n3uKIBahXrnGUEODDO
+
+  [Bước 73] Thời gian: 2026-12-28 02:26:07  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.zhuxiaole.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 0vn3uKIBahXrnGUEsjAH
+
+  [Bước 74] Thời gian: 2026-12-28 02:26:07  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.zhuxiaole.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 0_n3uKIBahXrnGUEsjAH
+
+  [Bước 75] Thời gian: 2026-12-28 02:26:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms-default.cangshui.net
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 1_n3uKIBahXrnGUE3TAc
+
+  [Bước 76] Thời gian: 2026-12-28 02:26:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms-default.cangshui.net
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 2Pn3uKIBahXrnGUE3TAc
+
+  [Bước 77] Thời gian: 2026-12-28 02:26:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.sixyin.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 2fn3uKIBahXrnGUE3TAc
+
+  [Bước 78] Thời gian: 2026-12-28 02:26:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.sixyin.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 2_n3uKIBahXrnGUE3TAc
+
+  [Bước 79] Thời gian: 2026-12-28 02:26:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeclub.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 2vn3uKIBahXrnGUE3TAc
+
+  [Bước 80] Thời gian: 2026-12-28 02:26:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.cgtsoft.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 3Pn3uKIBahXrnGUE3TAc
+
+  [Bước 81] Thời gian: 2026-12-28 02:26:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.moeclub.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 3fn3uKIBahXrnGUE3TAc
+
+  [Bước 82] Thời gian: 2026-12-28 02:26:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.cgtsoft.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 3vn3uKIBahXrnGUE3TAc
+
+  [Bước 83] Thời gian: 2026-12-28 02:26:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.idina.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 3_n3uKIBahXrnGUE3TAc
+
+  [Bước 84] Thời gian: 2026-12-28 02:26:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.idina.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 4fn3uKIBahXrnGUE3TAc
+
+  [Bước 85] Thời gian: 2026-12-28 02:26:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeyuuko.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 4Pn3uKIBahXrnGUE3TAc
+
+  [Bước 86] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.moeyuuko.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 4vn3uKIBahXrnGUE3TAc
+
+  [Bước 87] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 xincheng213618.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 4_n3uKIBahXrnGUE3TAc
+
+  [Bước 88] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 xincheng213618.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 5Pn3uKIBahXrnGUE3TAc
+
+  [Bước 89] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.wlrxy.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 5fn3uKIBahXrnGUE3TAc
+
+  [Bước 90] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.wlrxy.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 5vn3uKIBahXrnGUE3TAc
+
+  [Bước 91] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.catqu.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 5_n3uKIBahXrnGUE3TAc
+
+  [Bước 92] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.0t.net.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 6fn3uKIBahXrnGUE3TAc
+
+  [Bước 93] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.catqu.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 6Pn3uKIBahXrnGUE3TAc
+
+  [Bước 94] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.0t.net.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 6_n3uKIBahXrnGUE3TAc
+
+  [Bước 95] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.itsjzx.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 6vn3uKIBahXrnGUE3TAc
+
+  [Bước 96] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.itsjzx.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 7Pn3uKIBahXrnGUE3TAc
+
+  [Bước 97] Thời gian: 2026-12-28 02:26:20  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.wxlost.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 7fn3uKIBahXrnGUE3TAc
+
+  [Bước 98] Thời gian: 2026-12-28 02:26:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.wxlost.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 7vn3uKIBahXrnGUE4TAC
+
+  [Bước 99] Thời gian: 2026-12-28 02:26:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeyuuko.top
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 7_n3uKIBahXrnGUE4TAC
+
+  [Bước 100] Thời gian: 2026-12-28 02:26:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.moeyuuko.top
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 8Pn3uKIBahXrnGUE4TAD
+
+  [Bước 101] Thời gian: 2026-12-28 02:26:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.ghpym.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 8fn3uKIBahXrnGUE4TAD
+
+  [Bước 102] Thời gian: 2026-12-28 02:26:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.ghpym.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 8vn3uKIBahXrnGUE4TAD
+
+  [Bước 103] Thời gian: 2026-12-28 02:26:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> nslookup.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> nslookup.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : nslookup  dns.msftncsi.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 8_n3uKIBahXrnGUE4TAD
+
+  [Bước 104] Thời gian: 2026-12-28 02:26:21  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> find.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : find  \"131.107.255.255\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : 9Pn3uKIBahXrnGUE4TAD
+
+  [Bước 105] Thời gian: 2026-12-28 02:26:30  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> timeout.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> timeout.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : timeout  /t 30
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : -fn4uKIBahXrnGUEADBL
+
+  [Bước 106] Thời gian: 2026-12-28 02:27:00  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.zhuxiaole.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : C_n4uKIBahXrnGUEgTFI
+
+  [Bước 107] Thời gian: 2026-12-28 02:27:00  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.zhuxiaole.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : DPn4uKIBahXrnGUEgTFI
+
+  [Bước 108] Thời gian: 2026-12-28 02:27:17  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms-default.cangshui.net
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : J_n4uKIBahXrnGUEvzHd
+
+  [Bước 109] Thời gian: 2026-12-28 02:27:19  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms-default.cangshui.net
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : KPn4uKIBahXrnGUEwzHG
+
+  [Bước 110] Thời gian: 2026-12-28 02:27:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.sixyin.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : N_n4uKIBahXrnGUE_TGb
+
+  [Bước 111] Thời gian: 2026-12-28 02:27:32  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeclub.org
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Nfn4uKIBahXrnGUE_TGb
+
+  [Bước 112] Thời gian: 2026-12-28 02:27:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.cgtsoft.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Nvn4uKIBahXrnGUE_TGb
+
+  [Bước 113] Thời gian: 2026-12-28 02:27:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.cgtsoft.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : RPn5uKIBahXrnGUECTHs
+
+  [Bước 114] Thời gian: 2026-12-28 02:27:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.sixyin.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : OPn4uKIBahXrnGUE_TGb
+
+  [Bước 115] Thời gian: 2026-12-28 02:27:33  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.idina.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Ofn5uKIBahXrnGUEAjFR
+
+  [Bước 116] Thời gian: 2026-12-28 02:27:34  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeyuuko.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : PPn5uKIBahXrnGUECTHs
+
+  [Bước 117] Thời gian: 2026-12-28 02:27:34  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.moeyuuko.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : O_n5uKIBahXrnGUEBjEZ
+
+  [Bước 118] Thời gian: 2026-12-28 02:27:34  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 xincheng213618.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Pfn5uKIBahXrnGUECTHs
+
+  [Bước 119] Thời gian: 2026-12-28 02:27:34  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.wlrxy.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Pvn5uKIBahXrnGUECTHs
+
+  [Bước 120] Thời gian: 2026-12-28 02:27:34  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 xincheng213618.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : P_n5uKIBahXrnGUECTHs
+
+  [Bước 121] Thời gian: 2026-12-28 02:27:35  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.wlrxy.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : QPn5uKIBahXrnGUECTHs
+
+  [Bước 122] Thời gian: 2026-12-28 02:27:35  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.catqu.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Qfn5uKIBahXrnGUECTHs
+
+  [Bước 123] Thời gian: 2026-12-28 02:27:35  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.catqu.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Qvn5uKIBahXrnGUECTHs
+
+  [Bước 124] Thời gian: 2026-12-28 02:27:35  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.0t.net.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Q_n5uKIBahXrnGUECTHs
+
+  [Bước 125] Thời gian: 2026-12-28 02:27:35  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.0t.net.cn
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Rvn5uKIBahXrnGUECTHs
+
+  [Bước 126] Thời gian: 2026-12-28 02:27:35  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.itsjzx.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Rfn5uKIBahXrnGUECTHs
+
+  [Bước 127] Thời gian: 2026-12-28 02:27:35  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.itsjzx.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : SPn5uKIBahXrnGUECTHs
+
+  [Bước 128] Thời gian: 2026-12-28 02:27:35  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.wxlost.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : R_n5uKIBahXrnGUECTHs
+
+  [Bước 129] Thời gian: 2026-12-28 02:27:35  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.wxlost.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Sfn5uKIBahXrnGUECTHs
+
+  [Bước 130] Thời gian: 2026-12-28 02:27:36  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.moeyuuko.top
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : TPn5uKIBahXrnGUECTHs
+
+  [Bước 131] Thời gian: 2026-12-28 02:27:36  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.moeyuuko.top
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Svn5uKIBahXrnGUECTHs
+
+  [Bước 132] Thời gian: 2026-12-28 02:27:36  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> cmd.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> cmd.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : C:\\Windows\\system32\\cmd.exe /c ping -n 1 kms.ghpym.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Là công cụ quản trị / Shell; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : S_n5uKIBahXrnGUECTHs
+
+  [Bước 133] Thời gian: 2026-12-28 02:27:36  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> ping.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> ping.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : ping  -n 1 kms.ghpym.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Tfn5uKIBahXrnGUECTHs
+
+  [Bước 134] Thời gian: 2026-12-28 02:27:38  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> nslookup.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> nslookup.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : nslookup  dns.msftncsi.com
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : Tvn5uKIBahXrnGUEFjEP
+
+  [Bước 135] Thời gian: 2026-12-28 02:27:38  |  ID 1 (Chạy chương trình/lệnh)
+    • Đối tượng thực thi : cmd.exe -> find.exe
+    • Diễn giải hành động: Khởi chạy tiến trình/công cụ dòng lệnh (cmd.exe -> find.exe) có dấu hiệu bất thường.
+    • Nội dung gốc (Raw) : find  \"131.107.255.255\"
+    • Lý do đưa vào hồ sơ: Cặp Cha->Con chưa từng thấy; Tài khoản lần đầu chạy tiến trình này; Phát sinh ngoài giờ
+    • Nguồn / MITRE      : K2-NovelProc (Hành vi K2: Tiến trình mới) | T1059 (Thực thi qua Shell/Script)
+    • Mã truy vết Wazuh  : T_n5uKIBahXrnGUEFjEP
+
+4. ĐỀ XUẤT XÁC MINH & CẬP NHẬT TRẠNG THÁI (KỸ THUẬT 5)
+----------------------------------------------------------------------------------------
+  1. Đối chiếu dòng lệnh gốc trên máy trạm và xác nhận kết quả bằng công cụ validate_case.py.
+
+  Lệnh ghi nhận kết quả kiểm chứng:
+    • Quản trị / test hợp lệ : python3 validate_case.py CASE-0AD996 BENIGN_ADMIN --note "Ly do"
+    • Cảnh báo sai (FP)      : python3 validate_case.py CASE-0AD996 FALSE_POSITIVE --note "Ly do"
+    • Tấn công thật (TP)     : python3 validate_case.py CASE-0AD996 TRUE_POSITIVE --note "Ly do"
+========================================================================================

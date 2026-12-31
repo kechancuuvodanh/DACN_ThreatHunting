@@ -1,0 +1,1779 @@
+{
+  "case_id": "CASE-74DFB0",
+  "generated_at": "2026-12-28 05:47:34 +0700",
+  "priority": {
+    "tier": "P1-KHẨN CẤP",
+    "score": 140,
+    "telemetry_confidence": {
+      "score": 55,
+      "level": "TRUNG BÌNH",
+      "notes": [
+        "Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy",
+        "Chuẩn nền còn ít dữ liệu (<24h mẫu) trên: Remote-PC-002, Win10"
+      ]
+    },
+    "score_breakdown": [
+      "Điểm chuỗi hoạt động (65 bước liên tục): +100",
+      "Tài sản [Win10 - TRUNG BÌNH — Máy trạm quản trị]: +10",
+      "Quyền hạn [Quản trị viên]: +5",
+      "Bằng chứng — ID 1 (Tạo tiến trình mới), ID 11 (Tạo hoặc ghi đè tệp): +10",
+      "Mức độ rủi ro đặc quyền khi có kỹ thuật tấn công nguy hiểm (Khớp kỹ thuật MITRE nguy hiểm (T1059)): +15"
+    ]
+  },
+  "subject": {
+    "agent": "Win10",
+    "user": "WIN10\\\\Admin",
+    "start_time": "2026-12-28 03:37:01",
+    "end_time": "2026-12-28 05:44:20",
+    "duration_sec": 7639
+  },
+  "contextual_reasoning": {
+    "stage_assessment": "Chuỗi gồm 65 hành động bất thường liên tiếp trên cùng máy và tài khoản, vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi.",
+    "tempo_analysis": "Nhịp độ thực thi rải rác trong 7639 giây (~127 phút) — mang đặc trưng của tương tác thủ công (hands-on-keyboard).",
+    "causal_points": [
+      "Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian.",
+      "Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.",
+      "Cơ sở kỹ thuật nối chuỗi: Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút); Cây tiến trình (ParentProcessGuid -> ProcessGuid); Cùng ProcessGuid; Cùng phiên đăng nhập (LogonId 0x86c1d)."
+    ],
+    "caveats": [
+      "Giả thuyết thay thế: Cần kiểm chứng xem tài khoản [WIN10\\\\Admin] có đang chạy kịch bản bảo trì, cài đặt phần mềm hoặc kịch bản mô phỏng kiểm thử (Red Team/Lab) hay không.",
+      "Giới hạn dữ liệu: Thiếu sự kiện Sysmon ID 3 (Kết nối mạng) — chưa thấy luồng mạng và di chuyển ngang giữa các máy."
+    ],
+    "recommendations": [
+      "Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.",
+      "Xác minh trực tiếp với chủ tài khoản [WIN10\\\\Admin] về hoạt động ngoài giờ lúc 2026-12-28 03:37:01."
+    ]
+  },
+  "summary": {
+    "narrative": "Tài khoản [WIN10\\\\Admin] trên máy [Win10] thực hiện chuỗi 65 sự kiện liên tục trong 7639s (03:37:01 -> 05:44:20), đi qua các pha: Hoạt động ngoài giờ -> Tiến trình mới lạ -> nguồn phát hiện: K2-hoạt động ngoài giờ, K2-NovelProc, K2-NovelFile.",
+    "event_count": 65,
+    "event_ids": [
+      "ID 1 (Chạy chương trình/lệnh)",
+      "ID 11 (Tạo/ghi tệp tin)"
+    ],
+    "detection_sources": [
+      "K2-OffHours (Hành vi K2: Ngoài giờ)",
+      "K2-NovelProc (Hành vi K2: Tiến trình mới)",
+      "K2-NovelFile (Hành vi K2: Ghi tệp mới)"
+    ],
+    "tactics": [
+      "Hoạt động ngoài giờ",
+      "Tiến trình mới lạ",
+      "Ghi tệp bất thường"
+    ],
+    "mitre_techniques": [
+      "T1078 (Dùng tài khoản hợp lệ bất thường)",
+      "T1059 (Thực thi qua Shell/Script)",
+      "T1105 (Tải/thả tệp công cụ)"
+    ],
+    "correlation_evidence": [
+      "Chuỗi thao tác liên tục trên cùng máy & tài khoản (<=15 phút)",
+      "Cây tiến trình (ParentProcessGuid -> ProcessGuid)",
+      "Cùng ProcessGuid",
+      "Cùng phiên đăng nhập (LogonId 0x86c1d)"
+    ]
+  },
+  "validation": {
+    "verdict": "PENDING_REVIEW",
+    "note": ""
+  },
+  "query_context": {
+    "index_pattern": "wazuh-alerts-*",
+    "filter": "rule.groups: sysmon",
+    "window_hours": 24,
+    "time_from": "2026-12-27 05:47:34 +0700",
+    "time_to": "2026-12-28 05:47:34 +0700",
+    "total_records_analyzed": 871
+  },
+  "continuous_timeline": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-28 03:37:01",
+      "time": "03:37:01",
+      "doc_id": "a_k4uaIBahXrnGUEtDMs",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_yr2od3w4.bmn.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-28 03:37:07",
+      "time": "03:37:07",
+      "doc_id": "bPk4uaIBahXrnGUEtDMt",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_qiyjmceo.fed.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-28 03:37:08",
+      "time": "03:37:08",
+      "doc_id": "bfk4uaIBahXrnGUEtDMt",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\TH_Admin_Stealth\\\\maint.bat",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-28 03:37:09",
+      "time": "03:37:09",
+      "doc_id": "bvk4uaIBahXrnGUEuDMU",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-28 03:39:06",
+      "time": "03:39:06",
+      "doc_id": "cPk6uaIBahXrnGUEjDPl",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_slnkvjjb.g22.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-12-28 03:39:06",
+      "time": "03:39:06",
+      "doc_id": "cfk6uaIBahXrnGUEjDPl",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\TH_Admin_Stealth\\\\maint.bat",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-12-28 03:39:06",
+      "time": "03:39:06",
+      "doc_id": "cvk6uaIBahXrnGUEjDPl",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-12-28 04:49:24",
+      "time": "04:49:24",
+      "doc_id": "QPl6uaIBahXrnGUE7DQm",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_cfq3emqz.4p0.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 9,
+      "timestamp": "2026-12-28 04:49:24",
+      "time": "04:49:24",
+      "doc_id": "Qfl6uaIBahXrnGUE7DQm",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\TH_Admin_Stealth\\\\maint.bat",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 10,
+      "timestamp": "2026-12-28 04:49:25",
+      "time": "04:49:25",
+      "doc_id": "Qvl6uaIBahXrnGUE7DQm",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 11,
+      "timestamp": "2026-12-28 04:49:48",
+      "time": "04:49:48",
+      "doc_id": "Q_l7uaIBahXrnGUETTTT",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_c0vl5o0t.vt2.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 12,
+      "timestamp": "2026-12-28 04:49:48",
+      "time": "04:49:48",
+      "doc_id": "RPl7uaIBahXrnGUETTTT",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\TH_Admin_Stealth\\\\maint.bat",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 13,
+      "timestamp": "2026-12-28 04:49:48",
+      "time": "04:49:48",
+      "doc_id": "Rfl7uaIBahXrnGUETTTT",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 14,
+      "timestamp": "2026-12-28 04:55:41",
+      "time": "04:55:41",
+      "doc_id": "X_mAuaIBahXrnGUEuDTL",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_rywlxrse.c0p.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 15,
+      "timestamp": "2026-12-28 04:55:41",
+      "time": "04:55:41",
+      "doc_id": "YPmAuaIBahXrnGUEuDTL",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\TH_Admin_Stealth\\\\maint.bat",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 16,
+      "timestamp": "2026-12-28 04:55:41",
+      "time": "04:55:41",
+      "doc_id": "YfmAuaIBahXrnGUEuDTL",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 17,
+      "timestamp": "2026-12-28 05:01:39",
+      "time": "05:01:39",
+      "doc_id": "e_mGuaIBahXrnGUEKzSY",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_jtmlw14z.j43.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 18,
+      "timestamp": "2026-12-28 05:01:39",
+      "time": "05:01:39",
+      "doc_id": "fPmGuaIBahXrnGUEKzSY",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\TH_Admin_Stealth\\\\maint.bat",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 19,
+      "timestamp": "2026-12-28 05:01:39",
+      "time": "05:01:39",
+      "doc_id": "ffmGuaIBahXrnGUEKzSY",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 20,
+      "timestamp": "2026-12-28 05:14:50",
+      "time": "05:14:50",
+      "doc_id": "lvmSuaIBahXrnGUEOTTp",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 85,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Program Files (x86)\\\\ossec-agent\\\\active-response\\\\bin\\\\th-isolate-lan.cmd",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng ProgramFiles",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 21,
+      "timestamp": "2026-12-28 05:14:50",
+      "time": "05:14:50",
+      "doc_id": "l_mSuaIBahXrnGUEOTTp",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 85,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Program Files (x86)\\\\ossec-agent\\\\active-response\\\\bin\\\\th-restore-host.cmd",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng ProgramFiles",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 22,
+      "timestamp": "2026-12-28 05:18:41",
+      "time": "05:18:41",
+      "doc_id": "n_mVuaIBahXrnGUExDRI",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_3ytgqrgc.ouu.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 23,
+      "timestamp": "2026-12-28 05:20:08",
+      "time": "05:20:08",
+      "doc_id": "ovmXuaIBahXrnGUEEDRs",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_aeqg2yag.fjv.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 24,
+      "timestamp": "2026-12-28 05:20:08",
+      "time": "05:20:08",
+      "doc_id": "o_mXuaIBahXrnGUEEDRs",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\TH_Admin_Stealth\\\\maint.bat",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 25,
+      "timestamp": "2026-12-28 05:20:08",
+      "time": "05:20:08",
+      "doc_id": "pPmXuaIBahXrnGUEEDRs",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 26,
+      "timestamp": "2026-12-28 05:20:34",
+      "time": "05:20:34",
+      "doc_id": "pvmXuaIBahXrnGUEcjQF",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_o2lq00vk.uj4.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 27,
+      "timestamp": "2026-12-28 05:20:34",
+      "time": "05:20:34",
+      "doc_id": "p_mXuaIBahXrnGUEcjQF",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\TH_Admin_Stealth\\\\maint.bat",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 28,
+      "timestamp": "2026-12-28 05:20:34",
+      "time": "05:20:34",
+      "doc_id": "qPmXuaIBahXrnGUEcjQF",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 29,
+      "timestamp": "2026-12-28 05:23:46",
+      "time": "05:23:46",
+      "doc_id": "svmauaIBahXrnGUEazTo",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_yybtjomz.mf1.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 30,
+      "timestamp": "2026-12-28 05:25:35",
+      "time": "05:25:35",
+      "doc_id": "tfmcuaIBahXrnGUEBjQj",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user Admin",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 31,
+      "timestamp": "2026-12-28 05:25:35",
+      "time": "05:25:35",
+      "doc_id": "tvmcuaIBahXrnGUEBjQk",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user Admin",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 32,
+      "timestamp": "2026-12-28 05:32:19",
+      "time": "05:32:19",
+      "doc_id": "vvmiuaIBahXrnGUEKDSt",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_mdjrpq2b.5uf.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 33,
+      "timestamp": "2026-12-28 05:32:19",
+      "time": "05:32:19",
+      "doc_id": "v_miuaIBahXrnGUEKDSu",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\TH_Admin_Stealth\\\\maint.bat",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 34,
+      "timestamp": "2026-12-28 05:32:19",
+      "time": "05:32:19",
+      "doc_id": "wPmiuaIBahXrnGUEKDSu",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 35,
+      "timestamp": "2026-12-28 05:37:25",
+      "time": "05:37:25",
+      "doc_id": "x_mmuaIBahXrnGUE7zSU",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_re2x4j0j.unk.ps1",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 36,
+      "timestamp": "2026-12-28 05:37:25",
+      "time": "05:37:25",
+      "doc_id": "yPmmuaIBahXrnGUE7zSU",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours"
+      ],
+      "tactic": "Anomaly/Off-Hours",
+      "mitre": [
+        "T1078"
+      ],
+      "score": 75,
+      "label": "ID11 (powershell.exe)",
+      "detail": "C:\\\\Users\\\\Public\\\\TH_Admin_Stealth\\\\maint.bat",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)"
+      ],
+      "action_meaning": "Tạo/ghi tệp tin mới tại vị trí nhạy cảm trên hệ thống tệp."
+    },
+    {
+      "step": 37,
+      "timestamp": "2026-12-28 05:37:25",
+      "time": "05:37:25",
+      "doc_id": "yfmmuaIBahXrnGUE7zSU",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "cmd.exe -> whoami.exe",
+      "detail": "whoami",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Truy vấn danh tính tài khoản hiện tại và danh sách đặc quyền trên máy."
+    },
+    {
+      "step": 38,
+      "timestamp": "2026-12-28 05:39:57",
+      "time": "05:39:57",
+      "doc_id": "1PmpuaIBahXrnGUEOTSb",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "powershell.exe -> net.exe",
+      "detail": "\\\"C:\\\\Windows\\\\system32\\\\net.exe\\\" user Admin",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Cặp Cha->Con chưa từng thấy",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 39,
+      "timestamp": "2026-12-28 05:39:57",
+      "time": "05:39:57",
+      "doc_id": "1fmpuaIBahXrnGUEOTSb",
+      "event_id": "1",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelProc"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/Execution",
+      "mitre": [
+        "T1078",
+        "T1059"
+      ],
+      "score": 85,
+      "label": "net.exe -> net1.exe",
+      "detail": "C:\\\\Windows\\\\system32\\\\net1 user Admin",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Tài khoản lần đầu chạy tiến trình này",
+        "Là công cụ quản trị / Shell",
+        "Tài khoản ADMIN chạy ngoài giờ"
+      ],
+      "action_meaning": "Liệt kê/kiểm tra danh sách tài khoản người dùng hoặc nhóm quyền cục bộ."
+    },
+    {
+      "step": 40,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "4fmtuaIBahXrnGUEITTP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\AppxProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 41,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "4vmtuaIBahXrnGUEITTP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\AssocProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 42,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "4_mtuaIBahXrnGUEITTP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\CbsProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 43,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "5PmtuaIBahXrnGUEITTP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\DismCore.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 44,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "5fmtuaIBahXrnGUEITTP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\DismCorePS.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 45,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "5vmtuaIBahXrnGUEITTP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\DismHost.exe",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 46,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "5_mtuaIBahXrnGUEITTP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\DismProv.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 47,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "6PmtuaIBahXrnGUEITTP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\DmiProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 48,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "6fmtuaIBahXrnGUEITTP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\FfuProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 49,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "6vmtuaIBahXrnGUEITTP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\FolderProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 50,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "6_mtuaIBahXrnGUEITTP",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\GenericProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 51,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "7PmtuaIBahXrnGUEITTR",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\IBSProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 52,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "7fmtuaIBahXrnGUEITTR",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\ImagingProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 53,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "7vmtuaIBahXrnGUEITTR",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\IntlProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 54,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "7_mtuaIBahXrnGUEITTR",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\LogProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 55,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "8PmtuaIBahXrnGUEITTR",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\MsiProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 56,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "8fmtuaIBahXrnGUEITTR",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\OfflineSetupProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 57,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "8vmtuaIBahXrnGUEITTR",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\OSProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 58,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "8_mtuaIBahXrnGUEITTR",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\ProvProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 59,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "9PmtuaIBahXrnGUEITTR",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\SetupPlatformProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 60,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "9fmtuaIBahXrnGUEITTR",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\SmiProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 61,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "9vmtuaIBahXrnGUEJTS0",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\SysprepProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 62,
+      "timestamp": "2026-12-28 05:44:19",
+      "time": "05:44:19",
+      "doc_id": "9_mtuaIBahXrnGUEJTS0",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\TransmogProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 63,
+      "timestamp": "2026-12-28 05:44:20",
+      "time": "05:44:20",
+      "doc_id": "-PmtuaIBahXrnGUEJTS0",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\UnattendProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 64,
+      "timestamp": "2026-12-28 05:44:20",
+      "time": "05:44:20",
+      "doc_id": "-fmtuaIBahXrnGUEJTS0",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\VhdProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    },
+    {
+      "step": 65,
+      "timestamp": "2026-12-28 05:44:20",
+      "time": "05:44:20",
+      "doc_id": "-vmtuaIBahXrnGUEKTSh",
+      "event_id": "11",
+      "agent": "Win10",
+      "user": "WIN10\\\\Admin",
+      "sources": [
+        "K2-OffHours",
+        "K2-NovelFile"
+      ],
+      "tactic": "Anomaly/Off-Hours / Anomaly/FileDrop",
+      "mitre": [
+        "T1078",
+        "T1105"
+      ],
+      "score": 70,
+      "label": "ID11 (cleanmgr.exe)",
+      "detail": "C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\C8B9C8E9-F40B-46DD-BD3E-F50093494A31\\\\WimProvider.dll",
+      "reasons": [
+        "Tài khoản ADMIN hoạt động ngoài giờ (Ngoài khung 08:00-18:00)",
+        "Lần đầu ghi tệp vào vùng Temp/Public",
+        "Người dùng tương tác ngoài giờ"
+      ],
+      "action_meaning": "Thả tệp kịch bản/thực thi vào thư mục công cộng hoặc thư mục tạm (thường dùng chứa payload)."
+    }
+  ]
+}
