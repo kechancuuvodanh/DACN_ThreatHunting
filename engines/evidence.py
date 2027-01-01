@@ -246,9 +246,9 @@ def build_contextual_reasoning(c, telemetry_conf):
         )
 
     kind = c.get("chain_kind")
-    if kind == "WATCH":
+    if kind in {"WATCH", "SINGLE"}:
         stage_assessment = (
-            f"Mới thấy {cnt} dấu hiệu nguy hiểm đứng lẻ thuộc cùng một kỹ thuật, chưa đủ để kết luận là tấn công. "
+            "Mới thấy một kỹ thuật nguy hiểm, có thể là việc hợp lệ nên chưa đủ để kết luận là tấn công. "
             "Nếu cùng tài khoản này xuất hiện thêm kỹ thuật khác, hồ sơ sẽ tự chuyển thành nghi tấn công chậm."
         )
 
@@ -260,6 +260,8 @@ def build_contextual_reasoning(c, telemetry_conf):
         )
     elif kind == "WATCH":
         tempo_analysis = "Chưa đủ dữ liệu để đánh giá nhịp độ."
+    elif cnt == 1:
+        tempo_analysis = "Chỉ có một sự kiện nên chưa đánh giá được nhịp độ."
     elif cnt >= 3 and dur <= 15:
         tempo_analysis = (
             f"Tốc độ rất nhanh ({cnt} sự kiện trong {dur} giây) — mang đặc trưng rõ rệt của "
@@ -278,7 +280,7 @@ def build_contextual_reasoning(c, telemetry_conf):
 
     # 3. Phân tích mối liên kết nhân quả & cộng hưởng
     causal_points = []
-    if kind:
+    if kind in {"SLOW", "WATCH"}:
         causal_points.append(
             "Các dấu hiệu chỉ có chung máy và tài khoản, chưa chứng minh được bước này gây ra bước kia; cần xác minh thủ công."
         )

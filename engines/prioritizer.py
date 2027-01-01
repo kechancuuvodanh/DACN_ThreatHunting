@@ -157,7 +157,7 @@ def run_risk_prioritization(result, profile):
 
         total_score = base_pts + asset_ctx["score"] + role_pts + evidence_bonus
         breakdown = [
-            f"Điểm chuỗi hoạt động K3 ({ch['event_count']} {'dấu hiệu rải rác' if ch.get('chain_kind') else 'bước liên tục'}): +{base_pts}",
+            f"Điểm chuỗi hoạt động K3 ({ch['event_count']} {'sự kiện rải rác' if ch.get('chain_kind') else 'bước liên tục'}): +{base_pts}",
             f"Tài sản [{agent} - {asset_ctx['tier']}]: +{asset_ctx['score']}",
             f"Quyền hạn [{acc_label}]: +{role_pts}",
             f"Bằng chứng — {format_eid_list_vi(ch['event_ids'])}"
@@ -202,6 +202,9 @@ def run_risk_prioritization(result, profile):
             total_score = min(max(total_score, PRIORITY_THRESHOLDS["P3"]), PRIORITY_THRESHOLDS["P2"] - 1)
             breakdown.append(f"Chỉ có một kỹ thuật nguy hiểm đứng lẻ, giữ ở mức theo dõi: {total_score}")
 
+        elif kind == "SINGLE":
+            breakdown.append("Chỉ có một kỹ thuật dễ nhầm với việc hợp lệ: chờ phê duyệt thay vì tự khóa")
+
         val = validations.get(ch["chain_id"])
         # Mã hồ sơ lặp lại trong cùng giờ, nên kết luận cũ không được áp cho tấn công xảy ra sau đó
         if val and ch.get("last_high_risk_at", "") > str(val.get("validated_at") or "9"):
@@ -216,7 +219,7 @@ def run_risk_prioritization(result, profile):
             is_safe = bool(val) and val.get("verdict") in {"FALSE_POSITIVE", "BENIGN_ADMIN"}
             response_policy = "MONITOR_ONLY" if is_safe else "REQUIRE_APPROVAL"
         elif tier == "P1-KHẨN CẤP" and has_k1_hr:
-            if role_code == "STANDARD_USER" and policy.get("auto_isolate"):
+            if role_code == "STANDARD_USER" and policy.get("auto_isolate") and not kind:
                 response_policy = "AUTO_CONTAIN"
             else:
                 response_policy = "REQUIRE_APPROVAL"
@@ -246,7 +249,7 @@ def run_risk_prioritization(result, profile):
             "mitre": ch["mitre"],
             "link_evidence": clean_vi_value(ch["link_evidence"]),
             "narrative": clean_vi_text(ch["narrative"]),
-            "title": {"SLOW": "Nghi tấn công chậm: ", "WATCH": "Dấu hiệu đứng lẻ: "}.get(kind, "")
+            "title": {"SLOW": "Nghi tấn công chậm: ", "SINGLE": "Một kỹ thuật nguy hiểm: ", "WATCH": "Dấu hiệu đứng lẻ: "}.get(kind, "")
             + f"{' → '.join(clean_vi_value(ch['tactics'])[:4])} ({ch['event_count']} bước)",
             "priority_score": total_score,
             "priority_tier": tier,

@@ -353,12 +353,29 @@ def _too_many_auto_hosts(state, ag_norm):
     return ag_norm not in hosts and len(hosts) >= AUTO_RESPONSE_CONFIG["auto_max_hosts"]
 
 
-def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO", operator=""):
+def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO", operator="", current_ids=None):
+    """current_ids: mã các hồ sơ của lần quét này, để nhận ra yêu cầu duyệt trỏ tới hồ sơ không còn nữa."""
     with _state_lock():
-        return _execute_containment(case_obj, agent_id, agent_ip, trigger_by, operator)
+        return _execute_containment(case_obj, agent_id, agent_ip, trigger_by, operator, current_ids)
 
 
-def _execute_containment(case_obj, agent_id, agent_ip, trigger_by, operator):
+def _drop_replaced_pending(state, case_obj, current_ids=()):
+    """Bỏ yêu cầu duyệt cũ của cùng tài khoản khi hồ sơ mới đã thay thế nó."""
+    for cid, rec in list(state["cases"].items()):
+        if (
+            rec.get("status") == "PENDING_APPROVAL" and not _is_holding(rec)
+            and cid != case_obj["case_id"] and cid not in current_ids
+            and _norm_target(rec.get("agent")) == _norm_target(case_obj["agent"])
+            and _norm_target(rec.get("user")) == _norm_target(case_obj["user"])
+        ):
+            del state["cases"][cid]
+            _append_response_audit({
+                "time": _now_str(), "event": "APPROVAL_REPLACED", "case_id": cid,
+                "agent": rec.get("agent"), "user": rec.get("user"), "replaced_by": case_obj["case_id"],
+            })
+
+
+def _execute_containment(case_obj, agent_id, agent_ip, trigger_by, operator, current_ids):
     state = load_response_state()
     cid = case_obj["case_id"]
     agent = case_obj["agent"]
@@ -440,6 +457,8 @@ def _execute_containment(case_obj, agent_id, agent_ip, trigger_by, operator):
             approval_reason = (
                 "Nghi tấn công chậm: các dấu hiệu cách xa nhau nên chưa chắc cùng một cuộc tấn công — "
                 "chờ quản trị viên xác minh trước khi cô lập."
+                if case_obj["chain_kind"] == "SLOW" else
+                "Mới có một kỹ thuật nguy hiểm và dễ nhầm với việc hợp lệ — chờ quản trị viên xác minh trước khi cô lập."
             )
         elif _too_many_auto_hosts(state, ag_norm):
             need_approval = True
@@ -452,6 +471,8 @@ def _execute_containment(case_obj, agent_id, agent_ip, trigger_by, operator):
         existing_rec = (state.get("cases") or {}).get(cid)
         if existing_rec and existing_rec.get("status") == "PENDING_APPROVAL":
             return existing_rec
+        if current_ids is not None:
+            _drop_replaced_pending(state, case_obj, current_ids)
         for _k, _v in (state.get("cases") or {}).items():
             if (
                 _v.get("status") == "PENDING_APPROVAL"
@@ -558,6 +579,8 @@ def _execute_containment(case_obj, agent_id, agent_ip, trigger_by, operator):
     }
 
     state["cases"][cid] = record
+    if sent_ok:
+        _drop_replaced_pending(state, case_obj)
     save_response_state(state)
     _append_response_audit({
         "time": record["triggered_at"],
@@ -697,6 +720,7 @@ def run_auto_response(result, records):
 
     trigger_tiers = set(AUTO_RESPONSE_CONFIG.get("trigger_tiers", ("P1-KHẨN CẤP",)))
     newly_contained = []
+    current_ids = {c["case_id"] for c in result.get("prioritized_cases", [])}
 
     for c in result.get("prioritized_cases", []):
         cid = c["case_id"]
@@ -719,6 +743,7 @@ def run_auto_response(result, records):
             agent_id=meta.get("agent_id", "N/A"),
             agent_ip=meta.get("agent_ip", ""),
             trigger_by="AUTO",
+            current_ids=current_ids,
         )
         if rec.get("status") == "ACTIVE_CONTAINMENT":
             newly_contained.append(rec)

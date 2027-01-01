@@ -220,6 +220,24 @@ DEFAULT_RUNTIME_CONFIG = {
 # --- KỸ THUẬT 3: TƯƠNG QUAN SỰ KIỆN & CHUỖI HÀNH VI ---
 CORRELATION_WINDOW_MINUTES = 15
 
+# Dấu hiệu rất nặng, chỉ cần một lần là đủ để tự khóa (so theo phần đầu tên dấu hiệu).
+# Các dấu hiệu nguy hiểm còn lại dễ nhầm với việc hợp lệ nên cần từ 2 kỹ thuật khác nhau.
+SEVERE_SIGNS = (
+    "Tiến trình cha bất thường",
+    "Che giấu lệnh bằng Base64",
+    "Tải payload",
+    "Tắt bảo vệ hoặc xóa dấu vết",
+    "Dấu hiệu trích xuất thông tin đăng nhập",
+    "Tạo/xóa tài khoản",
+    "Thả tệp nhị phân",
+    "Can thiệp khóa đăng nhập Winlogon",
+    "Can thiệp cấu hình/loại trừ Windows Defender",
+    "Ghi khóa nạp DLL",
+)
+
+# Một thao tác cài tự khởi động có thể để lại nhiều dấu hiệu, chỉ tính là một kỹ thuật
+AUTOSTART_SIGNS = ("Thiết lập duy trì", "Ghi khóa tự khởi động", "Đăng ký/sửa tác vụ", "Tạo/ghi đè tệp tác vụ")
+
 # --- KỸ THUẬT 4: ƯU TIÊN THEO NGỮ CẢNH & RỦI RO ---
 # Mức độ nhạy cảm tài sản theo tên máy (điểm cộng, nhãn)
 ASSET_CRITICALITY = {

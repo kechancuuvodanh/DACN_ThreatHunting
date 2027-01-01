@@ -238,9 +238,14 @@ chmod 600 .env
 nano .env
 ```
 
-Các bước cách nhau dưới 15 phút được nối thành một chuỗi. Dấu hiệu nguy hiểm cách xa hơn được cộng dồn theo máy và tài khoản trong cửa sổ quét (mặc định 24 giờ): từ 2 kỹ thuật khác nhau thì báo **Nghi tấn công chậm** và chờ phê duyệt, chỉ một kỹ thuật thì để mức theo dõi (P3).
+Các bước cách nhau dưới 15 phút được nối thành một chuỗi. Dấu hiệu nguy hiểm cách xa hơn được cộng dồn theo máy và tài khoản trong cửa sổ quét (mặc định 24 giờ): từ 2 kỹ thuật khác nhau thì báo **Nghi tấn công chậm** và chờ phê duyệt.
 
-Mặc định hệ thống chỉ tự khóa tài khoản người dùng thường khi hồ sơ đạt P1 và có dấu hiệu nguy hiểm. Tài khoản quản trị luôn phải chờ phê duyệt. Muốn chạy thử mà không gửi lệnh thật thì đặt `RESPONSE_MODE="SIMULATION"`.
+Với tài khoản người dùng thường đạt P1, hệ thống xử lý theo độ nặng:
+
+* **Rất nặng** (lấy mật khẩu từ lsass, xóa bản sao lưu, Word mở PowerShell, tạo tài khoản mới...): một lần là tự khóa. Danh sách nằm ở `SEVERE_SIGNS` trong `config/settings.py`.
+* **Dễ nhầm với việc hợp lệ** (lùi ngày tạo tệp, sửa Registry tự chạy, tạo tác vụ định kỳ...): từ 2 kỹ thuật khác nhau trong cùng một chuỗi mới tự khóa, chỉ một kỹ thuật thì chờ phê duyệt.
+
+Tài khoản quản trị luôn phải chờ phê duyệt. Muốn chạy thử mà không gửi lệnh thật thì đặt `RESPONSE_MODE="SIMULATION"`.
 
 Cấu hình mô-đun trợ lý AI (`engines/ai_analyst.py`):
 

@@ -1,9 +1,12 @@
 import hashlib
+import re
 from collections import defaultdict
 from datetime import timedelta
 
 from config.settings import (
+    AUTOSTART_SIGNS,
     CORRELATION_WINDOW_MINUTES,
+    SEVERE_SIGNS,
     SYSTEM_ACCOUNT_EXACT,
     SYSTEM_ACCOUNT_PREFIXES,
 )
@@ -91,10 +94,16 @@ def _merge_k1_k2_signals(k1_signals, k2_signals, guid_user_map):
     return list(merged.values())
 
 
-def _accumulated_kind(nodes):
-    """SLOW khi có từ 2 kỹ thuật nguy hiểm khác nhau, WATCH khi chỉ có một kỹ thuật."""
-    techniques = {frozenset(reason.split(":")[0] for reason in x["high_risk"]) for x in nodes}
-    return "SLOW" if len(techniques) >= 2 else "WATCH"
+def _techniques(nodes):
+    """Các kỹ thuật nguy hiểm khác nhau, bỏ tên tệp đi kèm sau dấu hai chấm hoặc trong ngoặc."""
+    return {
+        "Cài tự khởi động" if reason.startswith(AUTOSTART_SIGNS) else re.split(r"[:(]", reason)[0].strip()
+        for x in nodes for reason in x["high_risk"]
+    }
+
+
+def _is_severe(nodes):
+    return any(reason.startswith(SEVERE_SIGNS) for x in nodes for reason in x["high_risk"])
 
 
 class _UnionFind:
@@ -132,6 +141,7 @@ def run_correlation_analysis(records, k1_signals=None, k2_signals=None):
     chains = []
     correlated_events = 0
     unlinked_events = 0
+    used_keys = set()
 
     for (agent, user), entity_nodes in by_entity.items():
         # Sắp xếp tăng dần theo thời gian để dựng đúng diễn biến hành động
@@ -183,21 +193,32 @@ def run_correlation_analysis(records, k1_signals=None, k2_signals=None):
         for i in range(n):
             clusters[uf.find(i)].append(i)
 
-        # Chuỗi phải có từ 2 sự kiện trở lên và không phải toàn nhiễu điểm thấp
-        groups, leftovers = [], []
+        # Chuỗi phải có từ 2 sự kiện trở lên và không phải toàn nhiễu điểm thấp.
+        # Chuỗi chỉ có một kỹ thuật dễ nhầm thì chưa đủ để tự khóa, chuyển sang phần cộng dồn.
+        groups, leftovers, single = [], [], []
         for idxs in clusters.values():
             steps = [entity_nodes[k] for k in idxs]
             tactics = {t for x in steps for t in x["tactics"]}
             if len(steps) < 2 or (max(x["score"] for x in steps) < 25 and len(tactics) < 2):
                 leftovers.extend(idxs)
+            elif len(_techniques(steps)) == 1 and not _is_severe(steps):
+                single.extend(idxs)
             else:
                 groups.append((idxs, ""))
 
         # Dấu hiệu nguy hiểm đứng lẻ không bị bỏ qua: cộng dồn theo máy và tài khoản để bắt tấn công chậm
         risky = [k for k in leftovers if entity_nodes[k]["high_risk"]]
         unlinked_events += len(leftovers) - len(risky)
-        if risky:
-            groups.append((risky, _accumulated_kind([entity_nodes[k] for k in risky])))
+        # Dấu hiệu rất nặng thì một mình cũng đủ thành hồ sơ riêng
+        groups.extend(([k], "") for k in risky if _is_severe([entity_nodes[k]]))
+        risky = [k for k in risky if not _is_severe([entity_nodes[k]])]
+        if risky or single:
+            weak = risky + single
+            if len(_techniques([entity_nodes[k] for k in weak])) >= 2:
+                kind = "SLOW"
+            else:
+                kind = "SINGLE" if single else "WATCH"
+            groups.append((weak, kind))
 
         for idxs, kind in groups:
             idxs.sort(key=lambda k: entity_nodes[k]["dt"])
@@ -229,6 +250,9 @@ def run_correlation_analysis(records, k1_signals=None, k2_signals=None):
             if kind:
                 # Hồ sơ cộng dồn lớn dần theo thời gian nên mã không được đổi theo giờ hay số bước
                 sig_key = f"{agent}|{user}|CONG_DON"
+            elif sig_key in used_keys:
+                sig_key += f"|{start_dt.strftime('%M%S')}"  # Hai chuỗi cùng giờ, cùng chiến thuật
+            used_keys.add(sig_key)
             chain_id = "CASE-" + hashlib.md5(sig_key.encode()).hexdigest()[:6].upper()
 
             # Tính điểm chuỗi dựa trên sức mạnh tín hiệu K1+K2, số bước liên tục và độ phủ chiến thuật
@@ -262,16 +286,17 @@ def run_correlation_analysis(records, k1_signals=None, k2_signals=None):
                 f"đi qua các pha: {' -> '.join(all_tactics)} "
                 f"(nguồn phát hiện: {', '.join(all_sources)})."
             )
+            risky_count = sum(bool(x["high_risk"]) for x in seq)
             span = f"{start_dt.strftime('%d/%m %H:%M')} -> {end_dt.strftime('%d/%m %H:%M')}"
             if kind == "SLOW":
                 narrative = (
-                    f"Nghi tấn công chậm: tài khoản [{user}] trên máy [{agent}] có {len(seq)} dấu hiệu nguy hiểm "
+                    f"Nghi tấn công chậm: tài khoản [{user}] trên máy [{agent}] có {risky_count} dấu hiệu nguy hiểm "
                     f"rải rác ({span}), gồm: {', '.join(all_tactics)}. Từng dấu hiệu đứng riêng thì dễ bị bỏ qua."
                 )
-            elif kind == "WATCH":
+            elif kind:
                 narrative = (
-                    f"Tài khoản [{user}] trên máy [{agent}] có {len(seq)} dấu hiệu nguy hiểm đứng lẻ ({span}), "
-                    "cần theo dõi thêm."
+                    f"Tài khoản [{user}] trên máy [{agent}] có {risky_count} dấu hiệu nguy hiểm thuộc cùng một kỹ thuật "
+                    f"({span}): {', '.join(_techniques(seq))}. Cần xác minh vì có thể là việc hợp lệ."
                 )
 
             chains.append({

@@ -104,6 +104,23 @@ def test_response():
     check("Nghi tấn công chậm: chờ duyệt, không tự khóa", status("CASE-S1") == "PENDING_APPROVAL" and len(SENT) == before)
     contain(slow, trigger_by="ADMIN")
     check("Admin duyệt tấn công chậm thì khóa được", status("CASE-S1") == "ACTIVE_CONTAINMENT" and len(SENT) == before + 1)
+    reset()
+    records = [{"agent": "Win10", "agent_id": "001", "agent_ip": "192.168.164.150"}]
+    single = {**case("CASE-S3"), "chain_kind": "SINGLE", "response_policy": "REQUIRE_APPROVAL"}
+    response.run_auto_response({"prioritized_cases": [single]}, records)
+    check("Một kỹ thuật dễ nhầm: chờ duyệt, không gửi lệnh", status("CASE-S3") == "PENDING_APPROVAL" and not SENT)
+    response.run_auto_response({"prioritized_cases": [case("CASE-S4")]}, records)
+    check("Lộ thêm kỹ thuật thì tự khóa và bỏ yêu cầu duyệt cũ",
+          status("CASE-S4") == "ACTIVE_CONTAINMENT" and "CASE-S3" not in response.load_response_state()["cases"] and len(SENT) == 1)
+
+    reset()
+    first, second = (case(cid, user=r"WIN10\Admin") for cid in ("CASE-S5", "CASE-S6"))
+    response.run_auto_response({"prioritized_cases": [first]}, records)
+    response.run_auto_response({"prioritized_cases": [first, second]}, records)
+    check("Hai hồ sơ cùng tồn tại thì giữ một yêu cầu duyệt", list(response.load_response_state()["cases"]) == ["CASE-S5"])
+    response.run_auto_response({"prioritized_cases": [second]}, records)
+    check("Hồ sơ cũ không còn thì yêu cầu duyệt chuyển sang hồ sơ mới", list(response.load_response_state()["cases"]) == ["CASE-S6"])
+
     watch = {**case("CASE-S2", agent="Win10"), "chain_kind": "WATCH", "priority_tier": "P3-TRUNG BÌNH"}
     response.run_auto_response({"prioritized_cases": [watch]}, [])
     check("Dấu hiệu đứng lẻ không tạo yêu cầu phê duyệt", "CASE-S2" not in response.load_response_state()["cases"])
