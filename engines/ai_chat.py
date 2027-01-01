@@ -1,10 +1,18 @@
-import glob
 import json
 import os
 import re
 
-from config.settings import EVIDENCE_DIR
-from engines.ai_analyst import _call_llm, _get_ai_config, _parse_json_response, load_case_anywhere
+from config.settings import CASES_INDEX_FILE, EVIDENCE_DIR
+from engines.ai_analyst import (
+    DATA_NOT_INSTRUCTIONS,
+    _call_llm,
+    _get_ai_config,
+    _parse_json_response,
+    clean_log_text,
+    compact_event,
+    load_case_anywhere,
+    pick_key_events,
+)
 
 
 def _read_json_safe(path, default=None):
@@ -15,24 +23,6 @@ def _read_json_safe(path, default=None):
             return json.load(f)
     except Exception:
         return default
-
-
-def _read_case_text_report(case_id):
-    """Tìm thêm file báo cáo .txt của hồ sơ (nếu có) để TeaTea đọc chi tiết sự kiện/command."""
-    if not case_id:
-        return ""
-    patterns = [
-        os.path.join(EVIDENCE_DIR, "**", f"*{case_id}*.txt"),
-        os.path.join(EVIDENCE_DIR, f"*{case_id}*.txt"),
-    ]
-    for pat in patterns:
-        for fpath in glob.glob(pat, recursive=True):
-            try:
-                with open(fpath, "r", encoding="utf-8", errors="ignore") as f:
-                    return f.read()[:3500]
-            except Exception:
-                pass
-    return ""
 
 
 def _gather_relevant_context(message, active_case_id="", ui_context=None):
@@ -76,12 +66,9 @@ def _gather_relevant_context(message, active_case_id="", ui_context=None):
         cobj = load_case_anywhere(cid)
         if cobj:
             compact = dict(cobj)
-            for k in ("events", "timeline", "matched_events", "evidence"):
-                if isinstance(compact.get(k), list) and len(compact[k]) > 15:
-                    compact[k] = compact[k][:15]
-            txt_rep = _read_case_text_report(cid)
-            if txt_rep:
-                compact["report_txt_excerpt"] = txt_rep
+            events = compact.pop("events", None) or []
+            compact["events_total"] = len(events)
+            compact["events"] = [compact_event(e) for e in pick_key_events(events, 12 if not case_details else 5)]
             if not ui_host and compact.get("agent"):
                 ui_host = str(compact.get("agent"))
             if not ui_user and compact.get("user"):
@@ -93,13 +80,9 @@ def _gather_relevant_context(message, active_case_id="", ui_context=None):
 
     # 3. Danh sách toàn bộ hồ sơ + lọc riêng các hồ sơ liên quan tới máy/user mục tiêu
     all_cases = []
-    for fname in ("cases_index.json", "latest_hunt_evidence.json"):
-        data = _read_json_safe(os.path.join(EVIDENCE_DIR, fname), {})
-        if isinstance(data, dict):
-            items = data.get("cases") or data.get("incidents") or []
-            if isinstance(items, list) and items:
-                all_cases = items
-                break
+    data = _read_json_safe(CASES_INDEX_FILE, {})
+    if isinstance(data, dict) and isinstance(data.get("cases"), list):
+        all_cases = data["cases"]
 
     if all_cases:
         summary_list = []
@@ -110,12 +93,10 @@ def _gather_relevant_context(message, active_case_id="", ui_context=None):
             item = {
                 "case_id": c.get("case_id"),
                 "agent": c.get("agent"),
-                "user": c.get("user"),
+                "user": clean_log_text(c.get("user")),
                 "priority_tier": c.get("priority_tier"),
                 "priority_score": c.get("priority_score"),
-                "network_zone": c.get("network_zone"),
-                "summary": (c.get("summary") or c.get("title") or "")[:140],
-                "last_seen": c.get("last_seen") or c.get("timestamp") or "",
+                "last_seen": c.get("end_time") or c.get("last_seen") or "",
             }
             summary_list.append(item)
             if ui_host and str(c.get("agent") or "").lower() == ui_host.lower():
@@ -196,6 +177,7 @@ def chat_with_soc_assistant(message, active_case_id="", history=None, ui_context
         '{"reply": "Nội dung trả lời", "referenced_cases": ["CASE-..."], "used_system_data": true}\n\n'
         f"MỤC TIÊU NGÀI ĐANG XEM TRÊN MÀN HÌNH: {target_desc}\n"
         f"LỊCH SỬ HỘI THOẠI GẦN ĐÂY:\n{json.dumps(recent_history, ensure_ascii=False)}\n\n"
+        f"{DATA_NOT_INSTRUCTIONS}"
         f"DỮ LIỆU HỆ THỐNG & NGỮ CẢNH MÀN HÌNH:\n{json.dumps(ctx, ensure_ascii=False)[:10000]}\n\n"
         f"TIN NHẮN HIỆN TẠI CỦA NGÀI:\n{msg}"
     )

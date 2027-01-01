@@ -262,9 +262,12 @@ WAZUH_API_USER = "wazuh-wui"
 WAZUH_API_PASS = os.getenv("WAZUH_API_PASS", "")
 
 # --- CẤU HÌNH AI SOC ANALYST & AGENT ---
-AI_PROVIDER = "gemini"
-AI_API_KEY = os.getenv("AI_API_KEY", "")
-AI_MODEL = "gemini-flash-latest"
+# Mặc định dùng AI chạy nội bộ (Ollama), dữ liệu hồ sơ không rời khỏi mạng.
+# Dịch vụ bên ngoài (gemini/groq/openai) chỉ chạy khi tự khai báo AI_PROVIDER trong .env.
+AI_PROVIDER = os.getenv("AI_PROVIDER", "ollama")
+AI_API_KEY = os.getenv("AI_API_KEY", "")          # Không cần khi dùng ollama
+AI_MODEL = os.getenv("AI_MODEL", "")              # Để trống = model mặc định của nhà cung cấp
+AI_BASE_URL = os.getenv("AI_BASE_URL", "http://localhost:11434/v1")
 
 # === ENTERPRISE RBAC & SOAR POLICY ===
 # Giảm nhiễu ngưỡng sàn sự kiện/giờ & nâng chuẩn trưởng thành Baseline (24h mẫu)

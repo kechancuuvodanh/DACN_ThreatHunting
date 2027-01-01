@@ -1,6 +1,6 @@
 # DACN_ThreatHunting
 
-Hệ thống săn tìm mối đe dọa (Threat Hunting) và ứng phó sự cố tự động có kiểm soát dựa trên dữ liệu **Wazuh + Sysmon**. Hệ thống thu thập log hành vi từ các máy trạm Windows, nối chuỗi sự kiện thành hồ sơ điều tra (`CASE-*`), hỗ trợ phân tích qua Gemini API và thực thi cô lập hai lớp (Wazuh Active Response + `iptables`) có rào chắn bảo vệ tài khoản `Admin`/`SYSTEM`.
+Hệ thống săn tìm mối đe dọa (Threat Hunting) và ứng phó sự cố tự động có kiểm soát dựa trên dữ liệu **Wazuh + Sysmon**. Hệ thống thu thập log hành vi từ các máy trạm Windows, nối chuỗi sự kiện thành hồ sơ điều tra (`CASE-*`), hỗ trợ phân tích bằng AI chạy nội bộ và thực thi cô lập hai lớp (Wazuh Active Response + `iptables`) có rào chắn bảo vệ tài khoản `Admin`/`SYSTEM`.
 
 Tài liệu này hướng dẫn đầy đủ cách chuẩn bị môi trường ảo hóa, dựng đủ 4 máy trong mô hình lab và triển khai lại hệ thống từ đầu.
 
@@ -33,7 +33,7 @@ Hệ thống mô phỏng 2 phân vùng mạng: **LAN nội bộ (`192.168.164.0/
 * `Win10` & `Remote-PC-002` -> `wazuh-server`: mở **1514/TCP** (gửi log & nhận Active Response), **1515/TCP** (đăng ký Agent).
 * `kali-soc` -> `wazuh-server`: mở **9200/TCP** (truy vấn Wazuh Indexer), **55000/TCP** (gọi Wazuh REST API).
 * `Win10` & `Remote-PC-002` -> `kali-soc`: mở **8080/TCP** (dùng để kiểm chứng tường lửa `iptables` chặn/mở kết nối).
-* `kali-soc` -> Internet: truy cập `generativelanguage.googleapis.com` (443/TCP) nếu bật phân tích AI qua Gemini API.
+* `kali-soc` -> máy chạy AI nội bộ: mở **11434/TCP** (Ollama), chỉ cho phép IP của Kali. Không cần Internet để phân tích AI.
 
 > **Quan trọng về thời gian:** Đồng bộ cùng múi giờ (ví dụ `Asia/Ho_Chi_Minh`, UTC+7) trên cả 4 máy để cơ chế so sánh mốc thời gian mở khóa (`restored_at`) và tái ứng phó hoạt động chính xác.
 
@@ -272,11 +272,33 @@ AUTO_RESPONSE_CONFIG = {
 }
 ```
 
-Cấu hình API key cho mô-đun trợ lý AI (`engines/ai_analyst.py`):
+Cấu hình mô-đun trợ lý AI (`engines/ai_analyst.py`):
+
+Mặc định hệ thống dùng **AI chạy nội bộ** qua [Ollama](https://ollama.com), dữ liệu hồ sơ không rời khỏi mạng. Trên máy chạy AI, tạo model từ `Modelfile`:
+
+```
+FROM qwen3.5:4b
+PARAMETER num_ctx 8192
+```
 
 ```bash
-export GEMINI_API_KEY="<YOUR_GEMINI_API_KEY>"
+ollama pull qwen3.5:4b
+ollama create qwen-soc -f Modelfile
 ```
+
+Khai báo trong `.env` trên Kali, rồi kiểm tra:
+
+```bash
+AI_PROVIDER=ollama
+AI_MODEL=qwen-soc
+AI_BASE_URL=http://<IP máy chạy AI>:11434/v1
+```
+
+```bash
+python3 scripts/kiem_tra_ai.py
+```
+
+Ollama không có mật khẩu, nên chỉ mở cổng cho IP của Kali. Nếu muốn dùng dịch vụ bên ngoài (`gemini`, `groq`, `openai`), phải tự đặt `AI_PROVIDER`, `AI_MODEL` và `AI_API_KEY`; khi đó dữ liệu hồ sơ sẽ được gửi ra Internet.
 
 ### 4.3. Cấp quyền `sudo` không cần mật khẩu cho `iptables`
 
@@ -413,7 +435,7 @@ DACN_ThreatHunting/
 ├── core/                       # Truy vấn log, nối chuỗi sự kiện, chấm điểm ưu tiên
 ├── engines/
 │   ├── response.py             # Điều phối Wazuh API, iptables, Guardrail, máy trạng thái
-│   └── ai_analyst.py           # Phân tích hồ sơ qua Gemini API
+│   └── ai_analyst.py           # Kết nối AI (mặc định nội bộ qua Ollama)
 ├── ui/web/server.py            # Web SOC Dashboard (cổng 8080)
 └── data/
     ├── cases/                  # Biên bản hồ sơ (.txt) và cases_index.json
@@ -430,4 +452,4 @@ DACN_ThreatHunting/
 | Mở khóa xong, chạy tấn công mới nhưng không tự khóa lại | Lệch múi giờ (UTC vs UTC+7) giữa Windows/Wazuh và Kali hoặc hồ sơ cũ vẫn còn trạng thái `ACTIVE_CONTAINMENT` | Đồng bộ múi giờ trên các máy, kiểm tra `restored_at` trong `data/evidence/response_state.json` và nhật ký `data/evidence/response_audit.jsonl`. |
 | Không chặn được cổng `8080` từ Windows dù đã khóa | `kali` chưa có quyền `NOPASSWD` cho `iptables` hoặc Web server chỉ bind `127.0.0.1` | Chạy `sudo -n iptables -S INPUT` và `ss -tlnp \| grep 8080` trên Kali. |
 | Cửa sổ PowerShell tự tắt hoặc mất file kịch bản trên Windows | Windows Defender cách ly file mô phỏng trong `C:\TH_Tools` | Kiểm tra **Protection history**, thêm thư mục `C:\TH_Tools` vào **Exclusions** và chạy qua `cmd.exe /k powershell.exe ...`. |
-| Trợ lý AI báo lỗi `HTTP 503` | Máy chủ Gemini API quá tải tạm thời trên các model trong danh sách | Đợi 30–60 giây thử lại hoặc cập nhật danh sách model dự phòng trong `engines/ai_analyst.py`. |
+| Trợ lý AI báo không kết nối được | Ollama chưa chạy, sai `AI_BASE_URL` hoặc tường lửa chặn cổng 11434 | Chạy `python3 scripts/kiem_tra_ai.py` trên Kali và làm theo thông báo. |

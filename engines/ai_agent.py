@@ -1,10 +1,19 @@
 import json
 import os
-import re
 from datetime import datetime
 
-from config.settings import EVIDENCE_DIR, LOCAL_TZ
-from engines.ai_analyst import _call_llm, _get_ai_config, load_case_anywhere
+from config.settings import CASES_INDEX_FILE, EVIDENCE_DIR, LOCAL_TZ
+from engines.ai_analyst import (
+    DATA_NOT_INSTRUCTIONS,
+    _call_llm,
+    _get_ai_config,
+    clean_log_text,
+    compact_event,
+    extract_json_object,
+    is_report_fresh,
+    load_case_anywhere,
+    pick_key_events,
+)
 
 AGENT_REPORTS_FILE = os.path.join(EVIDENCE_DIR, "ai_agent_reports.json")
 
@@ -32,20 +41,8 @@ def tool_get_case_details(case_id):
     if not case_obj:
         return {"found": False, "error": f"Không tìm thấy hồ sơ {case_id}"}
 
-    events = (case_obj.get("events") or case_obj.get("timeline") or [])[:25]
-    compact = [
-        {
-            "time": e.get("timestamp") or e.get("time") or "",
-            "eid": e.get("event_id") or "",
-            "user": e.get("user") or "",
-            "parent": e.get("parent_image") or e.get("parent_process") or "",
-            "process": e.get("image") or e.get("process") or "",
-            "cmd": (e.get("command_line") or e.get("cmd") or "")[:300],
-            "target": e.get("target_filename") or e.get("dest_ip") or "",
-        }
-        for e in events
-        if isinstance(e, dict)
-    ]
+    events = case_obj.get("events") or case_obj.get("timeline") or []
+    compact = [compact_event(e) for e in pick_key_events(events, 12)]
     return {
         "found": True,
         "case_id": case_obj.get("case_id"),
@@ -80,21 +77,21 @@ def tool_get_host_context(agent):
 
 
 def tool_get_related_cases(agent="", user=""):
-    idx = _read_json(os.path.join(EVIDENCE_DIR, "cases_index.json"), {})
+    idx = _read_json(CASES_INDEX_FILE, {})
     ag_l = (agent or "").strip().lower()
-    us_l = (user or "").strip().lower()
+    us_l = clean_log_text(user).strip().lower()
     matches = []
     for c in idx.get("cases") or []:
         c_ag = str(c.get("agent") or "").strip().lower()
-        c_us = str(c.get("user") or "").strip().lower()
+        c_us = clean_log_text(c.get("user")).strip().lower()
         if (ag_l and c_ag == ag_l) or (us_l and us_l != "n/a" and c_us == us_l):
             matches.append({
                 "case_id": c.get("case_id"),
                 "agent": c.get("agent"),
-                "user": c.get("user"),
+                "user": clean_log_text(c.get("user")),
                 "priority_tier": c.get("priority_tier"),
-                "summary": c.get("summary") or c.get("title") or "",
-                "last_seen": c.get("last_seen") or c.get("timestamp") or "",
+                "summary": c.get("assessment") or c.get("summary") or "",
+                "last_seen": c.get("end_time") or c.get("last_seen") or "",
             })
     return {"total_related": len(matches), "cases": matches[:15]}
 
@@ -131,27 +128,17 @@ TOOLS_REGISTRY = {
 }
 
 
-def _extract_json(raw_text):
-    txt = (raw_text or "").strip()
-    m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", txt, re.S)
-    if m:
-        txt = m.group(1)
-    try:
-        return json.loads(txt)
-    except Exception:
-        return None
+def _format_observations(observations):
+    """Giới hạn độ dài từng kết quả để hồ sơ dài không che mất kết quả của công cụ khác."""
+    return "\n".join(
+        json.dumps(o, ensure_ascii=False)[: 5000 if i == 0 else 1500] for i, o in enumerate(observations)
+    )
 
 
 def run_soc_agent_investigation(case_id, max_steps=2, force=False):
     case_id = str(case_id or "").strip()
     if not case_id:
         return {"ok": False, "error": "Thiếu case_id"}
-
-    reports = _read_json(AGENT_REPORTS_FILE, {})
-    if not force and case_id in reports:
-        cached = dict(reports[case_id])
-        cached["cached"] = True
-        return {"ok": True, "report": cached}
 
     provider, api_key, model = _get_ai_config()
     if not api_key or "DIEN_API_KEY" in api_key:
@@ -161,6 +148,12 @@ def run_soc_agent_investigation(case_id, max_steps=2, force=False):
     seed_case = tool_get_case_details(case_id)
     if not seed_case.get("found"):
         return {"ok": False, "error": seed_case.get("error", "Không tìm thấy hồ sơ")}
+
+    reports = _read_json(AGENT_REPORTS_FILE, {})
+    if not force and is_report_fresh(reports.get(case_id) or {}, provider, model, seed_case.get("events_count")):
+        cached = dict(reports[case_id])
+        cached["cached"] = True
+        return {"ok": True, "report": cached}
 
     trace = [
         {
@@ -197,14 +190,15 @@ def run_soc_agent_investigation(case_id, max_steps=2, force=False):
         prompt = (
             f"{system_spec}\n"
             f"Bước hiện tại: {step}/{max_steps}. {force_final}\n"
-            f"DỮ LIỆU ĐÃ THU THẬP:\n{json.dumps(observations, ensure_ascii=False)[:5000]}"
+            f"{DATA_NOT_INSTRUCTIONS}"
+            f"DỮ LIỆU ĐÃ THU THẬP:\n{_format_observations(observations)}"
         )
         try:
             raw = _call_llm(provider, api_key, model, prompt)
         except Exception as exc:
             return {"ok": False, "error": f"Lỗi gọi AI Agent ở bước {step}: {exc}"}
 
-        parsed = _extract_json(raw)
+        parsed = extract_json_object(raw)
         if not parsed:
             final_result = {
                 "verdict": "BA",
@@ -253,6 +247,7 @@ def run_soc_agent_investigation(case_id, max_steps=2, force=False):
         "user": seed_case.get("user"),
         "provider": provider,
         "model": model,
+        "events_count": seed_case.get("events_count"),
         "generated_at": datetime.now(LOCAL_TZ).strftime("%Y-%m-%d %H:%M:%S"),
         "steps_count": len(trace),
         "trace": trace,
