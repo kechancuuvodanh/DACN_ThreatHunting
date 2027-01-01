@@ -77,6 +77,19 @@ ss -tlnp | grep -E "1514|1515|9200|55000"
 
 ---
 
+### 2.3. Cho Wazuh ghi nhận log Sysmon cần để săn tìm
+
+Mặc định Wazuh chỉ lưu vào `wazuh-alerts-*` những log khớp luật cảnh báo, nên một số bước tấn công sẽ không tới được hệ thống săn tìm. Chép `deploy/wazuh_threat_hunting_rules.xml` lên `wazuh-server` rồi chạy:
+
+```bash
+sudo cp wazuh_threat_hunting_rules.xml /var/ossec/etc/rules/threat_hunting_rules.xml
+sudo chown root:wazuh /var/ossec/etc/rules/threat_hunting_rules.xml
+sudo chmod 640 /var/ossec/etc/rules/threat_hunting_rules.xml
+
+# Không có dòng ERROR/CRITICAL thì mới khởi động lại
+sudo /var/ossec/bin/wazuh-analysisd -t && sudo systemctl restart wazuh-manager
+```
+
 ## 3. Bước 2 — Dựng 2 máy trạm Windows 10 (`Win10` & `Remote-PC-002`)
 
 Thực hiện toàn bộ các mục dưới đây trên **cả 2 máy Windows 10** bằng **PowerShell (Run as Administrator)**.
@@ -91,51 +104,17 @@ net user TTT "MatKhauLab@123" /add
 net user TTT | findstr /i "Account active"
 ```
 
-### 3.2. Cài đặt Sysmon (Event ID 1, 11, 13 và khuyến nghị ID 3)
+### 3.2. Cài đặt Sysmon (Event ID 1, 2, 3, 11, 13, 15)
 
 1. Tải **Sysinternals Sysmon** từ Microsoft và giải nén vào `C:\Sysmon\` (chứa `Sysmon64.exe`).
-2. Tạo file cấu hình `C:\Sysmon\sysmonconfig.xml`:
+2. Chép `deploy/sysmonconfig.xml` trong repo vào `C:\Sysmon\`, rồi mở PowerShell bằng quyền Administrator:
 
 ```powershell
-New-Item -ItemType Directory -Path "C:\Sysmon" -Force | Out-Null
-
-@'
-<Sysmon schemaversion="4.90">
-  <HashAlgorithms>SHA256</HashAlgorithms>
-  <EventFiltering>
-    <ProcessCreate onmatch="exclude">
-      <Image condition="end with">wazuh-agent.exe</Image>
-    </ProcessCreate>
-    <NetworkConnect onmatch="include">
-      <Image condition="end with">powershell.exe</Image>
-      <Image condition="end with">cmd.exe</Image>
-      <Image condition="end with">wmic.exe</Image>
-      <Image condition="end with">mshta.exe</Image>
-      <Image condition="end with">rundll32.exe</Image>
-      <Image condition="end with">certutil.exe</Image>
-      <DestinationPort condition="is">445</DestinationPort>
-      <DestinationPort condition="is">3389</DestinationPort>
-      <DestinationPort condition="is">5985</DestinationPort>
-      <DestinationPort condition="is">8080</DestinationPort>
-    </NetworkConnect>
-    <FileCreate onmatch="include">
-      <TargetFilename condition="contains">\Temp\</TargetFilename>
-      <TargetFilename condition="contains">\Public\</TargetFilename>
-      <TargetFilename condition="end with">.ps1</TargetFilename>
-      <TargetFilename condition="end with">.bat</TargetFilename>
-      <TargetFilename condition="end with">.exe</TargetFilename>
-      <TargetFilename condition="end with">.dll</TargetFilename>
-    </FileCreate>
-    <RegistryEvent onmatch="include">
-      <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
-      <TargetObject condition="contains">Image File Execution Options</TargetObject>
-      <TargetObject condition="contains">UserInitMprLogonScript</TargetObject>
-    </RegistryEvent>
-  </EventFiltering>
-</Sysmon>
-'@ | Set-Content -Path "C:\Sysmon\sysmonconfig.xml" -Encoding UTF8
-
+# Cài lần đầu
 & "C:\Sysmon\Sysmon64.exe" -accepteula -i "C:\Sysmon\sysmonconfig.xml"
+
+# Đã cài Sysmon thì chỉ cập nhật cấu hình
+& "C:\Sysmon\Sysmon64.exe" -c "C:\Sysmon\sysmonconfig.xml"
 ```
 
 Kiểm tra dịch vụ Sysmon đang chạy:
@@ -249,28 +228,19 @@ pip install -r requirements.txt
 
 *(Nếu repository chưa có `requirements.txt`, cài các thư viện chính bằng `pip install requests urllib3` và các gói được import trong `config/` hoặc `engines/`.)*
 
-### 4.2. Cấu hình kết nối (`config/settings.py`)
+### 4.2. Cấu hình kết nối (`.env`)
 
-Cập nhật các thông số trong `config/settings.py` theo địa chỉ IP và tài khoản Wazuh của bạn (không commit mật khẩu/API key thật lên Git):
+Mọi mật khẩu và địa chỉ IP khai báo trong `.env`, không sửa trong code và không đưa tệp này lên Git:
 
-```python
-WAZUH_INDEXER_URL  = "https://192.168.164.137:9200"
-WAZUH_INDEXER_USER = "<INDEXER_USER>"
-WAZUH_INDEXER_PASS = "<INDEXER_PASS>"
-
-WAZUH_API_URL  = "https://192.168.164.137:55000"
-WAZUH_API_USER = "<WAZUH_API_USER>"
-WAZUH_API_PASS = "<WAZUH_API_PASS>"
-
-AUTO_RESPONSE_CONFIG = {
-    "enabled": True,
-    "mode": "WAZUH_API",
-    "trigger_tiers": ("P1-KHẨN CẤP",),
-    "require_high_risk_k1_for_auto": True,
-    "admin_auto_contain": False,
-    "system_auto_contain": False,
-}
+```bash
+cp .env.example .env
+chmod 600 .env
+nano .env
 ```
+
+Các bước cách nhau dưới 15 phút được nối thành một chuỗi. Dấu hiệu nguy hiểm cách xa hơn được cộng dồn theo máy và tài khoản trong cửa sổ quét (mặc định 24 giờ): từ 2 kỹ thuật khác nhau thì báo **Nghi tấn công chậm** và chờ phê duyệt, chỉ một kỹ thuật thì để mức theo dõi (P3).
+
+Mặc định hệ thống chỉ tự khóa tài khoản người dùng thường khi hồ sơ đạt P1 và có dấu hiệu nguy hiểm. Tài khoản quản trị luôn phải chờ phê duyệt. Muốn chạy thử mà không gửi lệnh thật thì đặt `RESPONSE_MODE="SIMULATION"`.
 
 Cấu hình mô-đun trợ lý AI (`engines/ai_analyst.py`):
 
@@ -347,7 +317,16 @@ ss -tlnp | grep 8080
 # Kỳ vọng thấy: 0.0.0.0:8080
 ```
 
-Mở trình duyệt tại `http://192.168.164.138:8080` (hoặc `http://127.0.0.1:8080` trên Kali).
+Mở trình duyệt tại `http://192.168.164.138:8080` (hoặc `http://127.0.0.1:8080` trên Kali), đăng nhập bằng `DASHBOARD_USER` và `DASHBOARD_PASSWORD` trong `.env`.
+
+> Để trống `DASHBOARD_PASSWORD` thì dashboard chỉ mở được trên chính máy Kali. Các thiết lập khác (`RESPONSE_MODE`, `ADMIN_ACCOUNTS`, IP) có giải thích sẵn trong `.env.example`.
+
+Tự kiểm tra trước khi chạy, không cần Wazuh và không gửi lệnh tới máy nào:
+
+```bash
+python3 scripts/test_phat_hien.py
+python3 scripts/test_phan_ung.py
+```
 
 ---
 

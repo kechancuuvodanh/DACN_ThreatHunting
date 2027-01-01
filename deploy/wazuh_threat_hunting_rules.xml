@@ -1,0 +1,44 @@
+<!-- Đưa log Sysmon cần cho săn tìm vào wazuh-alerts.
+     Đặt tại /var/ossec/etc/rules/ trên wazuh-server. Mức 3 chỉ để ghi nhận, việc chấm điểm do hệ thống săn tìm đảm nhiệm. -->
+<group name="windows,sysmon,threat_hunting,">
+
+  <rule id="110201" level="3">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(forfiles|pcalua|wmic|attrib|schtasks)\.exe$</field>
+    <description>Threat Hunting: công cụ hệ thống hay bị lạm dụng được chạy</description>
+  </rule>
+
+  <rule id="110202" level="3">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\(forfiles|pcalua)\.exe$</field>
+    <description>Threat Hunting: lệnh được chạy gián tiếp qua công cụ hệ thống</description>
+  </rule>
+
+  <rule id="110203" level="3">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^(cmd|powershell)\.exe(\.mui)?$</field>
+    <field name="win.eventdata.image" type="pcre2" negate="yes">(?i)\\(cmd|powershell)\.exe$</field>
+    <description>Threat Hunting: công cụ dòng lệnh bị đổi tên</description>
+  </rule>
+
+  <rule id="110204" level="3">
+    <if_sid>61604</if_sid>
+    <description>Threat Hunting: thời gian tạo tệp bị thay đổi (Sysmon ID 2)</description>
+  </rule>
+
+  <rule id="110205" level="3">
+    <if_sid>61613</if_sid>
+    <description>Threat Hunting: tệp được tạo (Sysmon ID 11)</description>
+  </rule>
+
+  <rule id="110206" level="3">
+    <if_sid>61615</if_sid>
+    <description>Threat Hunting: giá trị Registry bị thay đổi (Sysmon ID 13)</description>
+  </rule>
+
+  <rule id="110207" level="3">
+    <if_sid>61617</if_sid>
+    <description>Threat Hunting: luồng dữ liệu ẩn được tạo (Sysmon ID 15)</description>
+  </rule>
+
+</group>

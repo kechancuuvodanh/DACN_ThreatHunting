@@ -1,5 +1,5 @@
 #!/bin/bash
-cd ~/threat_hunting_project || exit 1
+cd "$(dirname "$0")" || exit 1
 source venv/bin/activate
 
 echo "[*] Đang kiểm tra cú pháp toàn bộ dự án..."

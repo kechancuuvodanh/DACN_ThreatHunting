@@ -2,7 +2,7 @@ import ipaddress
 import json
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import requests
 import urllib3
@@ -25,6 +25,7 @@ from config.settings import (
     WAZUH_MANAGER_IP,
 )
 from core.rbac import classify_account_role
+from core.storage import exclusive, write_json
 from core.vi_labels import clean_vi_text
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -58,29 +59,43 @@ def _resolve_role(user_str):
     return "STANDARD_USER"
 
 
+_STATE_BACKUP_FILE = RESPONSE_STATE_FILE + ".bak"
+
+
+def _state_lock():
+    return exclusive(RESPONSE_STATE_FILE + ".lock")
+
+
 def load_response_state():
-    if not os.path.exists(RESPONSE_STATE_FILE):
-        return {"updated_at": None, "cases": {}}
-    try:
-        with open(RESPONSE_STATE_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {"updated_at": None, "cases": {}}
+    """Đọc trạng thái khóa, tệp chính hỏng thì dùng bản sao gần nhất."""
+    for path in (RESPONSE_STATE_FILE, _STATE_BACKUP_FILE):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                state = json.load(f)
+            if isinstance(state.get("cases"), dict):
+                return state
+        except FileNotFoundError:
+            continue
+        except Exception as exc:
+            print(f"[!] Không đọc được {path}: {exc}")
+    return {"updated_at": None, "cases": {}}
 
 
 def save_response_state(state):
-    os.makedirs(EVIDENCE_DIR, exist_ok=True)
     state["updated_at"] = _now_str()
-    tmp_path = RESPONSE_STATE_FILE + ".tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False, indent=2)
-    os.replace(tmp_path, RESPONSE_STATE_FILE)
+    write_json(RESPONSE_STATE_FILE, state)
+    write_json(_STATE_BACKUP_FILE, state)
 
 
 def _append_response_audit(entry):
     os.makedirs(EVIDENCE_DIR, exist_ok=True)
     with open(RESPONSE_AUDIT_FILE, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def log_admin_action(event, operator, **details):
+    """Ghi nhật ký thao tác của quản trị viên ngoài khóa/mở khóa."""
+    _append_response_audit({"time": _now_str(), "event": event, "operator": operator, **details})
 
 
 def detect_network_zone(agent_name, agent_ip=""):
@@ -135,7 +150,9 @@ def _get_active_and_restored_index():
         status = rec.get("status")
         if status == "ACTIVE_CONTAINMENT":
             active_hosts.add(ag)
-            active_host_users.add((ag, us))
+            # Tài khoản đã được xác nhận an toàn mà tái phạm thì phải xử lý như lần mới
+            if not rec.get("release_requested"):
+                active_host_users.add((ag, us))
             codes = active_host_actions.setdefault(ag, set())
             for act in (rec.get("actions_executed") or []):
                 code = act.get("code")
@@ -248,13 +265,13 @@ def build_response_playbook(case_obj, zone, agent_ip, skip_host_isolation=False)
 
 def _perimeter_iptables(ip_addr, action="block"):
     """Chặn / gỡ chặn IP từ xa tại tường lửa cửa ngõ Kali (không cần quyền trên máy remote)."""
-    import ipaddress, subprocess
+    import subprocess
     ip_str = str(ip_addr or "").strip()
     try:
         ipaddress.IPv4Address(ip_str)
     except Exception:
         return False, f"IP không hợp lệ để chặn cửa ngõ: {ip_str}"
-    if ip_str.startswith("127.") or ip_str == "192.168.164.137":
+    if ip_str.startswith("127.") or ip_str == WAZUH_MANAGER_IP:
         return False, f"Bỏ qua chặn IP bảo vệ: {ip_str}"
     try:
         if action == "block":
@@ -265,7 +282,9 @@ def _perimeter_iptables(ip_addr, action="block"):
                     return False, f"iptables DROP lỗi: {r.stderr.strip()}"
             return True, f"Đã chặn cửa ngõ (iptables DROP) mọi kết nối từ {ip_str}"
         else:
-            subprocess.run(["sudo", "-n", "iptables", "-D", "INPUT", "-s", ip_str, "-j", "DROP"], capture_output=True, text=True)
+            r = subprocess.run(["sudo", "-n", "iptables", "-D", "INPUT", "-s", ip_str, "-j", "DROP"], capture_output=True, text=True)
+            if r.returncode != 0 and "sudo" in r.stderr:  # Luật không tồn tại thì coi như đã gỡ
+                return False, f"Chưa gỡ được chặn cửa ngõ: {r.stderr.strip()}"
             return True, f"Đã gỡ chặn cửa ngõ (iptables) cho {ip_str}"
     except Exception as exc:
         return False, f"Lỗi thực thi iptables: {exc}"
@@ -290,9 +309,21 @@ def _dispatch_wazuh_ar(agent_id, command_name, arguments=None):
             verify=False,
             timeout=10,
         )
-        return ar_resp.status_code == 200, f"HTTP {ar_resp.status_code}: {ar_resp.text[:160]}"
+        if ar_resp.status_code != 200:
+            return False, f"Wazuh từ chối lệnh (HTTP {ar_resp.status_code})"
+        # Wazuh vẫn trả HTTP 200 khi máy trạm mất kết nối, phải xem kết quả từng máy
+        body = ar_resp.json()
+        failed = (body.get("data") or {}).get("failed_items") or []
+        if body.get("error") or failed:
+            reason = ((failed[0].get("error") or {}).get("message") if failed else "") or body.get("message") or "không rõ lý do"
+            return False, f"Máy trạm chưa nhận được lệnh: {reason}"
+        return True, "Wazuh đã chuyển lệnh tới máy trạm"
+    except requests.exceptions.HTTPError as exc:
+        return False, f"Wazuh từ chối đăng nhập (HTTP {exc.response.status_code}), kiểm tra WAZUH_API_PASS"
+    except requests.exceptions.RequestException as exc:
+        return False, f"Không kết nối được Wazuh ({type(exc).__name__})"
     except Exception as exc:
-        return False, f"Lỗi gọi Wazuh API: {exc}"
+        return False, f"Wazuh trả về dữ liệu không đọc được ({type(exc).__name__})"
 
 
 
@@ -311,7 +342,23 @@ def _parse_ts_local(ts_val):
         return None
 
 
-def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"):
+def _too_many_auto_hosts(state, ag_norm):
+    """Đã tự khóa quá nhiều máy trong thời gian ngắn, nhiều khả năng luật đang báo sai."""
+    since = (datetime.now(LOCAL_TZ) - timedelta(minutes=AUTO_RESPONSE_CONFIG["auto_window_minutes"])).strftime("%Y-%m-%d %H:%M:%S")
+    hosts = {
+        _norm_target(r.get("agent")) for r in state["cases"].values()
+        if r.get("trigger_by") == "AUTO" and r.get("status") == "ACTIVE_CONTAINMENT"
+        and str(r.get("triggered_at") or "") >= since
+    }
+    return ag_norm not in hosts and len(hosts) >= AUTO_RESPONSE_CONFIG["auto_max_hosts"]
+
+
+def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO", operator=""):
+    with _state_lock():
+        return _execute_containment(case_obj, agent_id, agent_ip, trigger_by, operator)
+
+
+def _execute_containment(case_obj, agent_id, agent_ip, trigger_by, operator):
     state = load_response_state()
     cid = case_obj["case_id"]
     agent = case_obj["agent"]
@@ -354,7 +401,8 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
                 "user": user,
                 "actions_executed": [],
             }
-        case_ts = str(case_obj.get("last_seen") or case_obj.get("end_time") or case_obj.get("timestamp") or "")
+        # Dùng lúc có dấu hiệu nguy hiểm, để việc bình thường sau khi mở khóa không làm khóa lại
+        case_ts = str(case_obj.get("last_high_risk_at") or case_obj.get("last_seen") or case_obj.get("end_time") or case_obj.get("timestamp") or "")
         ref_restored = restored_host_user_ts.get((ag_norm, us_norm)) or (restored_host_ts.get(ag_norm) if (not can_lock_u and not is_priv_review) else "")
         dt_case = _parse_ts_local(case_ts)
         dt_restored = _parse_ts_local(ref_restored)
@@ -387,6 +435,18 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
         elif role == "UNKNOWN":
             need_approval = True
             approval_reason = "Không rõ tài khoản thực thi: chờ quản trị viên phê duyệt trước khi cô lập."
+        elif case_obj.get("chain_kind"):
+            need_approval = True
+            approval_reason = (
+                "Nghi tấn công chậm: các dấu hiệu cách xa nhau nên chưa chắc cùng một cuộc tấn công — "
+                "chờ quản trị viên xác minh trước khi cô lập."
+            )
+        elif _too_many_auto_hosts(state, ag_norm):
+            need_approval = True
+            approval_reason = (
+                f"Đã tự khóa {AUTO_RESPONSE_CONFIG['auto_max_hosts']} máy trong {AUTO_RESPONSE_CONFIG['auto_window_minutes']} phút: "
+                "tạm dừng tự khóa để tránh khóa nhầm hàng loạt, chờ quản trị viên phê duyệt."
+            )
 
     if need_approval:
         existing_rec = (state.get("cases") or {}).get(cid)
@@ -438,15 +498,22 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
         return record
 
     dispatch_results = []
-    if mode == "WAZUH_API" and agent_id and agent_id != "N/A" and actions:
+    sent_ok, sent_msg, command_sent, perimeter_blocked = True, "", False, False
+    if mode == "WAZUH_API" and agent_id in {None, "", "N/A"}:
+        sent_ok, sent_msg = False, "Chưa biết mã máy trạm trong Wazuh"
+        dispatch_results.append({"mode": "WAZUH_API", "ok": False, "detail": sent_msg})
+    elif mode == "WAZUH_API" and actions:
         ar_cmd = "!th-isolate-lan.cmd" if zone == "LAN_NOI_BO" else "!th-isolate-remote.cmd"
-        ok, msg = _dispatch_wazuh_ar(agent_id, ar_cmd, [cid, user])
-        dispatch_results.append({"mode": "WAZUH_API", "ok": ok, "detail": msg})
-        if zone != "LAN_NOI_BO":
-            _tgt_ip = locals().get("agent_ip") or locals().get("ip") or ""
-            if _tgt_ip:
-                p_ok, p_msg = _perimeter_iptables(_tgt_ip, "block")
-                dispatch_results.append({"mode": "PERIMETER_IPTABLES", "ok": p_ok, "detail": p_msg})
+        sent_ok, sent_msg = _dispatch_wazuh_ar(agent_id, ar_cmd, [cid, user])
+        command_sent = True
+        dispatch_results.append({"mode": "WAZUH_API", "ok": sent_ok, "detail": sent_msg})
+        # Lớp chặn này độc lập với máy trạm: agent bị tắt thì vẫn chặn được
+        if zone != "LAN_NOI_BO" and agent_ip:
+            p_ok, p_msg = _perimeter_iptables(agent_ip, "block")
+            dispatch_results.append({"mode": "PERIMETER_IPTABLES", "ok": p_ok, "detail": p_msg})
+            perimeter_blocked = p_ok
+            if not p_ok:
+                guardrail_note = " • ".join(x for x in (guardrail_note, p_msg) if x)
     else:
         dispatch_results.append({
             "mode": mode,
@@ -454,9 +521,20 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
             "detail": f"Đã thực thi {len(actions)} hành động ứng phó ({clean_vi_text(zone)})",
         })
 
+    prev = state["cases"].get(cid) or {}
+    attempts = (prev.get("attempts", 0) if prev.get("dispatch_failed") else 0) + 1
+    if not sent_ok:
+        guardrail_note = f"CÔ LẬP THẤT BẠI (lần {attempts}): {sent_msg}. Máy có thể chưa bị khóa, bấm Cô lập để thử lại."
+        if perimeter_blocked:
+            guardrail_note += " Đã chặn IP của máy tại cửa ngõ Kali."
+
     record = {
         "case_id": cid,
-        "status": "ACTIVE_CONTAINMENT",
+        "status": "ACTIVE_CONTAINMENT" if sent_ok else "PENDING_APPROVAL",
+        "dispatch_failed": not sent_ok,
+        "command_sent": command_sent,
+        "attempts": attempts,
+        "operator": operator,
         "trigger_by": trigger_by,
         "mode": mode,
         "agent": agent,
@@ -473,7 +551,8 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
         "restored_by": None,
         "restore_note": "",
         "guardrail_note": guardrail_note,
-        "actions_executed": actions,
+        "actions_executed": actions if sent_ok else [],
+        "proposed_actions": [] if sent_ok else actions,
         "rollback_plan": rollback_cmds,
         "dispatch_results": dispatch_results,
     }
@@ -482,72 +561,122 @@ def execute_containment(case_obj, agent_id="N/A", agent_ip="", trigger_by="AUTO"
     save_response_state(state)
     _append_response_audit({
         "time": record["triggered_at"],
-        "event": "CONTAINMENT_EXECUTED",
+        "event": "CONTAINMENT_EXECUTED" if sent_ok else "CONTAINMENT_FAILED",
         "case_id": cid,
         "agent": agent,
         "user": user,
         "user_role": role,
         "zone": zone,
         "trigger_by": trigger_by,
+        "operator": operator,
         "mode": mode,
         "actions": [a["code"] for a in actions],
+        "detail": sent_msg,
     })
     return record
 
 
+def _is_holding(rec):
+    """Máy của hồ sơ này đang bị khóa, hoặc có thể đã bị khóa dù Wazuh báo lỗi."""
+    return rec.get("status") == "ACTIVE_CONTAINMENT" or bool(rec.get("dispatch_failed") and rec.get("command_sent"))
+
+
 def rollback_containment(case_id, note="", admin_name="Admin"):
+    with _state_lock():
+        return _rollback_containment(case_id, note, admin_name)
+
+
+def _rollback_containment(case_id, note, admin_name):
     cid = case_id.strip().upper()
     state = load_response_state()
-    rec = state.get("cases", {}).get(cid)
+    rec = state["cases"].get(cid)
     if not rec:
         return None, f"Không tìm thấy bản ghi ứng phó cho hồ sơ {cid}"
     if rec.get("status") == "RESTORED":
         return rec, None
 
-    was_contained = (rec.get("status") == "ACTIVE_CONTAINMENT" and bool(rec.get("actions_executed")))
-    mode = AUTO_RESPONSE_CONFIG.get("mode", "SIMULATION")
-    restore_dispatch = []
-    if not was_contained:
-        restore_dispatch.append({
-            "mode": "GUARDRAIL",
-            "ok": True,
+    note = (note or "").strip()
+    was_contained = _is_holding(rec)
+    dispatch = []
+    released = [rec]
+    if was_contained:
+        same_host = [
+            r for r in state["cases"].values()
+            if r is not rec and _is_holding(r) and _norm_target(r.get("agent")) == _norm_target(rec.get("agent"))
+        ]
+        waiting = [r["case_id"] for r in same_host if not r.get("release_requested")]
+        if waiting:
+            # Lệnh mở khóa gỡ chặn mạng cả máy, nên phải chờ mọi hồ sơ trên máy được xác nhận
+            message = f"Đã xác nhận {cid} an toàn. Máy {rec['agent']} vẫn bị khóa vì còn hồ sơ {', '.join(waiting)} chưa xử lý."
+            rec.update(release_requested=True, release_note=note, release_by=admin_name, guardrail_note=message)
+            save_response_state(state)
+            _append_response_audit({
+                "time": _now_str(), "event": "RELEASE_REQUESTED", "case_id": cid,
+                "agent": rec["agent"], "user": rec["user"], "restored_by": admin_name, "waiting_for": waiting,
+            })
+            return {**rec, "message": message}, None
+
+        released += same_host
+        ok, dispatch = _send_restore(released)
+        if not ok:
+            reason = "; ".join(d["detail"] for d in dispatch if not d["ok"])
+            _append_response_audit({
+                "time": _now_str(), "event": "RESTORE_FAILED", "case_id": cid,
+                "agent": rec["agent"], "user": rec["user"], "restored_by": admin_name, "detail": reason,
+            })
+            return None, f"Mở khóa {cid} thất bại: {reason}. Máy vẫn đang bị khóa, hãy thử lại."
+    else:
+        dispatch.append({
+            "mode": "GUARDRAIL", "ok": True,
             "detail": "Hồ sơ đang chờ duyệt (chưa cô lập thực tế), đã đóng yêu cầu ứng phó.",
         })
-    elif mode == "WAZUH_API" and rec.get("agent_id") not in {None, "", "N/A"}:
-        ok, msg = _dispatch_wazuh_ar(rec["agent_id"], "!th-restore-host.cmd", [cid, rec["user"]])
-        restore_dispatch.append({"mode": "WAZUH_API", "ok": ok, "detail": msg})
-        _tgt_ip = rec.get("agent_ip") or rec.get("ip") or ""
-        if _tgt_ip:
-            p_ok, p_msg = _perimeter_iptables(_tgt_ip, "unblock")
-            restore_dispatch.append({"mode": "PERIMETER_IPTABLES", "ok": p_ok, "detail": p_msg})
-    else:
-        restore_dispatch.append({
-            "mode": "SIMULATION",
-            "ok": True,
-            "detail": f"Đã chạy {len(rec.get('rollback_plan', []))} lệnh mở khóa & khôi phục",
+
+    default_note = "Quản trị viên xác nhận an toàn và mở khóa" if was_contained else "Quản trị viên xác nhận bỏ qua cảnh báo"
+    for r in released:
+        r.update(
+            status="RESTORED",
+            dispatch_failed=False,
+            restored_at=_now_str(),
+            restored_by=r.pop("release_by", None) or admin_name,
+            restore_note=(r.pop("release_note", "") if r is not rec else note) or default_note,
+            restore_dispatch=dispatch,
+        )
+        r.pop("release_requested", None)
+        _append_response_audit({
+            "time": r["restored_at"],
+            "event": "CONTAINMENT_RESTORED" if was_contained else "APPROVAL_DISMISSED",
+            "case_id": r["case_id"],
+            "agent": r["agent"],
+            "user": r["user"],
+            "zone": r["network_zone"],
+            "restored_by": r["restored_by"],
+            "note": r["restore_note"],
         })
-
-    rec["status"] = "RESTORED"
-    rec["restored_at"] = _now_str()
-    rec["restored_by"] = admin_name
-    rec["restore_note"] = (note or "").strip() or (
-        "Quản trị viên xác nhận an toàn và mở khóa" if was_contained else "Quản trị viên xác nhận bỏ qua cảnh báo"
-    )
-    rec["restore_dispatch"] = restore_dispatch
-
-    state["cases"][cid] = rec
     save_response_state(state)
-    _append_response_audit({
-        "time": rec["restored_at"],
-        "event": "CONTAINMENT_RESTORED" if was_contained else "APPROVAL_DISMISSED",
-        "case_id": cid,
-        "agent": rec["agent"],
-        "user": rec["user"],
-        "zone": rec["network_zone"],
-        "restored_by": admin_name,
-        "note": rec["restore_note"],
-    })
     return rec, None
+
+
+def _send_restore(records):
+    """Gửi lệnh mở khóa cho từng tài khoản trên máy, báo thất bại nếu có lệnh nào lỗi."""
+    real = [r for r in records if r.get("mode") == "WAZUH_API" and r.get("agent_id") not in {None, "", "N/A"}]
+    if not real:
+        return True, [{"mode": "SIMULATION", "ok": True, "detail": "Khóa mô phỏng, không cần gửi lệnh mở khóa"}]
+    if AUTO_RESPONSE_CONFIG.get("mode") != "WAZUH_API":
+        return False, [{"mode": "GUARDRAIL", "ok": False, "detail": "Máy bị khóa bằng lệnh thật nhưng hệ thống đang ở chế độ mô phỏng, hãy đặt RESPONSE_MODE=WAZUH_API"}]
+
+    results, done = [], set()
+    for r in real:
+        if _norm_target(r["user"]) in done:
+            continue
+        done.add(_norm_target(r["user"]))
+        ok, msg = _dispatch_wazuh_ar(r["agent_id"], "!th-restore-host.cmd", [r["case_id"], r["user"]])
+        results.append({"mode": "WAZUH_API", "ok": ok, "detail": msg})
+    if not all(x["ok"] for x in results):
+        return False, results  # Giữ lớp chặn cửa ngõ cho tới khi máy trạm mở khóa được
+    for ip in {r.get("agent_ip") for r in real if r.get("network_zone") != "LAN_NOI_BO"} - {None, "", "N/A"}:
+        ok, msg = _perimeter_iptables(ip, "unblock")
+        results.append({"mode": "PERIMETER_IPTABLES", "ok": ok, "detail": msg})
+    return all(x["ok"] for x in results), results
 
 
 def run_auto_response(result, records):
@@ -575,10 +704,12 @@ def run_auto_response(result, records):
         if val.get("verdict") in {"BENIGN_ADMIN", "FALSE_POSITIVE"}:
             continue
         existing = state.get("cases", {}).get(cid)
-        if existing and existing.get("status") != "RESTORED":
+        can_retry = existing and existing.get("dispatch_failed") and existing.get("trigger_by") == "AUTO" \
+            and existing.get("attempts", 0) < AUTO_RESPONSE_CONFIG["auto_max_attempts"]
+        if existing and existing.get("status") != "RESTORED" and not can_retry:
             continue
         role = _resolve_role(c.get("user"))
-        allowed_tiers = (trigger_tiers | {"P2-CAO"}) if role in {"ADMIN", "SYSTEM"} else trigger_tiers
+        allowed_tiers = (trigger_tiers | {"P2-CAO"}) if role in {"ADMIN", "SYSTEM"} or c.get("chain_kind") == "SLOW" else trigger_tiers
         if c.get("priority_tier") not in allowed_tiers:
             continue
 

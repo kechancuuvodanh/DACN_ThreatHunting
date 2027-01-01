@@ -2,7 +2,6 @@ from config.settings import (
     ADMIN_ACCOUNT_EXACT,
     ADMIN_HIGH_RISK_REASON_KEYWORDS,
     ADMIN_ROUTINE_ALLOWED_PROCS,
-    PRIVILEGED_ACCOUNT_KEYWORDS,
     SYSTEM_ACCOUNT_EXACT,
     SYSTEM_ACCOUNT_PREFIXES,
 )
@@ -21,9 +20,6 @@ def classify_account_role(user_str):
         return "SYSTEM"
 
     if raw in ADMIN_ACCOUNT_EXACT or short_name in ADMIN_ACCOUNT_EXACT:
-        return "ADMIN"
-
-    if any(kw in raw for kw in PRIVILEGED_ACCOUNT_KEYWORDS):
         return "ADMIN"
 
     return "STANDARD_USER"

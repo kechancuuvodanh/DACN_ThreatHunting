@@ -1,11 +1,13 @@
 import ipaddress
 import re
 from collections import defaultdict
+from datetime import datetime
 
 from config.settings import (
     BENIGN_H3_PROCESSES,
     BENIGN_NET_PROCESSES,
     DISCOVERY_LOLBINS,
+    INDIRECT_EXEC_PARENTS,
     KNOWN_BROWSERS,
     NETWORK_LOLBINS,
     PERSISTENCE_FILE_RULES,
@@ -15,6 +17,8 @@ from config.settings import (
     SHELL_PROCESSES,
     SUSPICIOUS_CMD_RULES,
     SUSPICIOUS_PARENTS_FOR_SHELLS,
+    TIMESTOMP_MIN_DAYS,
+    WINDOWS_CORE_PROCESSES,
 )
 from core.rbac import (
     classify_account_role,
@@ -37,6 +41,85 @@ COMPILED_FILE_RULES = [
 SUSPICIOUS_REG_DETAILS = re.compile(
     r"(?i)(powershell|cmd\.exe|mshta|wscript|cscript|rundll32|regsvr32|\\temp\\|\\appdata\\|\\public\\|https?://)"
 )
+
+
+# Chỉ các dấu hiệu từ mức này trở lên mới được coi là "kỹ thuật tấn công nguy hiểm".
+# Mở Shell, xem IP hay ứng dụng lạ ra mạng vẫn được ghi nhận nhưng không đủ để tự khóa.
+HIGH_RISK_SCORE = 50
+DISCOVERY_MITRE = "T1082/T1087"
+
+
+# PowerShell Add-Type biên dịch mã .NET ra Temp: abc12345.cmdline rồi abc12345.dll
+_COMPILE_FILE_RE = re.compile(r"(?i)\\temp\\(?:[^\\]+\\)?([a-z0-9]{8})\.(cmdline|dll)\b")
+_COMPILE_WRITERS = {"csc.exe", "powershell.exe", "pwsh.exe"}
+
+
+def _find_compile_outputs(records):
+    """Tìm (máy, tên tệp) do trình biên dịch .NET tạo, dựa vào tệp .cmdline đi kèm."""
+    found = set()
+    for r in records:
+        if r["image_name"] not in _COMPILE_WRITERS:
+            continue
+        m = _COMPILE_FILE_RE.search(r.get("target_filename") or r.get("command_line") or "")
+        if m and m.group(2).lower() == "cmdline":
+            found.add((r["agent"], m.group(1).lower()))
+    return found
+
+
+def _is_compile_output(record, outputs):
+    m = _COMPILE_FILE_RE.search(record["target_filename"])
+    return bool(
+        m and m.group(2).lower() == "dll"
+        and record["image_name"] in _COMPILE_WRITERS
+        and (record["agent"], m.group(1).lower()) in outputs
+    )
+
+
+_RUN_KEY_RE = re.compile(r"(?i)\\currentversion\\run\\")
+_APP_DIR_RE = re.compile(
+    r'(?i)^"?([a-z]:\\(?:users\\[^\\"]+\\appdata\\(?:local|roaming)\\(?:programs\\|microsoft\\)?'
+    r'|program files(?: \(x86\))?\\)([^\\"]+))\\(?:[^"]*\\)?([^\\"/]+\.exe)\b'
+)
+
+
+def _app_dir(path):
+    """Thư mục cài đặt của ứng dụng; rỗng nếu là thư mục dùng chung hoặc công cụ dòng lệnh."""
+    m = _APP_DIR_RE.match(path or "")
+    if not m or m.group(2).lower() in {"temp", "microsoft", "programs"} or m.group(3).lower() in SHELL_PROCESSES:
+        return ""
+    return m.group(1).lower()
+
+
+def _is_own_autostart(record):
+    """Ứng dụng tự bật cùng Windows: khóa Run trỏ về đúng thư mục cài của chính nó."""
+    own = _app_dir(record["image"])
+    return bool(
+        own and _RUN_KEY_RE.search(record.get("target_object", ""))
+        and _app_dir(record.get("details", "")) == own
+    )
+
+
+def _disguise_reason(record):
+    """Nhận ra chương trình bị đổi tên hoặc mượn tên tiến trình lõi của Windows."""
+    img, original = record["image_name"], record.get("original_name", "")
+    if original != img and original in (SHELL_PROCESSES | DISCOVERY_LOLBINS):
+        return f"Giả mạo tên: {img} thực chất là {original}", "T1036.003"
+    path = record["image"].lower()
+    if img in WINDOWS_CORE_PROCESSES and "\\" in path and "\\windows\\" not in path and "\\systemroot\\" not in path:
+        return f"Giả mạo tên tiến trình Windows ({img} chạy ngoài thư mục hệ thống)", "T1036.005"
+    return None
+
+
+def _backdated_days(record):
+    """Số ngày mà thời gian tạo tệp bị lùi về quá khứ (Sysmon ID 2)."""
+    try:
+        new, old = (
+            datetime.strptime(str(record.get(k) or "")[:19], "%Y-%m-%d %H:%M:%S")
+            for k in ("creation_time", "previous_creation_time")
+        )
+    except ValueError:
+        return 0
+    return (old - new).days
 
 
 def _severity_from_score(score):
@@ -68,7 +151,7 @@ def _infer_h1_tactic(reasons):
     text = " ".join(reasons).lower()
     if "trích xuất" in text:
         return "Credential Access"
-    if "tắt bảo vệ" in text or "base64" in text or "ẩn" in text:
+    if any(k in text for k in ("tắt bảo vệ", "base64", "che giấu", "gián tiếp", "ẩn", "giả mạo")):
         return "Defense Evasion"
     if "tạo/xóa tài khoản" in text or "persistence" in text:
         return "Persistence"
@@ -79,6 +162,11 @@ def _infer_h1_tactic(reasons):
     return "Execution"
 
 
+def _plain_command(cmd):
+    """Bỏ dấu ^, dấu \" và đuôi .exe để '"C:\\...\\net.exe" user' khớp được luật viết cho 'net user'."""
+    return re.sub(r"(?i)\.exe\b", "", cmd.replace("^", "").replace('"', ""))
+
+
 def _score_h1_event(record):
     score = 0
     reasons = []
@@ -87,6 +175,8 @@ def _score_h1_event(record):
     parent = record["parent_name"]
     img = record["image_name"]
     cmd = record["command_line"] or ""
+    plain_cmd = _plain_command(cmd)
+    attack_reasons = []
 
     is_lolbin = img in DISCOVERY_LOLBINS
     is_weird_parent = parent in SUSPICIOUS_PARENTS_FOR_SHELLS and img in SHELL_PROCESSES
@@ -96,17 +186,34 @@ def _score_h1_event(record):
     if is_weird_parent:
         score += 55
         reasons.append(f"Tiến trình cha bất thường ({parent} -> {img})")
+        attack_reasons.append(reasons[-1])
         mitre_tags.append("T1204/T1059")
+    if parent in INDIRECT_EXEC_PARENTS:
+        score += 45
+        reasons.append(f"Chạy lệnh gián tiếp qua công cụ hệ thống ({parent} -> {img})")
+        attack_reasons.append(reasons[-1])
+        mitre_tags.append("T1202")
+
+    disguise = _disguise_reason(record)
+    if disguise:
+        score += 50
+        reasons.append(disguise[0])
+        attack_reasons.append(disguise[0])
+        mitre_tags.append(disguise[1])
 
     for regex, desc, pts, mitre in COMPILED_CMD_RULES:
-        if regex.search(cmd):
+        if mitre == "T1105" and img in KNOWN_BROWSERS:
+            continue  # Mở đường link bằng trình duyệt là việc bình thường
+        if regex.search(cmd) or regex.search(plain_cmd):
             score += pts
             reasons.append(desc)
+            if mitre != DISCOVERY_MITRE:
+                attack_reasons.append(desc)
             if mitre not in mitre_tags:
                 mitre_tags.append(mitre)
 
     matched = is_lolbin or is_weird_parent or len(reasons) > 0
-    return matched, score, reasons, mitre_tags, is_weird_parent, is_lolbin
+    return matched, score, reasons, mitre_tags, is_weird_parent, is_lolbin, attack_reasons
 
 
 def _analyze_h1(records):
@@ -123,7 +230,7 @@ def _analyze_h1(records):
             sca_groups[(r["agent"], r["parent_name"], r["image_name"])].append(r)
             continue
 
-        matched, score, reasons, mitre_tags, is_weird_parent, is_lolbin = _score_h1_event(r)
+        matched, score, reasons, mitre_tags, is_weird_parent, is_lolbin, attack_reasons = _score_h1_event(r)
         if not matched:
             continue
 
@@ -153,6 +260,7 @@ def _analyze_h1(records):
             "severity": _severity_from_score(score),
             "reasons": eff_reasons,
             "mitre": eff_mitre,
+            "high_risk": attack_reasons,
             "action_label": f"{r['parent_name']} -> {r['image_name']}",
             "action_detail": (r["command_line"] or "(không có tham số)").replace("\n", " ")[:180],
         })
@@ -272,6 +380,7 @@ def _analyze_h2(records):
                 "severity": _severity_from_score(score),
                 "reasons": reasons,
                 "mitre": mitre_clean,
+                "high_risk": reasons if score >= HIGH_RISK_SCORE else [],
                 "action_label": f"ID3-NET ({img})",
                 "action_detail": f"Kết nối {scope} tới {dst_ip}:{dst_port}",
             })
@@ -295,6 +404,7 @@ def _analyze_h2(records):
 
 
 def _analyze_h3(records):
+    compile_outputs = _find_compile_outputs(records)
     grouped = defaultdict(list)
     total_events = 0
     benign_filtered = 0
@@ -302,13 +412,15 @@ def _analyze_h3(records):
 
     for r in records:
         eid = r["event_id"]
-        if eid not in {"11", "13"}:
+        if eid not in {"2", "11", "13", "15"}:
             continue
         total_events += 1
 
         img = r["image_name"]
         score, reasons, mitre_tags = 0, [], []
         primary_rule = None
+        is_compile = is_autostart = False
+        tactic = "Persistence"
 
         if eid == "13":
             target = r.get("target_object", "")
@@ -340,9 +452,30 @@ def _analyze_h3(records):
                     score += 25
                     reasons.append("Giá trị ghi chứa lệnh Shell/URL/thư mục tạm")
 
+            is_autostart = _is_own_autostart(r)
+            if is_autostart:
+                reasons.append("Ứng dụng tự đăng ký khởi động cùng Windows, cần đối chiếu phần mềm đã cài")
+
             source_type = "ID13-REG"
             target_display = target
             detail_str = f"{target} | Giá trị: {details}" if details else target
+        elif eid == "2":
+            target = r.get("target_filename", "")
+            days = _backdated_days(r)
+            if not target or days < TIMESTOMP_MIN_DAYS or img in BENIGN_H3_PROCESSES:
+                benign_filtered += 1
+                continue
+
+            score, primary_rule = 30, "Lùi ngày tạo tệp để che dấu vết"
+            reasons.append(f"{primary_rule} ({days} ngày)")
+            mitre_tags.append("T1070.006")
+            tactic = "Defense Evasion"
+            if img in SHELL_PROCESSES:
+                score += 20
+                reasons.append(f"Thực hiện bởi trình thông dịch lệnh ({img})")
+            source_type = "ID2-TIME"
+            target_display = target
+            detail_str = f"{target} | Ngày tạo: {r['previous_creation_time'][:10]} -> {r['creation_time'][:10]}"
         else:
             target = r.get("target_filename", "")
             if not target:
@@ -364,14 +497,19 @@ def _analyze_h3(records):
                 benign_filtered += 1
                 continue
 
-            if img in SHELL_PROCESSES:
+            is_compile = _is_compile_output(r, compile_outputs)
+            if is_compile:
+                reasons.append("PowerShell tự biên dịch mã .NET (Add-Type), cần đối chiếu script gốc")
+            elif img in SHELL_PROCESSES:
                 score += 20
                 reasons.append(f"Được tạo bởi trình thông dịch lệnh ({img})")
             if _is_risky_path(r["image"]):
                 score += 15
                 reasons.append("Tiến trình nguồn nằm trong thư mục người dùng/tạm")
 
-            source_type = "ID11-FILE"
+            source_type = f"ID{eid}-FILE"
+            if "T1564.004" in mitre_tags:
+                tactic = "Defense Evasion"
             target_display = target
             detail_str = target
 
@@ -379,11 +517,12 @@ def _analyze_h3(records):
         signals.append({
             "record": r,
             "source": "K1-H3",
-            "tactic": "Persistence",
+            "tactic": tactic,
             "score": score,
             "severity": _severity_from_score(score),
             "reasons": reasons,
             "mitre": mitre_clean,
+            "high_risk": [primary_rule] if score >= HIGH_RISK_SCORE and not (is_compile or is_autostart) else [],
             "action_label": f"{source_type} ({img})",
             "action_detail": detail_str[:180],
         })

@@ -5,6 +5,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 
 from core.host_status import collect_agent_telemetry
+from core.storage import write_json
 from config.settings import (
     AUDIT_LOG_FILE,
     CASES_DIR,
@@ -20,6 +21,8 @@ ACTION_VN = {
     "3": "Mở kết nối mạng",
     "11": "Tạo/ghi tệp tin",
     "13": "Sửa giá trị Registry",
+    "2": "Đổi thời gian tạo tệp",
+    "15": "Tạo luồng dữ liệu tệp ẩn",
 }
 
 TACTIC_VN = {
@@ -50,6 +53,14 @@ SOURCE_VN = {
 
 MITRE_VN = {
     "T1027": "Che giấu/mã hóa lệnh",
+    "T1037.001": "Script tự chạy khi đăng nhập",
+    "T1047": "Thực thi qua WMI",
+    "T1202": "Chạy lệnh gián tiếp",
+    "T1564.001": "Ẩn tệp và thư mục",
+    "T1564.004": "Giấu mã trong luồng dữ liệu ẩn (ADS)",
+    "T1036.003": "Đổi tên công cụ hệ thống",
+    "T1036.005": "Mượn tên tiến trình Windows",
+    "T1070.006": "Sửa mốc thời gian của tệp",
     "T1105": "Tải/thả tệp công cụ",
     "T1562/T1070": "Tắt bảo vệ/xóa dấu vết",
     "T1562.001": "Vô hiệu hóa Defender",
@@ -75,6 +86,41 @@ MITRE_VN = {
     "T1071": "Giao tiếp C2 tầng ứng dụng",
     "T1046": "Dò quét mạng nội bộ",
 }
+
+
+# Việc nên làm với từng kiểu tấn công. Chỉ hướng dẫn, hệ thống không tự xóa tệp hay Registry
+RESPONSE_GUIDE = {
+    "T1036.003": "Chương trình bị đổi tên: xem tên gốc trong Properties > Details và so mã băm SHA256 với bản trong System32.",
+    "T1036.005": "Mượn tên tiến trình Windows: kiểm tra thư mục đang chạy và chữ ký số, bản thật nằm trong C:\\Windows.",
+    "T1027": "Lệnh bị che giấu: bỏ ký tự ^ hoặc giải mã Base64 để biết lệnh thật trước khi kết luận.",
+    "T1202": "Lệnh chạy vòng (forfiles, pcalua): tìm tiến trình đã gọi công cụ này và lệnh con mà nó chạy ra.",
+    "T1564.004": "Luồng dữ liệu ẩn (ADS): liệt kê bằng 'dir /r' hoặc 'Get-Item <tệp> -Stream *', lưu nội dung làm bằng chứng.",
+    "T1564.001": "Tệp bị ẩn: xem bằng 'dir /a' hoặc 'attrib <tệp>', kiểm tra nội dung tệp.",
+    "T1070.006": "Ngày tạo tệp bị sửa: không tin ngày hiển thị, lấy thời gian thật theo log Sysmon trong hồ sơ này.",
+    "T1037.001": "Script đăng nhập: xem giá trị UserInitMprLogonScript trong HKCU\\Environment và tệp mà nó trỏ tới.",
+    "T1546.012": "IFEO: xem giá trị Debugger của chương trình trong Image File Execution Options, máy thường không có giá trị này.",
+    "T1547.001": "Khóa Run hoặc thư mục Startup: đối chiếu với phần mềm đã cài, hỏi người dùng có tự cài không.",
+    "T1547.004": "Winlogon: so giá trị Shell và Userinit với máy sạch, mặc định là explorer.exe và userinit.exe.",
+    "T1543.003": "Dịch vụ Windows: xem đường dẫn bằng 'sc qc <tên dịch vụ>', kiểm tra chữ ký số của tệp.",
+    "T1053": "Tác vụ định kỳ: xem bằng 'schtasks /query /tn <tên> /v /fo list', chú ý lệnh chạy và người tạo.",
+    "T1047": "WMI: xem lệnh con được tạo ra và kiểm tra có máy khác điều khiển từ xa không.",
+    "T1136.001": "Tài khoản mới: xem bằng 'net user <tên>', hỏi người quản trị có tạo không, chưa rõ thì tạm khóa.",
+    "T1003": "Nghi lộ mật khẩu: đổi mật khẩu các tài khoản đã đăng nhập máy này, làm từ một máy sạch.",
+    "T1562": "Chức năng bảo vệ bị tác động: kiểm tra Defender, tường lửa và dịch vụ Wazuh còn chạy không.",
+    "T1105": "Tệp mới được thả xuống: kiểm tra chữ ký số, mã băm và nguồn tải, chưa chạy thử trên máy thật.",
+}
+CHANGE_WARNING = (
+    "Trước khi gỡ tệp, khóa Registry hoặc tác vụ: sao lưu bản gốc (chép tệp, 'reg export', xuất tác vụ ra XML) "
+    "để khôi phục được nếu xác định nhầm."
+)
+
+
+def _response_guide(mitre):
+    """Chọn hướng dẫn theo mã kỹ thuật có trong hồ sơ, mỗi hướng dẫn chỉ hiện một lần."""
+    tags = [t for m in mitre for t in re.findall(r"T\d{4}(?:\.\d{3})?", str(m))]
+    # Mã con chưa có hướng dẫn riêng thì dùng hướng dẫn của mã cha
+    found = (RESPONSE_GUIDE.get(t) or RESPONSE_GUIDE.get(t.split(".")[0]) for t in tags)
+    return list(dict.fromkeys(g for g in found if g))
 
 
 def format_eid(eid):
@@ -125,6 +171,12 @@ def interpret_step_action(step):
         if any(k in detail for k in ("ipconfig", "systeminfo", "tasklist", "nltest", "quser")):
             return "Thu thập thông tin cấu hình mạng, hệ điều hành hoặc phiên đăng nhập trên máy."
         return f"Khởi chạy tiến trình/công cụ dòng lệnh ({step.get('label', 'unknown')}) có dấu hiệu bất thường."
+
+    if eid == "2":
+        return "Đổi ngày tạo tệp về quá khứ để tệp mới trông như tệp cũ."
+
+    if eid in {"11", "15"} and re.search(r"\\[^\\:|]+:[^\\:|]+$", detail):
+        return "Giấu nội dung trong luồng dữ liệu ẩn của một tệp bình thường (File Explorer không hiển thị)."
 
     if eid == "11":
         if "\\startup\\" in detail or "\\system32\\tasks\\" in detail:
@@ -193,8 +245,22 @@ def build_contextual_reasoning(c, telemetry_conf):
             "vượt ra ngoài hành vi nền thông thường nên cần rà soát mục đích thực thi."
         )
 
+    kind = c.get("chain_kind")
+    if kind == "WATCH":
+        stage_assessment = (
+            f"Mới thấy {cnt} dấu hiệu nguy hiểm đứng lẻ thuộc cùng một kỹ thuật, chưa đủ để kết luận là tấn công. "
+            "Nếu cùng tài khoản này xuất hiện thêm kỹ thuật khác, hồ sơ sẽ tự chuyển thành nghi tấn công chậm."
+        )
+
     # 2. Phân tích nhịp độ thực thi (Automation vs Hands-on-Keyboard)
-    if cnt >= 3 and dur <= 15:
+    if kind == "SLOW":
+        tempo_analysis = (
+            f"Các bước cách nhau trung bình khoảng {max(1, dur // max(1, cnt - 1) // 60)} phút — "
+            "phù hợp với tấn công chậm, cố ý giãn thời gian để tránh bị nối thành chuỗi."
+        )
+    elif kind == "WATCH":
+        tempo_analysis = "Chưa đủ dữ liệu để đánh giá nhịp độ."
+    elif cnt >= 3 and dur <= 15:
         tempo_analysis = (
             f"Tốc độ rất nhanh ({cnt} sự kiện trong {dur} giây) — mang đặc trưng rõ rệt của "
             "kịch bản tự động hóa (script/mã độc) hơn là người dùng gõ tay từng lệnh."
@@ -212,7 +278,11 @@ def build_contextual_reasoning(c, telemetry_conf):
 
     # 3. Phân tích mối liên kết nhân quả & cộng hưởng
     causal_points = []
-    if "1" in eids and ({"11", "13"} & eids):
+    if kind:
+        causal_points.append(
+            "Các dấu hiệu chỉ có chung máy và tài khoản, chưa chứng minh được bước này gây ra bước kia; cần xác minh thủ công."
+        )
+    elif "1" in eids and ({"11", "13"} & eids):
         causal_points.append(
             "Có chuyển tiếp trực tiếp từ tiến trình thực thi lệnh (ID 1) sang tác động tệp/Registry (ID 11/13), "
             "cho thấy thay đổi trên hệ thống là hệ quả trực tiếp của chuỗi lệnh chứ không phải trùng hợp thời gian."
@@ -222,7 +292,7 @@ def build_contextual_reasoning(c, telemetry_conf):
             "Được cộng hưởng xác nhận bởi cả 2 tầng độc lập: Kỹ thuật 1 (khớp mẫu nguy hiểm) và Kỹ thuật 2 "
             "(lệch khỏi đường cơ sở Baseline/ngoài giờ), giúp giảm đáng kể nguy cơ cảnh báo giả."
         )
-    elif has_k1:
+    elif has_k1 and not kind:
         causal_points.append("Phát hiện chủ yếu từ bộ luật giả thuyết K1 trên chuỗi nhiều sự kiện có định danh liên kết.")
     elif has_k2:
         causal_points.append("Phát hiện từ độ lệch hành vi K2 liên tiếp; cần đối chiếu xem đây có phải thay đổi thói quen hợp lệ không.")
@@ -240,11 +310,14 @@ def build_contextual_reasoning(c, telemetry_conf):
             caveats.append(f"Giới hạn dữ liệu: {note}.")
 
     # 5. Đề xuất bước xác minh cụ thể theo từng dấu vết trong chuỗi
-    recommendations = []
+    guide = _response_guide(c.get("mitre") or [])
+    recommendations = list(guide)
     if "11" in eids:
         recommendations.append("Kiểm tra nội dung, chữ ký số và mã băm (SHA256) của tệp tin vừa tạo ở sự kiện ID 11.")
     if "13" in eids:
-        recommendations.append("Mở Regedit/PowerShell kiểm tra giá trị thực tế vừa ghi ở sự kiện ID 13 và gỡ bỏ nếu trái phép.")
+        recommendations.append("Mở Regedit/PowerShell kiểm tra giá trị thực tế vừa ghi ở sự kiện ID 13.")
+    if guide or "13" in eids:
+        recommendations.append(CHANGE_WARNING)
     if any("encodedcommand" in (st.get("detail") or "").lower() or "base64" in " ".join(st.get("reasons", [])).lower() for st in c.get("timeline", [])):
         recommendations.append("Giải mã chuỗi Base64 trong tham số PowerShell để xác định chính xác mã lệnh đã chạy.")
     if has_off_hours:
@@ -398,6 +471,8 @@ def _save_individual_case_files(cases, now_str, query_meta, telemetry_conf):
                 "score": c["priority_score"],
                 "telemetry_confidence": telemetry_conf,
                 "score_breakdown": c["breakdown"],
+                "has_high_risk_k1": c.get("has_high_risk_k1"),
+                "k1_risk_note": c.get("k1_risk_note", ""),
             },
             "subject": {
                 "agent": c["agent"],
@@ -421,8 +496,7 @@ def _save_individual_case_files(cases, now_str, query_meta, telemetry_conf):
             "continuous_timeline": enriched_timeline,
         }
 
-        with open(json_path, "w", encoding="utf-8") as f:
-            json.dump(dossier, f, ensure_ascii=False, indent=2)
+        write_json(json_path, dossier)
 
         with open(txt_path, "w", encoding="utf-8") as f:
             f.write(_build_readable_report(c, now_str, telemetry_conf, reasoning))
@@ -445,13 +519,7 @@ def _save_individual_case_files(cases, now_str, query_meta, telemetry_conf):
             "validation": (c.get("validation") or {}).get("verdict", "PENDING_REVIEW"),
         })
 
-    with open(CASES_INDEX_FILE, "w", encoding="utf-8") as f:
-        json.dump(
-            {"updated_at": now_str, "total_cases": len(index_entries), "cases": index_entries},
-            f,
-            ensure_ascii=False,
-            indent=2,
-        )
+    write_json(CASES_INDEX_FILE, {"updated_at": now_str, "total_cases": len(index_entries), "cases": index_entries})
 
     return saved_files
 
@@ -496,8 +564,7 @@ def save_hunt_evidence(result, records):
         "benign_control_samples": benign_samples,
     }
 
-    with open(LATEST_EVIDENCE_FILE, "w", encoding="utf-8") as f:
-        json.dump(evidence_pack, f, ensure_ascii=False, indent=2)
+    write_json(LATEST_EVIDENCE_FILE, evidence_pack)
 
     audit_entry = {
         "time": now_dt.strftime("%Y-%m-%d %H:%M:%S"),

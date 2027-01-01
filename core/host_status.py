@@ -16,7 +16,9 @@ from config.settings import (
     EVIDENCE_DIR,
     LOCAL_TZ,
 )
+from core.parser import normalize_baseline, unescape_log_text
 from core.rbac import classify_account_role, role_label_vn
+from core.storage import write_json
 from engines.response import detect_network_zone
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -99,15 +101,30 @@ def _load_user_history():
         return {}
     try:
         with open(HOST_USERS_HISTORY_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
+            history = json.load(f)
     except Exception:
         return {}
 
+    # Bản ghi cũ lưu WIN10\\\\TTT, gộp về WIN10\\TTT để một tài khoản không hiện hai lần
+    for agent, users in history.items():
+        merged = {}
+        for name, info in users.items():
+            name = unescape_log_text(name)
+            info = {**info, "user": name}
+            old = merged.get(name)
+            if old:
+                newer, older = (info, old) if info.get("last_seen", "") >= old.get("last_seen", "") else (old, info)
+                info = {**newer, "total_events": newer.get("total_events", 0) + older.get("total_events", 0)}
+                first = [x for x in (newer.get("first_seen"), older.get("first_seen")) if x]
+                if first:
+                    info["first_seen"] = min(first)
+            merged[name] = info
+        history[agent] = merged
+    return history
+
 
 def _save_user_history(history):
-    os.makedirs(EVIDENCE_DIR, exist_ok=True)
-    with open(HOST_USERS_HISTORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(history, f, ensure_ascii=False, indent=2)
+    write_json(HOST_USERS_HISTORY_FILE, history)
 
 
 def _minutes_since(ts_str, now_dt):
@@ -238,7 +255,7 @@ def build_monitored_hosts_view(evidence, cases_index, response_state, baseline_p
     now_epoch = time.time()
     monitored_raw = (evidence or {}).get("monitored_agents") or {}
     by_agent_counts = ((evidence or {}).get("telemetry_breakdown") or {}).get("by_agent") or {}
-    base_agents = (baseline_profile or {}).get("agents") or {}
+    base_agents = (normalize_baseline(baseline_profile) or {}).get("agents") or {}
     resp_cases = (response_state or {}).get("cases") or {}
     all_cases = (cases_index or {}).get("cases") or []
     persisted_history = _load_user_history()

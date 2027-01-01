@@ -70,10 +70,10 @@
   .notif-wrap { position: relative; display: inline-flex; align-items: center; }
   .bell-btn {
     position: relative;
-    width: 40px; height: 40px; padding: 0;
+    width: 36px; height: 36px; padding: 0;
     display: inline-flex; align-items: center; justify-content: center;
     border-radius: 50%;
-    background: var(--panel2);
+    background: var(--panel);
     border: 1px solid var(--border-strong);
     color: var(--text);
   }
@@ -87,16 +87,16 @@
     40% { transform: rotate(0deg); }
   }
   .notif-badge {
-    position: absolute; top: -4px; right: -4px;
-    min-width: 20px; height: 20px; padding: 0 5px;
+    position: absolute; top: -6px; left: 21px;
+    box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 5px;
     border-radius: 999px;
     background: var(--red); color: #ffffff;
-    font-size: 11px; font-weight: 700; line-height: 20px; text-align: center;
-    border: 2px solid var(--panel);
-    display: none;
+    font-size: 11px; font-weight: 700; line-height: 1;
+    box-shadow: 0 0 0 2px var(--panel);
+    display: none; align-items: center; justify-content: center;
   }
   .notif-dropdown {
-    position: absolute; top: 48px; right: 0;
+    position: absolute; top: 44px; right: 0;
     width: 400px; max-width: calc(100vw - 32px);
     background: var(--panel);
     border: 1px solid var(--border-strong);
@@ -171,6 +171,8 @@
   .kpi-card.kpi-danger:hover { border-color: var(--red); }
   .kpi-label { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
   .kpi-value { font-size: 28px; font-weight: 700; margin: 6px 0 4px; color: var(--text); }
+  .kpi-level { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+  .kpi-level:empty { display: none; }
   .kpi-sub { font-size: 13px; color: var(--muted); }
   .kpi-hint {
     margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--accent);
@@ -523,7 +525,7 @@
 
     <div class="notif-wrap" id="notifWrap">
       <button class="bell-btn" id="bellBtn" title="Thông báo cảnh báo rủi ro & ứng phó" onclick="toggleNotifMenu(event)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
           <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
         </svg>
@@ -589,6 +591,7 @@
       <div>
         <div class="kpi-label">Hiệu suất hoạt động của hệ thống</div>
         <div class="kpi-value" id="kpiConfidence">--</div>
+        <div class="kpi-level" id="kpiConfLevel"></div>
         <div class="kpi-sub" id="kpiConfNote">--</div>
       </div>
       <div class="kpi-hint">Xem phân tích độ tin cậy ↗</div>
@@ -809,10 +812,12 @@
 const SEEN_STORAGE_KEY = "th_seen_notifications_v1";
 const EID_LABELS = {
   "1": "ID 1 — Tạo tiến trình (Process Create)",
+  "2": "ID 2 — Đổi thời gian tạo tệp (FileCreateTime)",
   "3": "ID 3 — Kết nối mạng (Network Connect)",
   "11": "ID 11 — Tạo / ghi tệp (FileCreate)",
   "12": "ID 12 — Tạo / xóa khóa Registry",
   "13": "ID 13 — Sửa giá trị Registry (RegistryValueSet)",
+  "15": "ID 15 — Tạo luồng dữ liệu ẩn (FileCreateStreamHash)",
   "22": "ID 22 — Truy vấn DNS (DNSQuery)",
 };
 
@@ -827,6 +832,11 @@ let STATE = {
 
 function saveSeenIds() {
   localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify([...STATE.seenIds].slice(-200)));
+}
+
+// Đưa chuỗi vào trong onclick="ham('...')" mà không mất dấu \\ hay vỡ cú pháp
+function jsArg(s) {
+  return esc(String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
 }
 
 function esc(s) {
@@ -1109,8 +1119,18 @@ document.addEventListener("click", (e) => {
   }
 });
 
-function buildNotifications(cases, respMap) {
+function buildNotifications(cases, respMap, hosts) {
   const list = [];
+  hosts.filter(h => h.wazuh_agent_status === "disconnected").forEach(h => {
+    list.push({
+      nid: `offline_${h.agent}_${h.last_seen}`,
+      type: "RISK",
+      case_id: "",
+      title: `Máy ${h.agent} đã ngừng gửi log`,
+      desc: "Máy tắt hoặc dịch vụ giám sát bị dừng. Nếu không phải do tắt máy thì cần kiểm tra ngay.",
+      time: h.last_seen || "",
+    });
+  });
   Object.values(respMap).forEach(r => {
     if (r.status === "ACTIVE_CONTAINMENT") {
       const zoneTxt = r.network_zone === "REMOTE_NGOAI_MANG" ? "Máy Remote" : "Mạng nội bộ";
@@ -1155,7 +1175,7 @@ function renderNotifications() {
   headTitle.textContent = `Thông báo cảnh báo (${list.length})`;
   if (unreadCount > 0) {
     badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
-    badge.style.display = "block";
+    badge.style.display = "inline-flex";
     bellBtn.classList.add("has-alert");
   } else {
     badge.style.display = "none";
@@ -1191,7 +1211,7 @@ function onClickNotif(nid, caseId) {
   saveSeenIds();
   renderNotifications();
   document.getElementById("notifDropdown").classList.remove("open");
-  openCase(caseId);
+  if (caseId) openCase(caseId);
 }
 
 function markAllNotifsRead() {
@@ -1222,6 +1242,13 @@ async function loadOverview() {
 
     document.getElementById("lastUpdate").textContent =
       `Cập nhật lần cuối: ${ev.run_timestamp || data.server_time} | Giờ máy chủ: ${data.server_time}`;
+    const hunt = data.hunt_status || {};
+    const lastUpdateEl = document.getElementById("lastUpdate");
+    lastUpdateEl.style.color = hunt.last_error ? "#b91c1c" : "";
+    lastUpdateEl.title = hunt.last_error || "";
+    if (hunt.last_error) {
+      lastUpdateEl.textContent = `MẤT KẾT NỐI WAZUH — đang hiện dữ liệu cũ. Quét thành công gần nhất: ${hunt.last_success || ev.run_timestamp || "chưa có"}`;
+    }
     document.getElementById("kpiEvents").textContent = qm.total_records_analyzed ?? 0;
     document.getElementById("kpiWindow").textContent =
       qm.window_hours ? `Cửa sổ quét: ${qm.window_hours} giờ gần nhất` : "Chưa có dữ liệu chu kỳ";
@@ -1236,11 +1263,13 @@ async function loadOverview() {
     document.getElementById("respModeBadge").textContent = `Chế độ: ${data.response_mode || "SIMULATION"}`;
 
     document.getElementById("kpiConfidence").textContent =
-      conf.score !== undefined ? `${conf.score}/100 (${conf.level})` : "--";
+      conf.score !== undefined ? `${conf.score}/100` : "--";
+    const confLevel = conf.score !== undefined ? String(conf.level || "").toLowerCase() : "";
+    document.getElementById("kpiConfLevel").textContent = confLevel.charAt(0).toUpperCase() + confLevel.slice(1);
     document.getElementById("kpiConfNote").textContent =
       (conf.notes && conf.notes[0]) || "Đầy đủ nguồn log";
 
-    buildNotifications(cases, respMap);
+    buildNotifications(cases, respMap, data.monitored_hosts || []);
     renderHostsTable(data.monitored_hosts || []);
     renderResponseTable(respList);
     renderCasesTable();
@@ -1633,7 +1662,9 @@ function renderCasesTable() {
     const respTag = resp
       ? (resp.status === "ACTIVE_CONTAINMENT"
           ? `<div style="margin-bottom:4px;"><span class="badge b-p1">Đã khóa tự động</span></div>`
-          : `<div style="margin-bottom:4px;"><span class="badge b-ok">Đã mở khóa</span></div>`)
+          : resp.status === "PENDING_APPROVAL"
+            ? `<div style="margin-bottom:4px;"><span class="badge b-pend">${resp.dispatch_failed ? "Cô lập thất bại" : "Chờ phê duyệt"}</span></div>`
+            : `<div style="margin-bottom:4px;"><span class="badge b-ok">Đã mở khóa</span></div>`)
       : "";
     return `
       <tr class="case-row" onclick="openCase('${esc(c.case_id)}')">
@@ -1695,6 +1726,7 @@ async function openCase(caseId) {
           <span style="font-size:13px;color:var(--muted);margin-left:6px;">(${esc(resp.zone_reason)}) — Lúc ${esc(resp.triggered_at)}</span>
         </div>
         <ul>${actList}</ul>
+        ${resp.guardrail_note ? `<div style="font-size:12.5px;color:#b45309;">Lưu ý: ${esc(resp.guardrail_note)}</div>` : ""}
         <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-unlock" onclick="modalRollback('BENIGN_ADMIN')">Không nguy hiểm — Mở khóa & Đánh dấu Quản trị hợp lệ</button>
           <button class="btn-fp" onclick="modalRollback('FALSE_POSITIVE')">Mở khóa & Đánh dấu Cảnh báo sai (FP)</button>
@@ -1712,7 +1744,7 @@ async function openCase(caseId) {
       respBox.style.background = "var(--panel2)";
       respContent.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-          <span style="font-size:13.5px;color:var(--muted);">Hồ sơ này chưa bị kích hoạt khóa tự động. Quản trị viên có thể chủ động cô lập nếu thấy nguy hiểm.</span>
+          <span style="font-size:13.5px;color:var(--muted);">${esc((resp && resp.guardrail_note) || "Hồ sơ này chưa bị kích hoạt khóa tự động. Quản trị viên có thể chủ động cô lập nếu thấy nguy hiểm.")}</span>
           <button class="btn-lock" onclick="manualContain('${esc(d.case_id)}')">Chủ động Khóa / Cô lập ngay</button>
         </div>
       `;
@@ -1775,7 +1807,7 @@ async function quickRollback(caseId) {
   });
   const data = await res.json();
   if (data.ok) {
-    showToast(`Đã mở khóa & khôi phục [${caseId}] thành công.`);
+    showToast(data.message || `Đã mở khóa & khôi phục [${caseId}] thành công.`);
     await loadOverview();
   } else {
     showToast(data.error || "Lỗi mở khóa", true);
@@ -1792,7 +1824,7 @@ async function modalRollback(markVerdict) {
   });
   const data = await res.json();
   if (data.ok) {
-    showToast(`Đã mở khóa [${STATE.currentCaseId}] và đánh dấu ${markVerdict}.`);
+    showToast(data.message || `Đã mở khóa [${STATE.currentCaseId}] và đánh dấu ${markVerdict}.`);
     await loadOverview();
     await openCase(STATE.currentCaseId);
   } else {
@@ -1885,23 +1917,35 @@ function setSoarFilter(mode) {
   renderSoarTableFromState();
 }
 
+// Gửi lần lượt từng hồ sơ, báo rõ hồ sơ nào thất bại thay vì bỏ qua
+async function postCases(url, caseIds, extra) {
+  const errors = [];
+  let message = "";
+  for (const cid of caseIds) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ case_id: cid, ...extra })
+      });
+      const data = await res.json();
+      if (!data.ok) errors.push(data.error || cid);
+      else message = data.message || "";
+    } catch (e) {
+      errors.push(`${cid}: ${e.message}`);
+    }
+  }
+  if (errors.length) showToast(errors.join(" | "), true);
+  else showToast(message || "Đã thực hiện xong.");
+}
+
 async function unlockCasesBatch(caseIds, targetLabel) {
   const uniqueIds = [...new Set((caseIds || []).filter(Boolean))];
   if (!uniqueIds.length) return;
   const note = prompt(`Xác nhận mở khóa & khôi phục cho ${targetLabel} (${uniqueIds.length} hồ sơ).\nNhập ghi chú quản trị:`, "Quản trị viên xác nhận an toàn, mở khóa và khôi phục");
   if (note === null) return;
 
-  for (const cid of uniqueIds) {
-    try {
-      await fetch("/api/response/rollback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ case_id: cid, note: note, admin_name: "Admin" })
-      });
-    } catch (e) {
-      console.error("Lỗi mở khóa", cid, e);
-    }
-  }
+  await postCases("/api/response/rollback", uniqueIds, { note });
   if (typeof loadOverview === "function") {
     await loadOverview();
   }
@@ -1912,17 +1956,7 @@ async function approveSafeCases(caseIds, targetLabel) {
   if (!uniqueIds.length) return;
   const note = prompt(`Phê duyệt thao tác hợp lệ (không khóa) cho ${targetLabel}:`, "Quản trị viên phê duyệt hoạt động hợp lệ của tài khoản đặc quyền");
   if (note === null) return;
-  for (const cid of uniqueIds) {
-    try {
-      await fetch("/api/response/rollback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ case_id: cid, note: note, admin_name: "Admin" })
-      });
-    } catch (e) {
-      console.error("Lỗi phê duyệt an toàn", cid, e);
-    }
-  }
+  await postCases("/api/response/rollback", uniqueIds, { note });
   if (typeof loadOverview === "function") await loadOverview();
   if (typeof closeHostModal === "function") closeHostModal();
 }
@@ -1932,17 +1966,7 @@ async function isolatePendingCases(caseIds, targetLabel) {
   if (!uniqueIds.length) return;
   const ok = confirm(`Xác nhận phát hiện tấn công và thực thi CÔ LẬP ngay cho ${targetLabel} (${uniqueIds.length} hồ sơ)?`);
   if (!ok) return;
-  for (const cid of uniqueIds) {
-    try {
-      await fetch("/api/response/trigger", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ case_id: cid })
-      });
-    } catch (e) {
-      console.error("Lỗi cô lập", cid, e);
-    }
-  }
+  await postCases("/api/response/trigger", uniqueIds);
   if (typeof loadOverview === "function") await loadOverview();
   if (typeof closeHostModal === "function") closeHostModal();
 }
@@ -2147,7 +2171,7 @@ function openHostControl(agentName, tabName) {
                 <div style="font-size:12.5px;margin-top:4px;">${[...uObj.actions].map(a => "• " + esc(a)).join("<br>")}</div>
                 ${uObj.guardrail ? `<div style="font-size:12px;color:#9a3412;margin-top:3px;">${esc(uObj.guardrail)}</div>` : ""}
               </div>
-              <button class="btn-unlock" onclick="unlockCasesBatch(${idsJson}, '${esc(uObj.user)}')">Mở khóa</button>
+              <button class="btn-unlock" onclick="unlockCasesBatch(${idsJson}, '${jsArg(uObj.user)}')">Mở khóa</button>
             </div>`;
         }).join("")
       : `<div style="color:var(--muted);font-size:13.5px;">Không có tài khoản nào đang bị khóa trên máy này.</div>`;
@@ -2189,7 +2213,7 @@ function openHostControl(agentName, tabName) {
            <h3>Tài khoản đặc quyền chờ phê duyệt (${Object.values(pendByUser).length})</h3>
            ${Object.values(pendByUser).map(pObj => {
              const idsJson = JSON.stringify(pObj.caseIds).replace(/"/g, "'");
-             const safeLabel = esc(pObj.user).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+             const safeLabel = jsArg(pObj.user);
              const isPriv = (pObj.role === "ADMIN" || pObj.role === "SYSTEM");
              return `
                <div class="hc-row-box">

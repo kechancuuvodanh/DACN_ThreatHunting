@@ -8,8 +8,10 @@ from engines.ai_analyst import (
     _call_llm,
     _get_ai_config,
     _parse_json_response,
+    EVIDENCE_ONLY,
     clean_log_text,
     compact_event,
+    friendly_ai_error,
     load_case_anywhere,
     pick_key_events,
 )
@@ -177,6 +179,7 @@ def chat_with_soc_assistant(message, active_case_id="", history=None, ui_context
         '{"reply": "Nội dung trả lời", "referenced_cases": ["CASE-..."], "used_system_data": true}\n\n'
         f"MỤC TIÊU NGÀI ĐANG XEM TRÊN MÀN HÌNH: {target_desc}\n"
         f"LỊCH SỬ HỘI THOẠI GẦN ĐÂY:\n{json.dumps(recent_history, ensure_ascii=False)}\n\n"
+        f"{EVIDENCE_ONLY}"
         f"{DATA_NOT_INSTRUCTIONS}"
         f"DỮ LIỆU HỆ THỐNG & NGỮ CẢNH MÀN HÌNH:\n{json.dumps(ctx, ensure_ascii=False)[:10000]}\n\n"
         f"TIN NHẮN HIỆN TẠI CỦA NGÀI:\n{msg}"
@@ -189,7 +192,7 @@ def chat_with_soc_assistant(message, active_case_id="", history=None, ui_context
         used_sys = bool(parsed.get("used_system_data", False))
         return {
             "ok": True,
-            "reply": str(reply).strip(),
+            "reply": str(reply).replace("`", "").strip(),  # Khung chat không hiển thị Markdown
             "active_case_id": active_case_id or ui_ctx.get("case_id") or "",
             "sources": sources if used_sys else [],
             "referenced_cases": parsed.get("referenced_cases") or [],
@@ -197,4 +200,4 @@ def chat_with_soc_assistant(message, active_case_id="", history=None, ui_context
             "model": model,
         }
     except Exception as exc:
-        return {"ok": False, "error": f"Lỗi trợ lý AI: {exc}"}
+        return {"ok": False, "error": friendly_ai_error(exc)}

@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
+import base64
+import hmac
+import ipaddress
 import json
 import os
+import socket
 import sys
 import threading
+import time
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
@@ -18,21 +23,28 @@ from config.settings import (
     AUTO_RESPONSE_CONFIG,
     CASES_DIR,
     CASES_INDEX_FILE,
+    DASHBOARD_PASSWORD,
+    DASHBOARD_USER,
     EVIDENCE_DIR,
     LATEST_EVIDENCE_FILE,
     LOCAL_TZ,
     RESPONSE_AUDIT_FILE,
     VALIDATION_FILE,
 )
-from core.host_status import build_monitored_hosts_view
+from core.host_status import PRESENCE_LIVE_FILE, build_monitored_hosts_view
 from core.service import rebuild_baseline, run_hunting_cycle
+from core.storage import exclusive, write_json
 from engines.response import (
     execute_containment,
     load_response_state,
+    log_admin_action,
     rollback_containment,
 )
 
 HUNT_LOCK = threading.Lock()
+HUNT_STATUS = {"last_success": None, "last_error": "", "failed_count": 0}
+HUNT_ERROR_LOG = os.path.join(EVIDENCE_DIR, "hunt_errors.log")
+MAX_BODY_BYTES = 1024 * 1024
 INDEX_HTML_PATH = os.path.join(PROJECT_ROOT, "ui", "web", "index.html")
 
 
@@ -79,40 +91,134 @@ def _find_case_files(case_id):
     return None, None
 
 
-def _save_validation(case_id, verdict, note):
+def _save_validation(case_id, verdict, note, operator=""):
+    with exclusive(VALIDATION_FILE + ".lock"):
+        return _write_validation(case_id, verdict, note, operator)
+
+
+def _write_validation(case_id, verdict, note, operator):
     cid = case_id.strip().upper()
-    os.makedirs(EVIDENCE_DIR, exist_ok=True)
     validations = _read_json(VALIDATION_FILE, {})
     now_str = datetime.now(LOCAL_TZ).strftime("%Y-%m-%d %H:%M:%S")
     val_obj = {
         "verdict": verdict,
         "note": (note or "").strip() or "Đã kiểm chứng qua giao diện quản trị Web",
         "validated_at": now_str,
+        "validated_by": operator,
     }
     validations[cid] = val_obj
-    with open(VALIDATION_FILE, "w", encoding="utf-8") as f:
-        json.dump(validations, f, ensure_ascii=False, indent=2)
+    write_json(VALIDATION_FILE, validations)
 
     jpath, _ = _find_case_files(cid)
     if jpath and os.path.exists(jpath):
         dossier = _read_json(jpath, None)
         if dossier:
             dossier["validation"] = val_obj
-            with open(jpath, "w", encoding="utf-8") as f:
-                json.dump(dossier, f, ensure_ascii=False, indent=2)
+            write_json(jpath, dossier)
 
     idx = _read_json(CASES_INDEX_FILE, None)
     if idx and "cases" in idx:
         for item in idx["cases"]:
             if item.get("case_id", "").upper() == cid:
                 item["validation"] = verdict
-        with open(CASES_INDEX_FILE, "w", encoding="utf-8") as f:
-            json.dump(idx, f, ensure_ascii=False, indent=2)
+        write_json(CASES_INDEX_FILE, idx)
+
+    log_admin_action("CASE_VALIDATED", operator, case_id=cid, verdict=verdict, note=val_obj["note"])
 
     return val_obj
 
 
+def _run_hunt(hours_back=None):
+    """Chạy một chu kỳ quét và ghi lại kết quả, để mất kết nối không bị bỏ qua trong im lặng."""
+    try:
+        res = run_hunting_cycle(hours_back=hours_back)
+        error = res.get("fetch_err") or ""
+    except Exception as exc:
+        res, error = None, f"{type(exc).__name__}: {exc}"
+
+    now_str = datetime.now(LOCAL_TZ).strftime("%Y-%m-%d %H:%M:%S")
+    if not error:
+        HUNT_STATUS.update(last_success=now_str, last_error="", failed_count=0)
+        return res, ""
+
+    # Lỗi lặp lại mỗi chu kỳ thì chỉ ghi lần đầu và mỗi 30 lần
+    if HUNT_STATUS["last_error"] != error or HUNT_STATUS["failed_count"] % 30 == 0:
+        os.makedirs(EVIDENCE_DIR, exist_ok=True)
+        with open(HUNT_ERROR_LOG, "a", encoding="utf-8") as f:
+            f.write(f"{now_str} {error}\n")
+    HUNT_STATUS.update(last_error=error, failed_count=HUNT_STATUS["failed_count"] + 1)
+    return res, error
+
+
+def _is_local_name(host):
+    """Chỉ nhận địa chỉ IP hoặc tên máy này, chặn trang web lạ trỏ tên miền về dashboard."""
+    try:
+        name = urlparse(f"//{host}").hostname or ""
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        return name.lower() in {"localhost", socket.gethostname().lower()}
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
+    timeout = 30
+    operator = ""
+
+    def _deny(self, status, error, login=False):
+        # Đọc nốt nội dung để trình duyệt nhận được câu trả lời
+        length = min(int(self.headers.get("Content-Length") or 0), MAX_BODY_BYTES)
+        if length > 0:
+            self.rfile.read(length)
+        body = json.dumps({"ok": False, "error": error}, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        if login:
+            self.send_header("WWW-Authenticate", 'Basic realm="Threat Hunting", charset="UTF-8"')
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return False
+
+    def _authorized(self):
+        """Kiểm tra đăng nhập và nguồn gửi trước khi xử lý bất kỳ yêu cầu nào."""
+        try:
+            too_big = int(self.headers.get("Content-Length") or 0) > MAX_BODY_BYTES
+        except ValueError:
+            too_big = True
+        if too_big:
+            self.send_error(413)
+            return False
+
+        client_ip = self.client_address[0]
+        if self.command == "POST" and urlparse(self.path).path == "/api/presence":
+            return True  # Máy trạm báo trạng thái bàn phím/chuột, không có tài khoản
+        if not _is_local_name(self.headers.get("Host") or ""):
+            return self._deny(403, "Địa chỉ truy cập không hợp lệ, hãy mở dashboard bằng IP của máy Kali")
+
+        if DASHBOARD_PASSWORD:
+            try:
+                scheme, _, token = (self.headers.get("Authorization") or "").partition(" ")
+                given = base64.b64decode(token) if scheme.lower() == "basic" else b""
+            except ValueError:
+                given = b""
+            if not hmac.compare_digest(given, f"{DASHBOARD_USER}:{DASHBOARD_PASSWORD}".encode("utf-8")):
+                if given:
+                    time.sleep(1)  # Làm chậm việc dò mật khẩu
+                return self._deny(401, "Cần đăng nhập", login=True)
+            self.operator = f"{DASHBOARD_USER} ({client_ip})"
+        elif ipaddress.ip_address(client_ip).is_loopback:
+            self.operator = f"Admin ({client_ip})"
+        else:
+            return self._deny(403, "Chưa đặt mật khẩu nên dashboard chỉ mở được trên máy Kali. Đặt DASHBOARD_PASSWORD trong .env để mở từ máy khác")
+
+        if self.command == "POST":
+            origin = self.headers.get("Origin")
+            if origin and urlparse(origin).netloc.lower() != (self.headers.get("Host") or "").lower():
+                return self._deny(403, "Yêu cầu gửi từ trang web khác bị từ chối")
+            if not (self.headers.get("Content-Type") or "").lower().startswith("application/json"):
+                return self._deny(415, "Chỉ nhận dữ liệu JSON")
+        return True
+
     def log_message(self, fmt, *args):
         return
 
@@ -148,6 +254,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return {}
 
     def do_GET(self):
+        if not self._authorized():
+            return
         # === HOST AUTH EVENTS API ===
         if self.path.startswith("/api/host-auth-events"):
             import json as _json
@@ -474,6 +582,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "ok": True,
                 "server_time": datetime.now(LOCAL_TZ).strftime("%Y-%m-%d %H:%M:%S"),
                 "hunt_running": HUNT_LOCK.locked(),
+                "hunt_status": dict(HUNT_STATUS),
                 "response_mode": AUTO_RESPONSE_CONFIG.get("mode", "SIMULATION"),
                 "evidence": evidence,
                 "cases_index": cases_idx,
@@ -512,6 +621,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_error(404, "Endpoint not found")
 
     def do_POST(self):
+        if not self._authorized():
+            return
         if self.path == "/api/ai/chat":
             import json as _json
             from engines.ai_chat import chat_with_soc_assistant
@@ -573,32 +684,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.wfile.write(_json.dumps({"ok": False, "error": str(_exc)}, ensure_ascii=False).encode("utf-8"))
             return
         if self.path == "/api/presence":
-            import json as _json, os as _os, time as _time
+            import json as _json
             try:
                 _len = int(self.headers.get("Content-Length", "0"))
                 _payload = _json.loads(self.rfile.read(_len).decode("utf-8"))
-                _pfile = "/home/kali/threat_hunting_project/data/evidence/presence_live.json"
-                _os.makedirs(_os.path.dirname(_pfile), exist_ok=True)
-                _store = {}
-                if _os.path.exists(_pfile):
-                    try:
-                        with open(_pfile, "r", encoding="utf-8") as _pf:
-                            _store = _json.load(_pf)
-                    except Exception:
-                        _store = {}
-                _agent = str(_payload.get("agent") or "").strip()
-                _ip = str(_payload.get("ip") or self.client_address[0]).strip()
-                _key = _agent or _ip
-                _store[_key] = {
+                _agent = str(_payload.get("agent") or "").strip()[:64]
+                _ip = str(_payload.get("ip") or self.client_address[0]).strip()[:45]
+                _entry = {
                     "agent": _agent,
                     "ip": _ip,
-                    "user": str(_payload.get("user") or "").strip(),
+                    "user": str(_payload.get("user") or "").strip()[:104],
                     "idle_seconds": int(_payload.get("idle_seconds", 0)),
                     "screen_locked": bool(_payload.get("screen_locked", False)),
-                    "ts": _time.time(),
+                    "ts": time.time(),
                 }
-                with open(_pfile, "w", encoding="utf-8") as _pf:
-                    _json.dump(_store, _pf, ensure_ascii=False, indent=2)
+                with exclusive(PRESENCE_LIVE_FILE + ".lock"):
+                    _store = _read_json(PRESENCE_LIVE_FILE, {})
+                    # Bỏ bản ghi quá 1 ngày, tránh bị gửi tên máy giả làm đầy tệp
+                    _store = {k: v for k, v in _store.items() if time.time() - float(v.get("ts") or 0) < 86400}
+                    if (_agent or _ip) not in _store and len(_store) >= 500:
+                        raise ValueError("Quá nhiều máy trạm")
+                    _store[_agent or _ip] = _entry
+                    write_json(PRESENCE_LIVE_FILE, _store)
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.end_headers()
@@ -618,7 +725,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if not case_id or verdict not in {"TRUE_POSITIVE", "FALSE_POSITIVE", "BENIGN_ADMIN"}:
                 self._send_json({"ok": False, "error": "Thiếu case_id hoặc verdict không hợp lệ"}, status=400)
                 return
-            val_obj = _save_validation(case_id, verdict, note)
+            val_obj = _save_validation(case_id, verdict, note, self.operator)
             self._send_json({"ok": True, "case_id": case_id.upper(), "validation": val_obj})
             return
 
@@ -629,13 +736,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if not case_id:
                 self._send_json({"ok": False, "error": "Thiếu case_id"}, status=400)
                 return
-            rec, err = rollback_containment(case_id, note=note)
+            rec, err = rollback_containment(case_id, note=note, admin_name=self.operator)
             if err:
-                self._send_json({"ok": False, "error": err}, status=404)
+                self._send_json({"ok": False, "error": err}, status=502)
                 return
             if mark_verdict in {"BENIGN_ADMIN", "FALSE_POSITIVE"}:
-                _save_validation(case_id, mark_verdict, note or "Đã mở khóa & xác nhận an toàn")
-            self._send_json({"ok": True, "response_record": rec})
+                _save_validation(case_id, mark_verdict, note or "Đã mở khóa & xác nhận an toàn", self.operator)
+            self._send_json({"ok": True, "message": rec.get("message", ""), "response_record": rec})
             return
 
         if path == "/api/response/trigger":
@@ -678,21 +785,27 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 agent_id=agent_id,
                 agent_ip="" if agent_ip == "N/A" else agent_ip,
                 trigger_by="MANUAL_ADMIN",
+                operator=self.operator,
             )
+            if rec.get("dispatch_failed"):
+                self._send_json({"ok": False, "error": rec["guardrail_note"], "response_record": rec}, status=502)
+                return
             self._send_json({"ok": True, "response_record": rec})
             return
 
         if path == "/api/hunt":
-            if not HUNT_LOCK.acquire(blocking=False):
+            if not HUNT_LOCK.acquire(timeout=60):  # Chờ vòng quét tự động xong lượt
                 self._send_json({"ok": False, "error": "Một chu kỳ quét đang chạy, vui lòng đợi."}, status=409)
                 return
             try:
                 hours = data.get("hours_back")
                 hours = int(hours) if hours else None
-                res = run_hunting_cycle(hours_back=hours)
+                res, hunt_error = _run_hunt(hours)
+                if hunt_error:
+                    self._send_json({"ok": False, "error": f"Quét thất bại: {hunt_error}"}, status=502)
+                    return
                 self._send_json({
                     "ok": True,
-                    "fetch_err": res.get("fetch_err"),
                     "total_events": res.get("total_events", 0),
                     "cases_count": len(res.get("prioritized_cases", [])),
                     "newly_contained": len(res.get("newly_contained", [])),
@@ -704,7 +817,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/rebuild-baseline":
-            if not HUNT_LOCK.acquire(blocking=False):
+            if not HUNT_LOCK.acquire(timeout=60):
                 self._send_json({"ok": False, "error": "Hệ thống đang bận, vui lòng đợi."}, status=409)
                 return
             try:
@@ -712,6 +825,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if err:
                     self._send_json({"ok": False, "error": err}, status=400)
                 else:
+                    log_admin_action("BASELINE_REBUILT", self.operator, generated_at=profile.get("generated_at"))
                     self._send_json({"ok": True, "generated_at": profile.get("generated_at")})
             except Exception as exc:
                 self._send_json({"ok": False, "error": str(exc)}, status=500)
@@ -724,14 +838,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
 
 def _start_realtime_hunt_loop():
-    import os, threading, time
     interval = int(os.environ.get("TH_HUNT_INTERVAL", "10"))
     def _worker():
         while True:
-            try:
-                run_hunting_cycle()
-            except Exception:
-                pass
+            with HUNT_LOCK:
+                _run_hunt()
             time.sleep(interval)
     t = threading.Thread(target=_worker, daemon=True)
     t.start()
@@ -741,6 +852,10 @@ def main():
     port = int(os.environ.get("TH_WEB_PORT", "8080"))
     server = ThreadingHTTPServer((host, port), DashboardHandler)
     print(f"[✓] SOC Threat Hunting Web UI đang chạy tại: http://127.0.0.1:{port} (hoặc http://<IP-Kali>:{port})")
+    if DASHBOARD_PASSWORD:
+        print(f"    Đăng nhập bằng tài khoản '{DASHBOARD_USER}' và mật khẩu DASHBOARD_PASSWORD trong .env")
+    else:
+        print("[!] Chưa đặt DASHBOARD_PASSWORD trong .env: dashboard chỉ mở được trên chính máy này.")
     print("    Nhấn Ctrl+C để dừng giao diện web.")
     try:
         _start_realtime_hunt_loop()

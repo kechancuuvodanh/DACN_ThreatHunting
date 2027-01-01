@@ -30,6 +30,8 @@ from datetime import timedelta, timezone
 WAZUH_IP = "127.0.0.1"
 INDEXER_PORT = 9201
 INDEXER_USER = "admin"
+SYSMON_PAGE_SIZE = 5000      # Số sự kiện mỗi lần hỏi Indexer
+SYSMON_MAX_EVENTS = 20000    # Giới hạn mỗi lần quét, tránh quá tải máy chủ
 INDEXER_PASSWORD = os.getenv("INDEXER_PASSWORD", "")
 
 # --- ĐƯỜNG DẪN DỮ LIỆU ---
@@ -60,7 +62,30 @@ SUSPICIOUS_PARENTS_FOR_SHELLS = {
     "wmiprvse.exe", "scrcons.exe", "mshta.exe"
 }
 
+# Công cụ có sẵn của Windows hay bị mượn để chạy lệnh thay, nhằm tránh bị chú ý
+INDIRECT_EXEC_PARENTS = {"forfiles.exe", "pcalua.exe"}
+
+# Tiến trình lõi của Windows, chỉ hợp lệ khi chạy từ thư mục Windows
+WINDOWS_CORE_PROCESSES = {
+    "svchost.exe", "lsass.exe", "csrss.exe", "winlogon.exe", "services.exe",
+    "smss.exe", "wininit.exe", "spoolsv.exe", "taskhostw.exe", "explorer.exe"
+}
+
+# Lùi ngày tạo tệp từ mức này trở lên mới bị coi là đáng ngờ
+TIMESTOMP_MIN_DAYS = 30
+
+# Dòng lệnh được so cả dạng gốc lẫn dạng đã bỏ dấu ^, dấu " và đuôi .exe
 SUSPICIOUS_CMD_RULES = [
+    (r"(?:\w\^){3,}",
+     "Chèn ký tự ^ để che giấu lệnh", 45, "T1027"),
+    (r"(?i)\bforfiles\b.*\s/c\s",
+     "Chạy lệnh gián tiếp qua công cụ hệ thống", 45, "T1202"),
+    (r"(?i)\bnet1?\s+(user|localgroup|group)\b.*\s/(add|delete)\b",
+     "Tạo/xóa tài khoản hoặc đổi nhóm quyền", 50, "T1136.001/T1098"),
+    (r"(?i)\bwmic\b.*\bprocess\s+call\s+create\b",
+     "Tạo tiến trình qua WMI", 50, "T1047"),
+    (r"(?i)\battrib\s.*\+[hs]\b",
+     "Ẩn tệp bằng thuộc tính hệ thống", 35, "T1564.001"),
     (r"(?i)(-enc\b|-encodedcommand\b|\s-e\s+[a-z0-9+/=]{20,}|frombase64string)",
      "Che giấu lệnh bằng Base64", 55, "T1027"),
     (r"(?i)(downloadstring|downloadfile|invoke-webrequest|\biwr\b|\bcurl\b|\bwget\b|-urlcache|bitsadmin.*/transfer|https?://)",
@@ -93,6 +118,8 @@ SENSITIVE_PORTS = {"22", "135", "139", "445", "3389", "5985", "5986"}
 
 # --- KỸ THUẬT 1: H3 (PERSISTENCE & THẢ TỆP / REGISTRY NHẠY CẢM - ID 11 & 13) ---
 PERSISTENCE_REG_RULES = [
+    (r"(?i)\\environment\\userinitmprlogonscript$",
+     "Cài script tự chạy khi đăng nhập (UserInitMprLogonScript)", 60, "T1037.001"),
     (r"(?i)\\currentversion\\(run|runonce|runservices|policies\\explorer\\run)\b",
      "Ghi khóa tự khởi động Registry (Run/RunOnce)", 55, "T1547.001"),
     (r"(?i)\\winlogon\\(shell|userinit|notify)\b",
@@ -114,6 +141,8 @@ PERSISTENCE_REG_RULES = [
 ]
 
 PERSISTENCE_FILE_RULES = [
+    (r"(?i)\\[^\\:]+:[^\\:]+\.(ps1|psm1|bat|cmd|vbs|js|hta|exe|dll|scr)$",
+     "Giấu mã thực thi trong luồng dữ liệu ẩn của tệp (ADS)", 50, "T1564.004", True),
     (r"(?i)\\start menu\\programs\\startup\\.*\.(exe|dll|bat|cmd|ps1|vbs|js|hta|lnk|scr)$",
      "Thả tệp thực thi/script vào thư mục Startup", 60, "T1547.001", True),
     (r"(?i)\\windows\\system32\\tasks\\",
@@ -157,6 +186,8 @@ EID_LABELS = {
     "3": "ID 3 (Kết nối mạng)",
     "11": "ID 11 (Tạo tệp)",
     "13": "ID 13 (Sửa Registry)",
+    "2": "ID 2 (Thay đổi thời gian tạo tệp)",
+    "15": "ID 15 (Tạo luồng dữ liệu ẩn)",
 }
 BASELINE_MATURE_MIN_HOURS = 6
 
@@ -197,10 +228,6 @@ ASSET_CRITICALITY = {
 }
 DEFAULT_ASSET_CRITICALITY = {"tier": "TIÊU CHUẨN", "score": 5}
 
-PRIVILEGED_ACCOUNT_KEYWORDS = (
-    "admin", "administrator", "domain admins", "enterprise admins", "root"
-)
-
 # --- KỸ THUẬT 5: LƯU TRỮ BẰNG CHỨNG & KIỂM CHỨNG ---
 EVIDENCE_DIR = "data/evidence"
 LATEST_EVIDENCE_FILE = "data/evidence/latest_hunt_evidence.json"
@@ -234,10 +261,8 @@ ADMIN_HIGH_RISK_REASON_KEYWORDS = (
 )
 
 # --- KỸ THUẬT 6: ỨNG PHÓ TỰ ĐỘNG PHÂN THEO LỚP MẠNG (AUTO-RESPONSE / SOAR) ---
-MANAGEMENT_SUBNET = "192.168.164.0/24"     # Lớp mạng nội bộ của hệ thống quản trị (Wazuh/Kali)
-WAZUH_MANAGER_IP = "192.168.164.137"       # IP luôn được giữ kết nối khi cô lập máy
-WAZUH_API_URL = "https://192.168.164.137:55000"
-WAZUH_API_USER = "wazuh-wui"
+MANAGEMENT_SUBNET = os.getenv("MANAGEMENT_SUBNET") or "192.168.164.0/24"  # Lớp mạng nội bộ của hệ thống quản trị (Wazuh/Kali)
+WAZUH_MANAGER_IP = os.getenv("WAZUH_MANAGER_IP") or "192.168.164.137"     # IP luôn được giữ kết nối khi cô lập máy
 # (Đã gộp WAZUH_API_PASS sang file .env)
 
 # Dự phòng xác định lớp mạng nếu tên máy hoặc log chưa có trường agent.ip
@@ -248,7 +273,8 @@ AGENT_ZONE_FALLBACK = {
 
 AUTO_RESPONSE_CONFIG = {
     "enabled": True,
-    "mode": "WAZUH_API",                  # "SIMULATION" (an toàn lab) hoặc "WAZUH_API" (bắn lệnh thật)
+    # "WAZUH_API" gửi lệnh thật, "SIMULATION" chỉ ghi nhận. Đổi trong .env bằng RESPONSE_MODE
+    "mode": (os.getenv("RESPONSE_MODE") or "WAZUH_API").strip().upper(),
     "trigger_tiers": ("P1-KHẨN CẤP", "P2-CAO"),
     "protected_users": ("system", "local service", "network service", "administrator"),
 }
@@ -257,9 +283,14 @@ RESPONSE_STATE_FILE = "data/evidence/response_state.json"
 RESPONSE_AUDIT_FILE = "data/evidence/response_audit.jsonl"
 
 # --- WAZUH MANAGER API (CỔNG 55000 - TRẠNG THÁI AGENT REALTIME) ---
-WAZUH_API_URL = "https://192.168.164.137:55000"
+WAZUH_API_URL = f"https://{WAZUH_MANAGER_IP}:55000"
 WAZUH_API_USER = "wazuh-wui"
 WAZUH_API_PASS = os.getenv("WAZUH_API_PASS", "")
+
+# --- ĐĂNG NHẬP DASHBOARD ---
+# Để trống mật khẩu thì dashboard chỉ mở được ngay trên máy Kali
+DASHBOARD_USER = os.getenv("DASHBOARD_USER") or "admin"
+DASHBOARD_PASSWORD = os.getenv("DASHBOARD_PASSWORD", "")
 
 # --- CẤU HÌNH AI SOC ANALYST & AGENT ---
 # Mặc định dùng AI chạy nội bộ (Ollama), dữ liệu hồ sơ không rời khỏi mạng.
@@ -290,7 +321,11 @@ PRIORITY_THRESHOLDS = {
 ADMIN_ACCOUNT_EXACT = {
     "\\".join(p for p in str(x).strip().split("\\") if p).lower()
     for x in ADMIN_ACCOUNT_EXACT
-} | {"administrator", "admin"}
+} | {"administrator", "admin"} | {
+    # Khai báo thêm trong .env, ví dụ ADMIN_ACCOUNTS="hoang.nguyen,CONGTY\\quantri"
+    "\\".join(p for p in x.strip().split("\\") if p).lower()
+    for x in os.getenv("ADMIN_ACCOUNTS", "").split(",") if x.strip()
+}
 
 # Phân quyền & chính sách rủi ro theo nhóm tài khoản
 ROLE_RISK_POLICY = {
@@ -360,12 +395,18 @@ AUTO_RESPONSE_CONFIG = {
     "admin_auto_contain": False,          # ADMIN: tạo yêu cầu duyệt tay (PENDING_APPROVAL)
     "system_auto_contain": False,         # SYSTEM: không tự cô lập/khóa/logoff
     "require_high_risk_k1_for_auto": True,
+    # Một luật sai không được khóa hàng loạt: quá số máy này thì chuyển sang chờ duyệt
+    "auto_max_hosts": 3,
+    "auto_window_minutes": 10,
+    "auto_max_attempts": 3,               # Số lần tự gửi lại khi lệnh cô lập thất bại
     "protected_users": (
         "system", "local service", "network service", "trustedinstaller",
         "administrator", "dwm-1", "umfd-1",
     ),
     "break_glass_accounts": ("administrator",),
 }
+if AUTO_RESPONSE_CONFIG["mode"] not in {"WAZUH_API", "SIMULATION"}:
+    raise SystemExit(f"[!] RESPONSE_MODE trong .env không hợp lệ: '{AUTO_RESPONSE_CONFIG['mode']}' (chọn WAZUH_API hoặc SIMULATION)")
 # === END ENTERPRISE RBAC & SOAR POLICY ===
 
 # === PURE VIETNAMESE DISPLAY OVERRIDES ===
@@ -374,6 +415,8 @@ EID_LABELS = {
     "3": "ID 3 (Kết nối mạng)",
     "11": "ID 11 (Tạo hoặc ghi đè tệp)",
     "13": "ID 13 (Thay đổi giá trị Registry)",
+    "2": "ID 2 (Thay đổi thời gian tạo tệp)",
+    "15": "ID 15 (Tạo luồng dữ liệu tệp ẩn)",
 }
 
 ASSET_CRITICALITY = {

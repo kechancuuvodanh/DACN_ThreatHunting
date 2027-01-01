@@ -3,7 +3,7 @@ import json
 import requests
 import urllib3
 
-from config.settings import INDEXER_PASSWORD, INDEXER_PORT, INDEXER_USER, WAZUH_IP
+from config.settings import INDEXER_PASSWORD, INDEXER_PORT, INDEXER_USER, SYSMON_MAX_EVENTS, SYSMON_PAGE_SIZE, WAZUH_IP
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -18,7 +18,7 @@ def _build_time_filter(hours_back=24, hours_end=0):
     return time_filter
 
 
-def _post_search(query, timeout=15):
+def _post_search(query, timeout=30):
     url = f"https://{WAZUH_IP}:{INDEXER_PORT}/wazuh-alerts-*/_search"
     try:
         resp = requests.post(
@@ -40,20 +40,36 @@ def _post_search(query, timeout=15):
         return [], str(exc)
 
 
-def fetch_sysmon_logs(hours_back=24, hours_end=0, size=3000):
-    query = {
-        "size": size,
-        "query": {
-            "bool": {
-                "must": [
-                    {"match": {"rule.groups": "sysmon"}},
-                    {"range": {"@timestamp": _build_time_filter(hours_back, hours_end)}},
-                ]
-            }
-        },
-        "sort": [{"@timestamp": {"order": "desc"}}],
-    }
-    return _post_search(query)
+def fetch_sysmon_logs(hours_back=24, hours_end=0, size=SYSMON_MAX_EVENTS):
+    """Lấy log Sysmon mới nhất trước, chia nhiều trang để không bỏ sót khi log nhiều."""
+    time_filter = _build_time_filter(hours_back, hours_end)
+    found = {}
+    while len(found) < size:
+        page_size = min(SYSMON_PAGE_SIZE, size)
+        hits, err = _post_search({
+            "size": page_size,
+            "query": {
+                "bool": {
+                    "must": [
+                        {"match": {"rule.groups": "sysmon"}},
+                        {"range": {"@timestamp": time_filter}},
+                    ]
+                }
+            },
+            "sort": [{"@timestamp": {"order": "desc"}}],
+        })
+        if err:
+            return [], err
+
+        before = len(found)
+        for hit in hits:
+            found.setdefault(hit["_id"], hit)
+        if len(hits) < page_size or len(found) == before:
+            break
+        # Trang sau lấy lại đúng mốc cuối để không mất sự kiện trùng thời gian, phần trùng đã lọc theo _id
+        time_filter = {"gte": time_filter["gte"], "lte": hits[-1]["_source"]["@timestamp"]}
+
+    return list(found.values())[:size], None
 
 
 def fetch_security_logs(hours_back=168, hours_end=0, size=1000, event_ids=None, agents=None):

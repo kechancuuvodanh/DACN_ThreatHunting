@@ -5,6 +5,7 @@ import os
 from datetime import datetime
 
 from config.settings import EVIDENCE_DIR, LOCAL_TZ, VALIDATION_FILE
+from core.storage import write_json
 
 
 def main():
@@ -26,8 +27,7 @@ def main():
         "validated_at": datetime.now(LOCAL_TZ).strftime("%Y-%m-%d %H:%M:%S"),
     }
 
-    with open(VALIDATION_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    write_json(VALIDATION_FILE, data)
 
     print(f"[✓] Đã lưu kiểm chứng cho [{args.case_id.upper()}] -> {args.verdict} vào {VALIDATION_FILE}")
 

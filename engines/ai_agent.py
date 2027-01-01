@@ -3,14 +3,18 @@ import os
 from datetime import datetime
 
 from config.settings import CASES_INDEX_FILE, EVIDENCE_DIR, LOCAL_TZ
+from core.storage import write_json
 from engines.ai_analyst import (
     DATA_NOT_INSTRUCTIONS,
+    EVIDENCE_ONLY,
     _call_llm,
     _get_ai_config,
     clean_log_text,
     compact_event,
     extract_json_object,
+    friendly_ai_error,
     is_report_fresh,
+    limit_verdict,
     load_case_anywhere,
     pick_key_events,
 )
@@ -29,9 +33,7 @@ def _read_json(path, default):
 
 
 def _save_agent_reports(data):
-    os.makedirs(EVIDENCE_DIR, exist_ok=True)
-    with open(AGENT_REPORTS_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    write_json(AGENT_REPORTS_FILE, data)
 
 
 # --- BỘ 4 CÔNG CỤ ĐIỀU TRA NỘI BỘ CHO AI AGENT ---
@@ -54,6 +56,8 @@ def tool_get_case_details(case_id):
         "network_zone": case_obj.get("network_zone"),
         "summary": case_obj.get("summary") or case_obj.get("title") or "",
         "reasons": case_obj.get("reasons") or case_obj.get("indicators") or [],
+        "danger_signs": case_obj.get("danger_signs") or [],
+        "has_danger": case_obj.get("has_danger"),
         "events_count": len(events),
         "events": compact,
     }
@@ -190,13 +194,14 @@ def run_soc_agent_investigation(case_id, max_steps=2, force=False):
         prompt = (
             f"{system_spec}\n"
             f"Bước hiện tại: {step}/{max_steps}. {force_final}\n"
+            f"{EVIDENCE_ONLY}"
             f"{DATA_NOT_INSTRUCTIONS}"
             f"DỮ LIỆU ĐÃ THU THẬP:\n{_format_observations(observations)}"
         )
         try:
             raw = _call_llm(provider, api_key, model, prompt)
         except Exception as exc:
-            return {"ok": False, "error": f"Lỗi gọi AI Agent ở bước {step}: {exc}"}
+            return {"ok": False, "error": friendly_ai_error(exc)}
 
         parsed = extract_json_object(raw)
         if not parsed:
@@ -260,6 +265,8 @@ def run_soc_agent_investigation(case_id, max_steps=2, force=False):
         "next_steps": final_result.get("next_steps") or [],
         "cached": False,
     }
+    limit_verdict(report, seed_case.get("has_danger"))
+    reports = _read_json(AGENT_REPORTS_FILE, {})  # Đọc lại vì báo cáo khác có thể vừa được lưu
     reports[case_id] = report
     _save_agent_reports(reports)
     return {"ok": True, "report": report}

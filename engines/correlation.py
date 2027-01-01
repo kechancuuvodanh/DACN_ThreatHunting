@@ -64,6 +64,7 @@ def _merge_k1_k2_signals(k1_signals, k2_signals, guid_user_map):
                 "tactics": [sig["tactic"]],
                 "mitre": list(sig.get("mitre", [])),
                 "reasons": list(sig.get("reasons", [])),
+                "high_risk": list(sig.get("high_risk", [])),
                 "score": sig["score"],
                 "action_label": sig["action_label"],
                 "action_detail": sig["action_detail"],
@@ -80,6 +81,7 @@ def _merge_k1_k2_signals(k1_signals, k2_signals, guid_user_map):
             for rs in sig.get("reasons", []):
                 if rs not in node["reasons"]:
                     node["reasons"].append(rs)
+            node["high_risk"].extend(x for x in sig.get("high_risk", []) if x not in node["high_risk"])
             # Cộng thưởng cộng hưởng nếu cùng 1 sự kiện bị cả K1 và K2 phát hiện
             node["score"] = min(100, max(node["score"], sig["score"]) + 10)
             if sig["source"].startswith("K1"):
@@ -87,6 +89,12 @@ def _merge_k1_k2_signals(k1_signals, k2_signals, guid_user_map):
                 node["action_detail"] = sig["action_detail"]
 
     return list(merged.values())
+
+
+def _accumulated_kind(nodes):
+    """SLOW khi có từ 2 kỹ thuật nguy hiểm khác nhau, WATCH khi chỉ có một kỹ thuật."""
+    techniques = {frozenset(reason.split(":")[0] for reason in x["high_risk"]) for x in nodes}
+    return "SLOW" if len(techniques) >= 2 else "WATCH"
 
 
 class _UnionFind:
@@ -175,14 +183,25 @@ def run_correlation_analysis(records, k1_signals=None, k2_signals=None):
         for i in range(n):
             clusters[uf.find(i)].append(i)
 
-        for root, idxs in clusters.items():
+        # Chuỗi phải có từ 2 sự kiện trở lên và không phải toàn nhiễu điểm thấp
+        groups, leftovers = [], []
+        for idxs in clusters.values():
+            steps = [entity_nodes[k] for k in idxs]
+            tactics = {t for x in steps for t in x["tactics"]}
+            if len(steps) < 2 or (max(x["score"] for x in steps) < 25 and len(tactics) < 2):
+                leftovers.extend(idxs)
+            else:
+                groups.append((idxs, ""))
+
+        # Dấu hiệu nguy hiểm đứng lẻ không bị bỏ qua: cộng dồn theo máy và tài khoản để bắt tấn công chậm
+        risky = [k for k in leftovers if entity_nodes[k]["high_risk"]]
+        unlinked_events += len(leftovers) - len(risky)
+        if risky:
+            groups.append((risky, _accumulated_kind([entity_nodes[k] for k in risky])))
+
+        for idxs, kind in groups:
             idxs.sort(key=lambda k: entity_nodes[k]["dt"])
             seq = [entity_nodes[k] for k in idxs]
-
-            # Yêu cầu phải là 1 chuỗi nhiều sự kiện liên tục (>= 2 sự kiện)
-            if len(seq) < 2:
-                unlinked_events += len(seq)
-                continue
 
             all_sources = list(dict.fromkeys(s for x in seq for s in x["sources"]))
             has_k1 = any(s.startswith("K1") for s in all_sources)
@@ -192,16 +211,13 @@ def run_correlation_analysis(records, k1_signals=None, k2_signals=None):
             all_eids = sorted({x["event_id"] for x in seq})
             max_step_score = max(x["score"] for x in seq)
 
-            # Lọc bỏ cụm thuần nhiễu thấp không có ý nghĩa nghi vấn
-            if max_step_score < 25 and len(all_tactics) < 2:
-                unlinked_events += len(seq)
-                continue
-
             idx_set = set(idxs)
             reasons_set = set()
             for (a, b), rset in link_reasons.items():
                 if a in idx_set and b in idx_set:
                     reasons_set.update(rset)
+            if kind == "SLOW":
+                reasons_set.add("Nhiều kỹ thuật nguy hiểm khác nhau cộng dồn trên cùng máy & tài khoản, chưa có bằng chứng nhân quả trực tiếp")
 
             correlated_events += len(seq)
             start_dt = seq[0]["dt"]
@@ -210,6 +226,9 @@ def run_correlation_analysis(records, k1_signals=None, k2_signals=None):
 
             # Mã hồ sơ ổn định theo Máy + Tài khoản + Khung giờ bắt đầu + Tập chiến thuật
             sig_key = f"{agent}|{user}|{start_dt.strftime('%Y%m%d%H')}|{'|'.join(all_tactics)}"
+            if kind:
+                # Hồ sơ cộng dồn lớn dần theo thời gian nên mã không được đổi theo giờ hay số bước
+                sig_key = f"{agent}|{user}|CONG_DON"
             chain_id = "CASE-" + hashlib.md5(sig_key.encode()).hexdigest()[:6].upper()
 
             # Tính điểm chuỗi dựa trên sức mạnh tín hiệu K1+K2, số bước liên tục và độ phủ chiến thuật
@@ -243,9 +262,21 @@ def run_correlation_analysis(records, k1_signals=None, k2_signals=None):
                 f"đi qua các pha: {' -> '.join(all_tactics)} "
                 f"(nguồn phát hiện: {', '.join(all_sources)})."
             )
+            span = f"{start_dt.strftime('%d/%m %H:%M')} -> {end_dt.strftime('%d/%m %H:%M')}"
+            if kind == "SLOW":
+                narrative = (
+                    f"Nghi tấn công chậm: tài khoản [{user}] trên máy [{agent}] có {len(seq)} dấu hiệu nguy hiểm "
+                    f"rải rác ({span}), gồm: {', '.join(all_tactics)}. Từng dấu hiệu đứng riêng thì dễ bị bỏ qua."
+                )
+            elif kind == "WATCH":
+                narrative = (
+                    f"Tài khoản [{user}] trên máy [{agent}] có {len(seq)} dấu hiệu nguy hiểm đứng lẻ ({span}), "
+                    "cần theo dõi thêm."
+                )
 
             chains.append({
                 "chain_id": chain_id,
+                "chain_kind": kind,
                 "agent": agent,
                 "user": user,
                 "agents": [agent],
@@ -257,6 +288,11 @@ def run_correlation_analysis(records, k1_signals=None, k2_signals=None):
                 "event_ids": all_eids,
                 "sources": all_sources,
                 "has_k1_and_k2": has_k1 and has_k2,
+                "high_risk_reasons": list(dict.fromkeys(h for x in seq for h in x["high_risk"])),
+                # Lúc có dấu hiệu nguy hiểm gần nhất, để biết có tấn công mới sau khi đã xử lý hay chưa
+                "last_high_risk_at": max(
+                    (x["dt"].strftime("%Y-%m-%d %H:%M:%S") for x in seq if x["high_risk"]), default=""
+                ),
                 "tactics": all_tactics,
                 "mitre": all_mitre,
                 "link_evidence": sorted(reasons_set),

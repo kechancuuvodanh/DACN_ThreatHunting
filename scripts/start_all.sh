@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 
-PROJ_DIR="$HOME/threat_hunting_project"
+PROJ_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 WAZUH_HOST="${WAZUH_SSH_HOST:-192.168.164.137}"
 WAZUH_USER="${WAZUH_SSH_USER:-administrator}"
 TUNNEL_PORT=9201
